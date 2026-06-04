@@ -1,0 +1,122 @@
+// ─── MODELS ────────────────────────────────────────────────────
+
+model School {
+  id               String              @id @default(cuid())
+  name             String
+  nameBn           String?             // বাংলা নাম
+  slug             String              @unique
+  eiin             String?             @unique
+  banbisCode       String?             @unique
+  recognitionNo    String?
+  managementType   ManagementType      @default(NON_MPO)
+  institutionType  InstitutionType     @default(SCHOOL)
+  level            InstitutionLevel    @default(SECONDARY)
+  medium           MediumOfInstruction @default(BANGLA)
+  gender           InstitutionGender   @default(CO_ED)
+  boardAffiliation BoardAffiliation?
+  establishedYear  Int?
+  phone            String
+  email            String?
+  address          String
+  division         String
+  district         String
+  upazila          String
+  unionParishad    String?
+  ward             String?             // for city corp / paurashava
+  postCode         String?
+  locationType     LocationType        @default(RURAL)
+  logoUrl          String?
+  isActive         Boolean             @default(true)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  wings            SchoolWing[]
+  academicYears    AcademicYear[]
+  calendars        SchoolCalendar[]
+  users            User[]
+  students         Student[]
+  staff            Staff[]
+  subjects         Subject[]
+  feeStructures    FeeStructure[]
+  feeCollections   FeeCollection[]
+  notices          Notice[]
+  circulars        Circular[]
+  smsLogs          SmsLog[]
+  boardExamConfigs BoardExamConfig[]
+  subscription     Subscription?
+  libraryBooks     LibraryBook[]
+  vehicles         Vehicle[]
+  routes           TransportRoute[]
+  expenses         Expense[]
+  campuses         Campus[]
+}
+
+model Campus {
+  id        String   @id @default(cuid())
+  schoolId  String
+  name      String
+  address   String
+  phone     String?
+  isMain    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  school School       @relation(fields: [schoolId], references: [id])
+  wings  SchoolWing[]
+
+  @@unique([schoolId, name])
+}
+
+model SchoolWing {
+  id        String   @id @default(cuid())
+  schoolId  String
+  campusId  String?
+  wing      Wing
+  shift     Shift?
+  startTime String?
+  endTime   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  school  School  @relation(fields: [schoolId], references: [id])
+  campus  Campus? @relation(fields: [campusId], references: [id])
+  classes Class[]
+
+  @@unique([schoolId, wing, campusId, shift])
+}
+
+model AcademicYear {
+  id            String        @id @default(cuid())
+  schoolId      String
+  name          String        // e.g. "2025"
+  year          Int
+  gradingSystem GradingSystem @default(GPA_5)
+  startDate     DateTime
+  endDate       DateTime
+  isCurrent     Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+
+  school           School            @relation(fields: [schoolId], references: [id])
+  classes          Class[]
+  examSchedules    ExamSchedule[]
+  feeStructures    FeeStructure[]
+  promotionRecords PromotionRecord[]
+  boardExamEntries BoardExamEntry[]
+  salaryRecords    SalaryRecord[]
+    
+  @@unique([schoolId, name])
+  @@unique([schoolId, year])
+}
+
+model SchoolCalendar {
+  id        String          @id @default(cuid())
+  schoolId  String
+  date      DateTime
+  title     String
+  type      CalendarDayType
+  createdAt DateTime        @default(now())
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  @@unique([schoolId, date, type])
+}
+

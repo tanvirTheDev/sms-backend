@@ -1,0 +1,361 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+// ─── INSTITUTION ───────────────────────────────────────────────
+enum InstitutionType {
+  SCHOOL
+  MADRASA
+  COLLEGE
+  SCHOOL_AND_COLLEGE
+  TECHNICAL
+}
+
+enum InstitutionLevel {
+  PRE_PRIMARY      // Nursery, KG
+  PRIMARY          // Class 1–5
+  SECONDARY        // Class 6–10
+  HIGHER_SECONDARY // Class 11–12
+  COMBINED
+}
+
+enum Wing {
+  PRE_PRIMARY
+  PRIMARY
+  SECONDARY
+  HIGHER_SECONDARY
+  MADRASA
+  VOCATIONAL
+}
+
+enum CalendarDayType {
+  HOLIDAY        // Govt gazette holiday
+  EXAM_DAY
+  EVENT
+  WEEKEND
+  CLOSURE        // Unexpected closure (hartal, flood, etc.)
+}
+enum ManagementType {
+  GOVERNMENT
+  SEMI_GOVERNMENT
+  MPO
+  NON_MPO
+  PRIVATE
+  AUTONOMOUS
+}
+
+enum MediumOfInstruction {
+  BANGLA
+  ENGLISH
+  BOTH
+}
+
+enum InstitutionGender {
+  BOYS
+  GIRLS
+  CO_ED
+}
+
+enum LocationType {
+  CITY_CORPORATION
+  PAURASHAVA
+  UPAZILA_SADAR
+  UNION
+  RURAL
+}
+
+enum BoardAffiliation {
+  DHAKA
+  CHITTAGONG
+  RAJSHAHI
+  COMILLA
+  JESSORE
+  SYLHET
+  BARISAL
+  DINAJPUR
+  MADRASA    // Bangladesh Madrasa Education Board
+  TECHNICAL  // Bangladesh Technical Education Board
+  PRIMARY    // DPE – Directorate of Primary Education
+}
+
+// ─── WING / SHIFT ──────────────────────────────────────────────
+
+
+enum Shift {
+  MORNING
+  DAY
+  EVENING
+}
+
+// ─── ACADEMIC ──────────────────────────────────────────────────
+enum SubjectGroup {
+  SCIENCE
+  HUMANITIES      // মানবিক
+  COMMERCE        // ব্যবসায় শিক্ষা
+  GENERAL         // সাধারণ – primary / junior level
+  DAKHIL_SCIENCE
+  DAKHIL_GENERAL
+  ALIM_SCIENCE
+  ALIM_GENERAL
+  NONE
+}
+
+enum GradingSystem {
+  GPA_5        // Secondary & above (A+ = 5.00) — SSC, HSC
+  GPA_4        // Primary level (A+ = 4.00) — Class 1–5 pre-2023
+  COMPETENCY   // 2023+ reform — no marks/GPA, skill-based
+}
+
+enum ExamType {
+  CLASS_TEST
+  MONTHLY
+  HALF_YEARLY     // অর্ধ-বার্ষিক —
+  ANNUAL          // বার্ষিক পরীক্ষা
+  TEST            // Pre-board / Trial (class 9–10, 11–12)
+}
+
+enum BoardExamType {
+  PEC        // Grade 5 — Primary Education Completion
+  JSC        // Grade 8 — discontinued 2023, kept for records
+  JDC        // Junior Dakhil Certificate — madrasa JSC equivalent
+  SSC
+  SSC_VOC    // SSC Vocational
+  DAKHIL     // Madrasa SSC equivalent
+  HSC
+  HSC_BM     // HSC Business Management
+  HSC_VOC    // HSC Vocational (separate from BM)
+  ALIM       // Madrasa HSC equivalent
+}
+
+// ─── PEOPLE ────────────────────────────────────────────────────
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Religion {
+  ISLAM
+  HINDUISM
+  CHRISTIANITY
+  BUDDHISM
+  OTHER
+}
+
+enum BloodGroup {
+  A_POSITIVE
+  A_NEGATIVE
+  B_POSITIVE
+  B_NEGATIVE
+  AB_POSITIVE
+  AB_NEGATIVE
+  O_POSITIVE
+  O_NEGATIVE
+}
+
+// ─── STAFF ─────────────────────────────────────────────────────
+enum StaffRole {
+  // Academic
+  PRINCIPAL
+  HEADMASTER
+  VICE_PRINCIPAL
+  ASSISTANT_HEADMASTER
+  SENIOR_TEACHER
+  TEACHER
+  ASSISTANT_TEACHER
+  LECTURER             // College wing
+  DEMONSTRATOR         // Science lab
+  
+  // Support
+  LIBRARIAN
+  LAB_ASSISTANT
+  COMPUTER_OPERATOR
+  ACCOUNTANT
+  OFFICE_ASSISTANT
+  PEON
+  GUARD
+}
+
+enum ServiceBookEntryType {
+  JOINING
+  TRANSFER
+  PROMOTION
+  INCREMENT
+  MPO_ENLISTMENT
+  MPO_CESSATION    // when MPO is cancelled/removed
+  TRAINING
+  DISCIPLINARY
+  SUSPENSION
+  RETIREMENT
+  OTHER
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+  PRINCIPAL
+  TEACHER
+  ACCOUNTANT
+  OFFICE_STAFF
+  LIBRARIAN
+  PARENT
+  GUARDIAN 
+  STUDENT
+}
+
+
+// ─── ATTENDANCE ────────────────────────────────────────────────
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  LEAVE
+}
+
+// ─── FEES & PAYMENT ────────────────────────────────────────────
+enum FeeType {
+  TUITION
+  SESSION
+  ADMISSION
+  EXAM
+  BOARD_FORM        // SSC/HSC board registration
+  BOARD_CENTER 
+  SPORTS
+  LIBRARY
+  TRANSPORT
+  DEVELOPMENT
+  CAUTION_MONEY     // Refundable deposit
+  FINE          
+  OTHER
+}
+
+enum PaymentMethod {
+  CASH
+  BKASH
+  NAGAD
+  ROCKET
+  UPAY
+  BANK
+  CHEQUE
+  MFS 
+}
+
+enum PaymentStatus {
+  PAID
+  UNPAID
+  PARTIAL
+  WAIVED
+}
+
+// ─── LEAVE ─────────────────────────────────────────────────────
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum LeaveType {
+  SICK
+  CASUAL
+  EARNED
+  MATERNITY
+  PATERNITY
+  HAJJ            // Common leave type in BD govt service
+  EXTRAORDINARY
+  OTHER
+}
+
+// ─── LIBRARY ───────────────────────────────────────────────────
+enum BookStatus {
+  AVAILABLE
+  ISSUED
+  RESERVED
+  LOST
+  DAMAGED
+  WITHDRAWN    
+}
+
+// ─── NOTICE & COMMUNICATION ────────────────────────────────────
+enum NoticeTarget {
+  ALL
+  WING
+  CLASS
+  SECTION
+  STAFF
+  PARENTS
+}
+
+enum SmsType {
+  ATTENDANCE
+  RESULT
+  FEE_DUE
+  FEE_RECEIVED
+  NOTICE
+  EXAM_SCHEDULE
+  GENERAL
+}
+
+enum SmsStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// ─── STUDENT ───────────────────────────────────────────────────
+enum PromotionStatus {
+  PROMOTED
+  FAILED
+  DROPPED
+  TRANSFERRED
+  DETAINED      
+}
+
+model StudentGuardian {
+  ...
+  relation      String     // consider making this an enum
+  monthlyIncome Int?       // ← add: required for many BD school admission forms
+  education     String?    // ← add: guardian education level, common in BD forms
+  ...
+}
+
+// Add this enum
+enum GuardianRelation {
+  FATHER
+  MOTHER
+  GRANDFATHER
+  GRANDMOTHER
+  UNCLE
+  AUNT
+  ELDER_SIBLING
+  LOCAL_GUARDIAN
+  OTHER
+}
+
+enum TransferStatus {
+  ISSUED
+  RECEIVED
+  CANCELLED
+}
+
+// ─── SUBSCRIPTION ──────────────────────────────────────────────
+enum SubscriptionPlan {
+  TRIAL
+  BASIC
+  STANDARD
+  PREMIUM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+  CANCELLED
+}

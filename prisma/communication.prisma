@@ -1,0 +1,79 @@
+model Notice {
+  id          String       @id @default(cuid())
+  schoolId    String
+  title       String
+  body        String
+  target      NoticeTarget @default(ALL)
+  wingTarget  Wing?
+  classId     String?
+  sectionId   String?
+  publishedAt DateTime?
+  isPublished Boolean      @default(false)
+  createdBy   String
+  createdAt   DateTime     @default(now())
+
+  school  School   @relation(fields: [schoolId], references: [id])
+  class   Class?   @relation(fields: [classId], references: [id])
+  section Section? @relation(fields: [sectionId], references: [id])
+}
+
+model Circular {
+  id          String    @id @default(cuid())
+  schoolId    String
+  title       String
+  body        String
+  fileUrl     String?
+  publishedAt DateTime?
+  isPublished Boolean   @default(false)
+  createdBy   String
+  createdAt   DateTime  @default(now())
+
+  school School @relation(fields: [schoolId], references: [id])
+}
+
+model SmsLog {
+  id        String    @id @default(cuid())
+  schoolId  String
+  phone     String
+  message   String
+  type      SmsType
+  status    SmsStatus @default(PENDING)
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  @@index([schoolId, type])
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  schoolId  String             @unique
+  plan      SubscriptionPlan   @default(TRIAL)
+  status    SubscriptionStatus @default(ACTIVE)
+  smsQuota  Int                @default(500)
+  smsUsed   Int                @default(0)
+  startDate DateTime
+  endDate   DateTime
+  amount    Decimal            @db.Decimal(10, 2)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  school         School          @relation(fields: [schoolId], references: [id])
+  billingHistory BillingRecord[]
+}
+
+model BillingRecord {
+  id             String           @id @default(cuid())
+  subscriptionId String
+  amount         Decimal          @db.Decimal(10, 2)
+  plan           SubscriptionPlan
+  paymentMethod  PaymentMethod?
+  transactionId  String?
+  paidAt         DateTime?
+  periodStart    DateTime
+  periodEnd      DateTime
+  createdAt      DateTime         @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+}
