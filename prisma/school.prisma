@@ -3,7 +3,7 @@
 model School {
   id               String              @id @default(cuid())
   name             String
-  nameBn           String?             // বাংলা নাম
+  nameBn           String? // বাংলা নাম
   slug             String              @unique
   eiin             String?             @unique
   banbisCode       String?             @unique
@@ -22,7 +22,7 @@ model School {
   district         String
   upazila          String
   unionParishad    String?
-  ward             String?             // for city corp / paurashava
+  ward             String? // for city corp / paurashava
   postCode         String?
   locationType     LocationType        @default(RURAL)
   logoUrl          String?
@@ -87,7 +87,7 @@ model SchoolWing {
 model AcademicYear {
   id            String        @id @default(cuid())
   schoolId      String
-  name          String        // e.g. "2025"
+  name          String // e.g. "2025"
   year          Int
   gradingSystem GradingSystem @default(GPA_5)
   startDate     DateTime
@@ -95,14 +95,16 @@ model AcademicYear {
   isCurrent     Boolean       @default(false)
   createdAt     DateTime      @default(now())
 
-  school           School            @relation(fields: [schoolId], references: [id])
-  classes          Class[]
-  examSchedules    ExamSchedule[]
-  feeStructures    FeeStructure[]
-  promotionRecords PromotionRecord[]
-  boardExamEntries BoardExamEntry[]
-  salaryRecords    SalaryRecord[]
-    
+  school               School                @relation(fields: [schoolId], references: [id])
+  classes              Class[]
+  examSchedules        ExamSchedule[]
+  feeStructures        FeeStructure[]
+  promotionRecords     PromotionRecord[]
+  boardExamEntries     BoardExamEntry[]
+  salaryRecords        SalaryRecord[]
+  feeCollections       FeeCollection[]
+  transportAssignments TransportAssignment[]
+
   @@unique([schoolId, name])
   @@unique([schoolId, year])
 }
@@ -119,4 +121,3 @@ model SchoolCalendar {
 
   @@unique([schoolId, date, type])
 }
-

@@ -14,67 +14,104 @@ model FeeStructure {
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
   class        Class        @relation(fields: [classId], references: [id])
 
+  collections FeeCollection[]
+
   @@unique([academicYearId, classId, feeType])
 }
 
 model FeeCollection {
-  id            String         @id @default(cuid())
-  schoolId      String
-  studentId     String
-  feeType       FeeType
-  month         Int?
-  year          Int
-  amount        Decimal        @db.Decimal(10, 2)
-  discount      Decimal        @default(0) @db.Decimal(10, 2)
-  waiverReason  String?
-  paidAmount    Decimal        @default(0) @db.Decimal(10, 2)
+  id             String  @id @default(cuid())
+  schoolId       String
+  studentId      String
+  academicYearId String
+  feeStructureId String?
+
+  feeType      FeeType
+  billingMonth Int?
+  billingYear  Int
+
+  amount       Decimal @db.Decimal(10, 2)
+  discount     Decimal @default(0) @db.Decimal(10, 2)
+  waiverReason String?
+
+  paidAmount Decimal @default(0) @db.Decimal(10, 2)
+
   status        PaymentStatus  @default(UNPAID)
   paymentMethod PaymentMethod?
-  transactionId String?
-  receiptNo     String?        @unique
-  paidAt        DateTime?
-  collectedBy   String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
 
-  school  School  @relation(fields: [schoolId], references: [id])
-  student Student @relation(fields: [studentId], references: [id])
+  transactionId String?
+  receiptNo     String? @unique
+
+  paidAt      DateTime?
+  collectedBy String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school       School       @relation(fields: [schoolId], references: [id])
+  student      Student      @relation(fields: [studentId], references: [id])
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+
+  feeStructure FeeStructure? @relation(fields: [feeStructureId], references: [id])
 
   @@index([schoolId, studentId])
   @@index([schoolId, status])
+  @@index([academicYearId])
 }
 
 model Expense {
-  id            String         @id @default(cuid())
-  schoolId      String
-  category      String
-  description   String
-  amount        Decimal        @db.Decimal(10, 2)
-  date          DateTime       @db.Date
+  id       String @id @default(cuid())
+  schoolId String
+
+  category    String
+  description String
+
+  amount Decimal @db.Decimal(10, 2)
+
+  date DateTime @db.Date
+
   paymentMethod PaymentMethod?
-  attachment    String?
-  createdBy     String
-  createdAt     DateTime       @default(now())
+
+  attachment String?
+
+  createdBy String
+  createdAt DateTime @default(now())
 
   school School @relation(fields: [schoolId], references: [id])
+
+  // Uncomment if User relation is desired
+  // createdByUser User @relation(fields: [createdBy], references: [id])
+
+  @@index([schoolId])
 }
 
 model SalaryRecord {
-  id             String         @id @default(cuid())
+  id String @id @default(cuid())
+
   staffId        String
   academicYearId String
-  month          Int
-  year           Int
-  mpoAmount      Decimal        @default(0) @db.Decimal(10, 2)
-  schoolAmount   Decimal        @default(0) @db.Decimal(10, 2)
-  bonus          Decimal        @default(0) @db.Decimal(10, 2)
-  deduction      Decimal        @default(0) @db.Decimal(10, 2)
-  netAmount      Decimal        @default(0) @db.Decimal(10, 2)
-  isPaid         Boolean        @default(false)
-  paidAt         DateTime?
-  paymentMethod  PaymentMethod?
-  note           String?
-  createdAt      DateTime       @default(now())
+
+  month Int
+  year  Int
+
+  isMPOEligible Boolean @default(false)
+
+  mpoAmount    Decimal @default(0) @db.Decimal(10, 2)
+  schoolAmount Decimal @default(0) @db.Decimal(10, 2)
+
+  bonus     Decimal @default(0) @db.Decimal(10, 2)
+  deduction Decimal @default(0) @db.Decimal(10, 2)
+
+  netAmount Decimal @default(0) @db.Decimal(10, 2)
+
+  isPaid Boolean   @default(false)
+  paidAt DateTime?
+
+  paymentMethod PaymentMethod?
+
+  note String?
+
+  createdAt DateTime @default(now())
 
   staff        Staff        @relation(fields: [staffId], references: [id])
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
@@ -83,80 +120,116 @@ model SalaryRecord {
 }
 
 model LibraryBook {
-  id              String     @id @default(cuid())
-  schoolId        String
-  title           String
-  author          String?
-  isbn            String?
-  category        String?
-  totalCopies     Int        @default(1)
-  availableCopies Int        @default(1)
-  status          BookStatus @default(AVAILABLE)
-  createdAt       DateTime   @default(now())
+  id String @id @default(cuid())
 
-  school School         @relation(fields: [schoolId], references: [id])
+  schoolId String
+
+  title  String
+  author String?
+
+  isbn     String?
+  category String?
+
+  totalCopies     Int @default(1)
+  availableCopies Int @default(1)
+
+  status BookStatus @default(AVAILABLE)
+
+  createdAt DateTime @default(now())
+
+  school School @relation(fields: [schoolId], references: [id])
+
   issues LibraryIssue[]
 
   @@unique([schoolId, isbn])
 }
 
 model LibraryIssue {
-  id         String    @id @default(cuid())
-  bookId     String
-  studentId  String
-  issuedAt   DateTime  @default(now())
-  dueDate    DateTime
+  id String @id @default(cuid())
+
+  bookId String
+
+  studentId String
+
+  issuedAt DateTime @default(now())
+  dueDate  DateTime
+
   returnedAt DateTime?
-  fine       Decimal   @default(0) @db.Decimal(8, 2)
-  finePaid   Boolean   @default(false)
+
+  fine     Decimal @default(0) @db.Decimal(8, 2)
+  finePaid Boolean @default(false)
 
   book    LibraryBook @relation(fields: [bookId], references: [id])
   student Student     @relation(fields: [studentId], references: [id])
 }
 
 model Vehicle {
-  id             String   @id @default(cuid())
-  schoolId       String
-  registrationNo String
-  type           String
-  capacity       Int
-  driverName     String
-  driverPhone    String
-  helperName     String?
-  helperPhone    String?
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
+  id String @id @default(cuid())
 
-  school School           @relation(fields: [schoolId], references: [id])
+  schoolId String
+
+  registrationNo String
+
+  type     String
+  capacity Int
+
+  driverName  String
+  driverPhone String
+
+  helperName  String?
+  helperPhone String?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  school School @relation(fields: [schoolId], references: [id])
+
   routes TransportRoute[]
 
   @@unique([schoolId, registrationNo])
 }
 
 model TransportRoute {
-  id        String   @id @default(cuid())
+  id String @id @default(cuid())
+
   schoolId  String
   vehicleId String
-  name      String
-  stops     String[]
-  fare      Decimal  @db.Decimal(8, 2)
-  isActive  Boolean  @default(true)
+
+  name String
+
+  stops String[]
+
+  fare Decimal @db.Decimal(8, 2)
+
+  isActive Boolean @default(true)
+
   createdAt DateTime @default(now())
 
-  school      School                @relation(fields: [schoolId], references: [id])
-  vehicle     Vehicle               @relation(fields: [vehicleId], references: [id])
+  school  School  @relation(fields: [schoolId], references: [id])
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
   assignments TransportAssignment[]
 
   @@unique([schoolId, name])
 }
 
 model TransportAssignment {
-  id        String   @id @default(cuid())
-  studentId String   @unique
-  routeId   String
-  stopName  String
+  id String @id @default(cuid())
+
+  studentId String @unique
+
+  routeId String
+
+  academicYearId String
+
+  stopName String
+
   createdAt DateTime @default(now())
 
-  student Student        @relation(fields: [studentId], references: [id])
-  route   TransportRoute @relation(fields: [routeId], references: [id])
+  student      Student        @relation(fields: [studentId], references: [id])
+  route        TransportRoute @relation(fields: [routeId], references: [id])
+  academicYear AcademicYear   @relation(fields: [academicYearId], references: [id])
+
+  @@index([academicYearId])
 }

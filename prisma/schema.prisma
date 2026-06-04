@@ -7,8 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
-
 // ─── INSTITUTION ───────────────────────────────────────────────
 enum InstitutionType {
   SCHOOL
@@ -19,9 +17,9 @@ enum InstitutionType {
 }
 
 enum InstitutionLevel {
-  PRE_PRIMARY      // Nursery, KG
-  PRIMARY          // Class 1–5
-  SECONDARY        // Class 6–10
+  PRE_PRIMARY // Nursery, KG
+  PRIMARY // Class 1–5
+  SECONDARY // Class 6–10
   HIGHER_SECONDARY // Class 11–12
   COMBINED
 }
@@ -36,12 +34,13 @@ enum Wing {
 }
 
 enum CalendarDayType {
-  HOLIDAY        // Govt gazette holiday
+  HOLIDAY // Govt gazette holiday
   EXAM_DAY
   EVENT
   WEEKEND
-  CLOSURE        // Unexpected closure (hartal, flood, etc.)
+  CLOSURE // Unexpected closure (hartal, flood, etc.)
 }
+
 enum ManagementType {
   GOVERNMENT
   SEMI_GOVERNMENT
@@ -80,13 +79,12 @@ enum BoardAffiliation {
   SYLHET
   BARISAL
   DINAJPUR
-  MADRASA    // Bangladesh Madrasa Education Board
-  TECHNICAL  // Bangladesh Technical Education Board
-  PRIMARY    // DPE – Directorate of Primary Education
+  MADRASA // Bangladesh Madrasa Education Board
+  TECHNICAL // Bangladesh Technical Education Board
+  PRIMARY // DPE – Directorate of Primary Education
 }
 
 // ─── WING / SHIFT ──────────────────────────────────────────────
-
 
 enum Shift {
   MORNING
@@ -97,9 +95,9 @@ enum Shift {
 // ─── ACADEMIC ──────────────────────────────────────────────────
 enum SubjectGroup {
   SCIENCE
-  HUMANITIES      // মানবিক
-  COMMERCE        // ব্যবসায় শিক্ষা
-  GENERAL         // সাধারণ – primary / junior level
+  HUMANITIES // মানবিক
+  COMMERCE // ব্যবসায় শিক্ষা
+  GENERAL // সাধারণ – primary / junior level
   DAKHIL_SCIENCE
   DAKHIL_GENERAL
   ALIM_SCIENCE
@@ -108,30 +106,30 @@ enum SubjectGroup {
 }
 
 enum GradingSystem {
-  GPA_5        // Secondary & above (A+ = 5.00) — SSC, HSC
-  GPA_4        // Primary level (A+ = 4.00) — Class 1–5 pre-2023
-  COMPETENCY   // 2023+ reform — no marks/GPA, skill-based
+  GPA_5 // Secondary & above (A+ = 5.00) — SSC, HSC
+  GPA_4 // Primary level (A+ = 4.00) — Class 1–5 pre-2023
+  COMPETENCY // 2023+ reform — no marks/GPA, skill-based
 }
 
 enum ExamType {
   CLASS_TEST
   MONTHLY
-  HALF_YEARLY     // অর্ধ-বার্ষিক —
-  ANNUAL          // বার্ষিক পরীক্ষা
-  TEST            // Pre-board / Trial (class 9–10, 11–12)
+  HALF_YEARLY // অর্ধ-বার্ষিক —
+  ANNUAL // বার্ষিক পরীক্ষা
+  TEST // Pre-board / Trial (class 9–10, 11–12)
 }
 
 enum BoardExamType {
-  PEC        // Grade 5 — Primary Education Completion
-  JSC        // Grade 8 — discontinued 2023, kept for records
-  JDC        // Junior Dakhil Certificate — madrasa JSC equivalent
+  PEC // Grade 5 — Primary Education Completion
+  JSC // Grade 8 — discontinued 2023, kept for records
+  JDC // Junior Dakhil Certificate — madrasa JSC equivalent
   SSC
-  SSC_VOC    // SSC Vocational
-  DAKHIL     // Madrasa SSC equivalent
+  SSC_VOC // SSC Vocational
+  DAKHIL // Madrasa SSC equivalent
   HSC
-  HSC_BM     // HSC Business Management
-  HSC_VOC    // HSC Vocational (separate from BM)
-  ALIM       // Madrasa HSC equivalent
+  HSC_BM // HSC Business Management
+  HSC_VOC // HSC Vocational (separate from BM)
+  ALIM // Madrasa HSC equivalent
 }
 
 // ─── PEOPLE ────────────────────────────────────────────────────
@@ -170,9 +168,9 @@ enum StaffRole {
   SENIOR_TEACHER
   TEACHER
   ASSISTANT_TEACHER
-  LECTURER             // College wing
-  DEMONSTRATOR         // Science lab
-  
+  LECTURER // College wing
+  DEMONSTRATOR // Science lab
+
   // Support
   LIBRARIAN
   LAB_ASSISTANT
@@ -189,7 +187,7 @@ enum ServiceBookEntryType {
   PROMOTION
   INCREMENT
   MPO_ENLISTMENT
-  MPO_CESSATION    // when MPO is cancelled/removed
+  MPO_CESSATION // when MPO is cancelled/removed
   TRAINING
   DISCIPLINARY
   SUSPENSION
@@ -206,10 +204,9 @@ enum UserRole {
   OFFICE_STAFF
   LIBRARIAN
   PARENT
-  GUARDIAN 
+  GUARDIAN
   STUDENT
 }
-
 
 // ─── ATTENDANCE ────────────────────────────────────────────────
 enum AttendanceStatus {
@@ -225,14 +222,14 @@ enum FeeType {
   SESSION
   ADMISSION
   EXAM
-  BOARD_FORM        // SSC/HSC board registration
-  BOARD_CENTER 
+  BOARD_FORM // SSC/HSC board registration
+  BOARD_CENTER
   SPORTS
   LIBRARY
   TRANSPORT
   DEVELOPMENT
-  CAUTION_MONEY     // Refundable deposit
-  FINE          
+  CAUTION_MONEY // Refundable deposit
+  FINE
   OTHER
 }
 
@@ -244,7 +241,7 @@ enum PaymentMethod {
   UPAY
   BANK
   CHEQUE
-  MFS 
+  MFS
 }
 
 enum PaymentStatus {
@@ -268,7 +265,7 @@ enum LeaveType {
   EARNED
   MATERNITY
   PATERNITY
-  HAJJ            // Common leave type in BD govt service
+  HAJJ // Common leave type in BD govt service
   EXTRAORDINARY
   OTHER
 }
@@ -280,7 +277,7 @@ enum BookStatus {
   RESERVED
   LOST
   DAMAGED
-  WITHDRAWN    
+  WITHDRAWN
 }
 
 // ─── NOTICE & COMMUNICATION ────────────────────────────────────
@@ -315,15 +312,7 @@ enum PromotionStatus {
   FAILED
   DROPPED
   TRANSFERRED
-  DETAINED      
-}
-
-model StudentGuardian {
-  ...
-  relation      String     // consider making this an enum
-  monthlyIncome Int?       // ← add: required for many BD school admission forms
-  education     String?    // ← add: guardian education level, common in BD forms
-  ...
+  DETAINED
 }
 
 // Add this enum

@@ -15,6 +15,8 @@ model User {
   student       Student?
   parent        Parent?
 
+  promotionRecords PromotionRecord[] @relation("PromotionApprovedBy")
+
   @@index([schoolId])
 }
 
@@ -29,9 +31,9 @@ model RefreshToken {
 }
 
 model Staff {
-  id          String      @id @default(cuid())
+  id          String         @id @default(cuid())
   schoolId    String
-  userId      String      @unique
+  userId      String         @unique
   employeeId  String?
   name        String
   nameBn      String?
@@ -46,20 +48,16 @@ model Staff {
   address     String?
   designation String
   role        StaffRole
-  mpoStatus   MpoStatus   @default(NON_MPO)
+  mpoStatus   ManagementType @default(NON_MPO)
   mpoIndex    String?
   joiningDate DateTime
-  isActive    Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
-  employeeId    String?
-  indexNo       String?    // EMIS/BANBEIS teacher index number
-  nid           String?    @unique  
-  tin           String?    
-  mpoStatus     ManagementType @default(NON_MPO)  
-  mpoIndex      String?
-  subjectSpec   String? 
+  indexNo     String? // EMIS/BANBEIS teacher index number
+  tin         String?
+  subjectSpec String?
 
   school             School             @relation(fields: [schoolId], references: [id])
   user               User               @relation(fields: [userId], references: [id])
@@ -106,7 +104,7 @@ model LeaveApplication {
   fromDate   DateTime
   toDate     DateTime
   days       Int
-  year       Int? 
+  year       Int?
   reason     String
   status     LeaveStatus @default(PENDING)
   reviewedBy String?
@@ -124,9 +122,9 @@ model Student {
   studentId      String
   name           String
   nameBn         String?
-  birthRegNo     String?   
-  nid            String?    
-  boardRollNo    String?    //  SSC/HSC board roll number
+  birthRegNo     String?
+  nid            String?
+  boardRollNo    String? //  SSC/HSC board roll number
   boardRegNo     String?
   gender         Gender
   religion       Religion?
@@ -162,17 +160,17 @@ model Student {
 }
 
 model StudentGuardian {
-  id          String  @id @default(cuid())
-  studentId   String
-  relation      GuardianRelation     // consider making this an enum
-  monthlyIncome Int?       //  required for many BD school admission forms
+  id            String           @id @default(cuid())
+  studentId     String
+  relation      GuardianRelation // consider making this an enum
+  monthlyIncome Int? //  required for many BD school admission forms
   education     String?
-  name        String
-  nameBn      String?
-  nid         String?
-  phone       String
-  occupation  String?
-  isEmergency Boolean @default(false)
+  name          String
+  nameBn        String?
+  nid           String?
+  phone         String
+  occupation    String?
+  isEmergency   Boolean          @default(false)
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   parent  Parent?
@@ -198,13 +196,19 @@ model StudentIdCard {
 }
 
 model TransferCertificate {
-  id             String         @id @default(cuid())
-  studentId      String         @unique
-  issuedDate     DateTime       @default(now())
-  reason         String?
-  status         TransferStatus @default(ISSUED)
-  certificateUrl String?
-  createdAt      DateTime       @default(now())
+  id                  String         @id @default(cuid())
+  studentId           String         @unique
+  issuedDate          DateTime       @default(now())
+  reason              String?
+  status              TransferStatus @default(ISSUED)
+  lastClassStudied    String?
+  lastExamResult      String? // e.g. "Promoted", "Failed", "Appeared in SSC"
+  conductGrade        String? // e.g. "Good", "Very Good" — for character certificate
+  characterIssued     Boolean        @default(true)
+  characterIssuedDate DateTime?
+  certificateUrl      String?
+  characterCertUrl    String? // separate file for character certificate
+  createdAt           DateTime       @default(now())
 
   student Student @relation(fields: [studentId], references: [id])
 }
@@ -220,6 +224,7 @@ model PromotionRecord {
   groupChangeLog String?
   promotedAt     DateTime        @default(now())
   promotedBy     String
+  promotedByUser User            @relation("PromotionApprovedBy", fields: [promotedBy], references: [id])
 
   student      Student      @relation(fields: [studentId], references: [id])
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
