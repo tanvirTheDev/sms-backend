@@ -1,7 +1,7 @@
 /** @format */
 
 import { Request, Response } from "express";
-import { academicYearService, calendarService } from "./academic-year.service";
+import { academicYearService, calendarService } from "./services";
 
 // ─── Error Handler ─────────────────────────────────────────────
 

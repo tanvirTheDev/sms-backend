@@ -7,7 +7,7 @@ import {
     CreateCalendarEntryBody,
     UpdateCalendarEntryBody,
     CalendarQuery,
-} from "./academic-year.types";
+} from "./types";
 
 // ─── Academic Year Service ─────────────────────────────────────
 
