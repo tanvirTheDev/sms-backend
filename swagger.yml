@@ -289,7 +289,90 @@ components:
                     EXAM_SCHEDULE,
                     GENERAL,
                 ]
+        # ── Gallery (add to components/schemas) ───────────────────────
+        GalleryAlbumType:
+            type: string
+            enum: [EVENT, ACHIEVEMENT, INFRASTRUCTURE, GENERAL]
 
+        GalleryAlbumBody:
+            type: object
+            required: [title]
+            properties:
+                academicYearId:
+                    type: string
+                    nullable: true
+                title:
+                    type: string
+                description:
+                    type: string
+                type:
+                    $ref: "#/components/schemas/GalleryAlbumType"
+                coverImage:
+                    type: string
+                isPublished:
+                    type: boolean
+
+        GalleryAlbumResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                schoolId:
+                    type: string
+                academicYearId:
+                    type: string
+                    nullable: true
+                title:
+                    type: string
+                description:
+                    type: string
+                    nullable: true
+                type:
+                    $ref: "#/components/schemas/GalleryAlbumType"
+                coverImage:
+                    type: string
+                    nullable: true
+                isPublished:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                photos:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/GalleryPhotoResponse"
+
+        GalleryPhotoBody:
+            type: object
+            required: [url]
+            properties:
+                url:
+                    type: string
+                caption:
+                    type: string
+                orderIndex:
+                    type: integer
+                    default: 0
+
+        GalleryPhotoResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                albumId:
+                    type: string
+                url:
+                    type: string
+                caption:
+                    type: string
+                    nullable: true
+                orderIndex:
+                    type: integer
+                uploadedBy:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
         # ── Common ─────────────────────────────────────────────────
         SuccessResponse:
             type: object
@@ -1499,6 +1582,7 @@ tags:
     - name: Library
     - name: Transport
     - name: SaaS
+    - name: Gallery
 paths:
     # ══════════════════════════════════════════════════════════════
     # AUTH
@@ -1691,7 +1775,11 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
-
+    /schools/{schoolId}/dashboard:
+        get:
+            tags: [School]
+            summary: School admin dashboard stats
+            # total students, staff, today attendance, fee dues, upcoming exams
     # ══════════════════════════════════════════════════════════════
     # CAMPUS
     # ══════════════════════════════════════════════════════════════
@@ -2220,6 +2308,213 @@ paths:
         delete:
             tags: [Section]
             summary: Delete section
+            responses:
+                "200":
+                    description: Deleted
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+    # ══════════════════════════════════════════════════════════════
+    # GALLERY
+    # ══════════════════════════════════════════════════════════════
+    /schools/{schoolId}/gallery/albums:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+        get:
+            tags: [Gallery]
+            summary: List gallery albums
+            parameters:
+                - $ref: "#/components/parameters/pageParam"
+                - $ref: "#/components/parameters/limitParam"
+                - name: academicYearId
+                  in: query
+                  schema:
+                      type: string
+                - name: type
+                  in: query
+                  schema:
+                      $ref: "#/components/schemas/GalleryAlbumType"
+                - name: isPublished
+                  in: query
+                  schema:
+                      type: boolean
+            responses:
+                "200":
+                    description: Album list
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                    data:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/GalleryAlbumResponse"
+                                    meta:
+                                        $ref: "#/components/schemas/PaginationMeta"
+        post:
+            tags: [Gallery]
+            summary: Create gallery album
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/GalleryAlbumBody"
+            responses:
+                "201":
+                    description: Album created
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+
+    /schools/{schoolId}/gallery/albums/{id}:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+            - $ref: "#/components/parameters/resourceId"
+        get:
+            tags: [Gallery]
+            summary: Get album with photos
+            responses:
+                "200":
+                    description: Album details with photos
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                    data:
+                                        $ref: "#/components/schemas/GalleryAlbumResponse"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+        patch:
+            tags: [Gallery]
+            summary: Update album
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/GalleryAlbumBody"
+            responses:
+                "200":
+                    description: Updated
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+        delete:
+            tags: [Gallery]
+            summary: Delete album and all photos
+            responses:
+                "200":
+                    description: Deleted
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+
+    /schools/{schoolId}/gallery/albums/{id}/publish:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+            - $ref: "#/components/parameters/resourceId"
+        patch:
+            tags: [Gallery]
+            summary: Publish or unpublish album
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [isPublished]
+                            properties:
+                                isPublished:
+                                    type: boolean
+            responses:
+                "200":
+                    description: Publish status updated
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+
+    /schools/{schoolId}/gallery/albums/{albumId}/photos:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+            - name: albumId
+              in: path
+              required: true
+              schema:
+                  type: string
+        get:
+            tags: [Gallery]
+            summary: List photos in an album
+            responses:
+                "200":
+                    description: Photo list
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                    data:
+                                        type: array
+                                        items:
+                                            $ref: "#/components/schemas/GalleryPhotoResponse"
+        post:
+            tags: [Gallery]
+            summary: Add photo to album
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/GalleryPhotoBody"
+            responses:
+                "201":
+                    description: Photo added
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+
+    /schools/{schoolId}/gallery/albums/{albumId}/photos/{id}:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+            - name: albumId
+              in: path
+              required: true
+              schema:
+                  type: string
+            - $ref: "#/components/parameters/resourceId"
+        patch:
+            tags: [Gallery]
+            summary: Update photo caption or order
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/GalleryPhotoBody"
+            responses:
+                "200":
+                    description: Updated
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+        delete:
+            tags: [Gallery]
+            summary: Delete photo
             responses:
                 "200":
                     description: Deleted
@@ -2980,7 +3275,10 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
-
+    /schools/{schoolId}/salary/{id}/slip:
+        get:
+            tags: [Salary]
+            summary: Generate salary slip for a staff member
     # ══════════════════════════════════════════════════════════════
     # STUDENT
     # ══════════════════════════════════════════════════════════════
@@ -3133,7 +3431,12 @@ paths:
                                             issuedAt:
                                                 type: string
                                                 format: date-time
-
+    /schools/{schoolId}/students/{studentId}/result-card:
+        get:
+            tags: [Student]
+            summary: Get full result card for a student across all exams
+            parameters:
+                - name: academicYearId
     # ══════════════════════════════════════════════════════════════
     # GUARDIAN
     # ══════════════════════════════════════════════════════════════
@@ -4086,7 +4389,14 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
-
+    /schools/{schoolId}/fee-collections/due-report:
+        get:
+            tags: [Fee]
+            summary: List students with outstanding dues
+            parameters:
+                - name: classId
+                - name: sectionId
+                - name: academicYearId
     # ══════════════════════════════════════════════════════════════
     # EXPENSE
     # ══════════════════════════════════════════════════════════════
@@ -4817,6 +5127,20 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
+
+    # ══════════════════════════════════════════════════════════════
+    # SMS
+    # ══════════════════════════════════════════════════════════════
+
+    /schools/{schoolId}/sms/send:
+        post:
+            tags: [SMS]
+            summary: Send SMS to students/parents/staff
+
+    /schools/{schoolId}/sms/logs:
+        get:
+            tags: [SMS]
+            summary: List SMS logs with status
 
     # ══════════════════════════════════════════════════════════════
     # SAAS
