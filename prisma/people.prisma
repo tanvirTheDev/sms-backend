@@ -67,6 +67,7 @@ model Staff {
   salaryRecords      SalaryRecord[]
   serviceBookEntries ServiceBookEntry[]
   routines           Routine[]
+  smsLogs            SmsLog[]
 
   @@index([schoolId])
 }
@@ -154,6 +155,7 @@ model Student {
   promotionRecords    PromotionRecord[]
   boardExamEntries    BoardExamEntry[]
   idCard              StudentIdCard?
+  smsLogs             SmsLog[]
 
   @@unique([schoolId, studentId])
   @@index([schoolId, sectionId])

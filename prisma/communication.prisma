@@ -20,6 +20,7 @@ model Notice {
 model Circular {
   id          String    @id @default(cuid())
   schoolId    String
+  circularNo  String? // e.g. "শাবি/২০২৫/১২৩" — formal reference number
   title       String
   body        String
   fileUrl     String?
@@ -38,26 +39,32 @@ model SmsLog {
   message   String
   type      SmsType
   status    SmsStatus @default(PENDING)
+  studentId String? // who this SMS was about
+  staffId   String?
   sentAt    DateTime?
   createdAt DateTime  @default(now())
 
-  school School @relation(fields: [schoolId], references: [id])
+  school  School   @relation(fields: [schoolId], references: [id])
+  student Student? @relation(fields: [studentId], references: [id])
+  staff   Staff?   @relation(fields: [staffId], references: [id])
 
   @@index([schoolId, type])
 }
 
 model Subscription {
-  id        String             @id @default(cuid())
-  schoolId  String             @unique
-  plan      SubscriptionPlan   @default(TRIAL)
-  status    SubscriptionStatus @default(ACTIVE)
-  smsQuota  Int                @default(500)
-  smsUsed   Int                @default(0)
-  startDate DateTime
-  endDate   DateTime
-  amount    Decimal            @db.Decimal(10, 2)
-  createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
+  id             String             @id @default(cuid())
+  schoolId       String             @unique
+  plan           SubscriptionPlan   @default(TRIAL)
+  status         SubscriptionStatus @default(ACTIVE)
+  smsQuota       Int                @default(500)
+  smsUsed        Int                @default(0)
+  startDate      DateTime
+  endDate        DateTime
+  amount         Decimal            @db.Decimal(10, 2)
+  discountAmount Decimal?           @db.Decimal(10, 2) // common in BD SaaS sales
+  note           String? // sales note / custom deal memo
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   school         School          @relation(fields: [schoolId], references: [id])
   billingHistory BillingRecord[]
@@ -69,7 +76,9 @@ model BillingRecord {
   amount         Decimal          @db.Decimal(10, 2)
   plan           SubscriptionPlan
   paymentMethod  PaymentMethod?
-  transactionId  String?
+  transactionId  String? // generic
+  bkashTrxId     String? // bKash is dominant in BD B2B payments
+  receivedBy     String? // staff who collected the payment
   paidAt         DateTime?
   periodStart    DateTime
   periodEnd      DateTime

@@ -39,12 +39,17 @@ model Subject {
   id           String       @id @default(cuid())
   schoolId     String
   name         String
-  code         String?
+  nameBn       String?      // বাংলা নাম
+  code         String?      // NCTB subject code
   wing         Wing
   subjectGroup SubjectGroup @default(NONE)
   isOptional   Boolean      @default(false)
+  isCompulsory Boolean      @default(false) // আবশ্যিক বিষয় — e.g. Bangla, English, Religion
+  theoryMarks  Int?         // theory portion
+  practicalMarks Int?       // practical portion — science subjects in BD have separate practical
   fullMarks    Int          @default(100)
-  passMarks    Int          @default(33)
+  passMarks    Int          @default(33) // 33 for most, but practical has separate pass mark
+  practicalPassMarks Int?
   createdAt    DateTime     @default(now())
 
   school        School         @relation(fields: [schoolId], references: [id])
@@ -75,6 +80,7 @@ model Routine {
   subjectId String
   teacherId String
   dayOfWeek Int
+  periodNo  Int     // BD schools refer to "1st period", "2nd period" etc.
   startTime String
   endTime   String
   room      String?
@@ -88,16 +94,17 @@ model Routine {
 }
 
 model ExamSchedule {
-  id             String   @id @default(cuid())
-  schoolId       String
-  academicYearId String
-  classId        String
-  examType       ExamType
-  name           String
-  startDate      DateTime
-  endDate        DateTime
-  isPublished    Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  id                String   @id @default(cuid())
+  schoolId          String
+  academicYearId    String
+  classId           String
+  examType          ExamType
+  name              String
+  startDate         DateTime
+  endDate           DateTime
+  resultPublishedAt DateTime? // BD schools publish results on a specific date
+  isPublished       Boolean  @default(false)
+  createdAt         DateTime @default(now())
 
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
   class        Class        @relation(fields: [classId], references: [id])
@@ -107,18 +114,21 @@ model ExamSchedule {
 }
 
 model ExamResult {
-  id             String   @id @default(cuid())
-  examScheduleId String
-  studentId      String
-  sectionId      String
-  subjectId      String
-  marksObtained  Decimal  @db.Decimal(6, 2)
-  grade          String?
-  gpa            Decimal? @db.Decimal(3, 2)
-  isAbsent       Boolean  @default(false)
-  teacherComment String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id              String   @id @default(cuid())
+  examScheduleId  String
+  studentId       String
+  sectionId       String
+  subjectId       String
+  theoryMarks     Decimal? @db.Decimal(6, 2)  // separate theory
+  practicalMarks  Decimal? @db.Decimal(6, 2)  // separate practical
+  marksObtained   Decimal  @db.Decimal(6, 2)  // total
+  grade           String?
+  gpa             Decimal? @db.Decimal(3, 2)
+  isAbsent        Boolean  @default(false)
+  isPracticalAbsent Boolean @default(false)
+  teacherComment  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   examSchedule ExamSchedule @relation(fields: [examScheduleId], references: [id])
   student      Student      @relation(fields: [studentId], references: [id])
@@ -145,10 +155,14 @@ model BoardExamEntry {
   studentId      String
   academicYearId String
   boardExamType  BoardExamType
-  registrationNo String?
-  rollNo         String?
-  center         String?
+  registrationNo String?       // board registration number
+  rollNo         String?       // board roll number
+  boardFee       Decimal?      @db.Decimal(8, 2) // board form fee paid
+  centerCode     String?       // exam center code
+  center         String?       // exam center name
+  centerDistrict String?       // center may be in different district
   admitCardUrl   String?
+  subjectGroup   SubjectGroup  @default(NONE) // Science/Humanities/Commerce
   createdAt      DateTime      @default(now())
 
   student      Student      @relation(fields: [studentId], references: [id])
