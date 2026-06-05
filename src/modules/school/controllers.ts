@@ -2,28 +2,40 @@
 
 import { Request, Response } from "express";
 import { schoolService, campusService, wingService } from "./services";
+import {
+    listSchoolsSchema,
+    getSchoolSchema,
+    createSchoolSchema,
+    updateSchoolSchema,
+    schoolIdParamSchema,
+    createCampusSchema,
+    updateCampusSchema,
+    deleteCampusSchema,
+    createWingSchema,
+    updateWingSchema,
+} from "./schema";
 
 // ─── Helpers ───────────────────────────────────────────────────
 
 function handleError(res: Response, err: any) {
-    const conflictErrors = [
+    const CONFLICT_ERRORS = new Set([
         "SLUG_CONFLICT",
         "EIIN_CONFLICT",
         "BANBIS_CODE_CONFLICT",
         "CAMPUS_NAME_CONFLICT",
         "WING_CONFLICT",
-    ];
-    const notFoundErrors = [
+    ]);
+    const NOT_FOUND_ERRORS = new Set([
         "SCHOOL_NOT_FOUND",
         "CAMPUS_NOT_FOUND",
         "WING_NOT_FOUND",
-    ];
+    ]);
 
-    if (conflictErrors.includes(err.message)) {
+    if (CONFLICT_ERRORS.has(err.message)) {
         res.status(409).json({ success: false, message: err.message });
         return;
     }
-    if (notFoundErrors.includes(err.message)) {
+    if (NOT_FOUND_ERRORS.has(err.message)) {
         res.status(404).json({ success: false, message: err.message });
         return;
     }
@@ -39,23 +51,25 @@ function handleError(res: Response, err: any) {
     res.status(500).json({ success: false, message: "Internal server error" });
 }
 
+function validationError(res: Response, error: any) {
+    res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: error.flatten(),
+    });
+}
+
 // ══════════════════════════════════════════════════════════════
 // SCHOOL
 // ══════════════════════════════════════════════════════════════
 
 export async function listSchools(req: Request, res: Response) {
     try {
-        const query = {
-            page: req.query.page ? Number(req.query.page) : 1,
-            limit: req.query.limit ? Number(req.query.limit) : 20,
-            search: req.query.search as string | undefined,
-            isActive:
-                req.query.isActive !== undefined
-                    ? req.query.isActive === "true"
-                    : undefined,
-        };
+        const parsed = listSchoolsSchema.safeParse({ query: req.query });
 
-        const result = await schoolService.list(query);
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const result = await schoolService.list(parsed.data.query);
         res.status(200).json({ success: true, ...result });
     } catch (err) {
         handleError(res, err);
@@ -64,7 +78,11 @@ export async function listSchools(req: Request, res: Response) {
 
 export async function getSchool(req: Request, res: Response) {
     try {
-        const data = await schoolService.getById(req.params.id);
+        const parsed = getSchoolSchema.safeParse({ params: req.params });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const data = await schoolService.getById(parsed.data.params.id);
         res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
@@ -73,7 +91,11 @@ export async function getSchool(req: Request, res: Response) {
 
 export async function createSchool(req: Request, res: Response) {
     try {
-        const data = await schoolService.create(req.body);
+        const parsed = createSchoolSchema.safeParse({ body: req.body });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const data = await schoolService.create(parsed.data.body);
         res.status(201).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
@@ -82,7 +104,15 @@ export async function createSchool(req: Request, res: Response) {
 
 export async function updateSchool(req: Request, res: Response) {
     try {
-        const data = await schoolService.update(req.params.id, req.body);
+        const parsed = updateSchoolSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params, body } = parsed.data;
+        const data = await schoolService.update(params.id, body);
         res.status(200).json({
             success: true,
             message: "School updated",
@@ -95,7 +125,11 @@ export async function updateSchool(req: Request, res: Response) {
 
 export async function deactivateSchool(req: Request, res: Response) {
     try {
-        await schoolService.deactivate(req.params.id);
+        const parsed = getSchoolSchema.safeParse({ params: req.params });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        await schoolService.deactivate(parsed.data.params.id);
         res.status(200).json({ success: true, message: "School deactivated" });
     } catch (err) {
         handleError(res, err);
@@ -104,7 +138,13 @@ export async function deactivateSchool(req: Request, res: Response) {
 
 export async function getSchoolDashboard(req: Request, res: Response) {
     try {
-        const data = await schoolService.getDashboard(req.params.schoolId);
+        const parsed = schoolIdParamSchema.safeParse({ params: req.params });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const data = await schoolService.getDashboard(
+            parsed.data.params.schoolId,
+        );
         res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
@@ -117,7 +157,11 @@ export async function getSchoolDashboard(req: Request, res: Response) {
 
 export async function listCampuses(req: Request, res: Response) {
     try {
-        const data = await campusService.list(req.params.schoolId);
+        const parsed = schoolIdParamSchema.safeParse({ params: req.params });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const data = await campusService.list(parsed.data.params.schoolId);
         res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
@@ -126,7 +170,15 @@ export async function listCampuses(req: Request, res: Response) {
 
 export async function createCampus(req: Request, res: Response) {
     try {
-        const data = await campusService.create(req.params.schoolId, req.body);
+        const parsed = createCampusSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params, body } = parsed.data;
+        const data = await campusService.create(params.schoolId, body);
         res.status(201).json({
             success: true,
             message: "Campus created",
@@ -139,10 +191,18 @@ export async function createCampus(req: Request, res: Response) {
 
 export async function updateCampus(req: Request, res: Response) {
     try {
+        const parsed = updateCampusSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params, body } = parsed.data;
         const data = await campusService.update(
-            req.params.schoolId,
-            req.params.id,
-            req.body,
+            params.schoolId,
+            params.id,
+            body,
         );
         res.status(200).json({
             success: true,
@@ -156,7 +216,12 @@ export async function updateCampus(req: Request, res: Response) {
 
 export async function deleteCampus(req: Request, res: Response) {
     try {
-        await campusService.delete(req.params.schoolId, req.params.id);
+        const parsed = deleteCampusSchema.safeParse({ params: req.params });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params } = parsed.data;
+        await campusService.delete(params.schoolId, params.id);
         res.status(200).json({ success: true, message: "Campus deleted" });
     } catch (err) {
         handleError(res, err);
@@ -169,7 +234,11 @@ export async function deleteCampus(req: Request, res: Response) {
 
 export async function listWings(req: Request, res: Response) {
     try {
-        const data = await wingService.list(req.params.schoolId);
+        const parsed = schoolIdParamSchema.safeParse({ params: req.params });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const data = await wingService.list(parsed.data.params.schoolId);
         res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
@@ -178,7 +247,15 @@ export async function listWings(req: Request, res: Response) {
 
 export async function createWing(req: Request, res: Response) {
     try {
-        const data = await wingService.create(req.params.schoolId, req.body);
+        const parsed = createWingSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params, body } = parsed.data;
+        const data = await wingService.create(params.schoolId, body);
         res.status(201).json({
             success: true,
             message: "Wing activated",
@@ -191,11 +268,15 @@ export async function createWing(req: Request, res: Response) {
 
 export async function updateWing(req: Request, res: Response) {
     try {
-        const data = await wingService.update(
-            req.params.schoolId,
-            req.params.id,
-            req.body,
-        );
+        const parsed = updateWingSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params, body } = parsed.data;
+        const data = await wingService.update(params.schoolId, params.id, body);
         res.status(200).json({ success: true, message: "Wing updated", data });
     } catch (err) {
         handleError(res, err);

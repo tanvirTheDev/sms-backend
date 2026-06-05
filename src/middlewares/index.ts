@@ -3,8 +3,7 @@
 import { Request, Response, NextFunction } from "express";
 import { authService } from "../modules/auth/service";
 import { UserRole } from "../generated/prisma/enums";
-// import { authService } from "./auth.service";
-// import { UserRole } from "../generated/prisma";
+// import { ZodSchema, ZodError } from "zod";
 
 // ─── Authenticate ──────────────────────────────────────────────
 
@@ -86,3 +85,34 @@ export function authorizeSchool(
 
     next();
 }
+// TODO:
+// export function validate(schema: ZodSchema) {
+//     return (req: Request, res: Response, next: NextFunction): void => {
+//         const result = schema.safeParse({
+//             body: req.body,
+//             query: req.query,
+//             params: req.params,
+//         });
+
+//         if (!result.success) {
+//             const errors = (result.error as ZodError).errors.map((e) => ({
+//                 field: e.path.slice(1).join("."), // strip "body"/"query"/"params" prefix
+//                 message: e.message,
+//             }));
+
+//             res.status(400).json({
+//                 success: false,
+//                 message: "Validation error",
+//                 errors,
+//             });
+//             return;
+//         }
+
+//         // Attach parsed+coerced data back onto req
+//         if (result.data.body) req.body = result.data.body;
+//         if (result.data.query) req.query = result.data.query;
+//         if (result.data.params) req.params = result.data.params;
+
+//         next();
+//     };
+// }

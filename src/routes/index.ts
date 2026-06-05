@@ -4,7 +4,7 @@ import { Router } from "express";
 
 import authRouter from "../modules/auth/routes";
 import schoolRouter from "../modules/school/routes";
-import academicRouter from "../modules/academic/route";
+import academicRouter from "../modules/academic-year/route";
 
 const router = Router();
 

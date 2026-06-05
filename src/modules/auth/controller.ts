@@ -6,25 +6,8 @@ import { authService } from "./service";
 // ─── POST /auth/login ──────────────────────────────────────────
 
 export async function login(req: Request, res: Response): Promise<void> {
-    const { phone, password } = req.body;
-
-    if (!phone || !password) {
-        res.status(400).json({
-            success: false,
-            message: "Validation error",
-            errors: [
-                !phone && { field: "phone", message: "Phone is required" },
-                !password && {
-                    field: "password",
-                    message: "Password is required",
-                },
-            ].filter(Boolean),
-        });
-        return;
-    }
-
     try {
-        const data = await authService.login(phone, password);
+        const data = await authService.login(req.body.phone, req.body.password);
         res.status(200).json({
             success: true,
             message: "Login successful",
@@ -55,21 +38,8 @@ export async function login(req: Request, res: Response): Promise<void> {
 // ─── POST /auth/refresh ────────────────────────────────────────
 
 export async function refresh(req: Request, res: Response): Promise<void> {
-    const { refreshToken } = req.body;
-
-    if (!refreshToken) {
-        res.status(400).json({
-            success: false,
-            message: "Validation error",
-            errors: [
-                { field: "refreshToken", message: "refreshToken is required" },
-            ],
-        });
-        return;
-    }
-
     try {
-        const data = await authService.refresh(refreshToken);
+        const data = await authService.refresh(req.body.refreshToken);
         res.status(200).json({
             success: true,
             message: "Token refreshed",
@@ -103,20 +73,7 @@ export async function refresh(req: Request, res: Response): Promise<void> {
 // ─── POST /auth/logout ─────────────────────────────────────────
 
 export async function logout(req: Request, res: Response): Promise<void> {
-    const { refreshToken } = req.body;
-
-    if (!refreshToken) {
-        res.status(400).json({
-            success: false,
-            message: "Validation error",
-            errors: [
-                { field: "refreshToken", message: "refreshToken is required" },
-            ],
-        });
-        return;
-    }
-
-    await authService.logout(refreshToken);
+    await authService.logout(req.body.refreshToken);
     res.status(200).json({ success: true, message: "Logged out successfully" });
 }
 
