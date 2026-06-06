@@ -11,6 +11,8 @@ import routineRouter from "../modules/routine/routes";
 import guardianRouter from "../modules/guardian/routes";
 import promotionRouter from "../modules/promotion/routes";
 import expenseRouter from "../modules/expense/routes";
+import noticeRouter from "../modules/notice/routes";
+import circularRouter from "../modules/circular/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
 import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";
 import { feeStructureRouter, feeCollectionRouter } from "../modules/fee/routes";
@@ -62,4 +64,8 @@ router.use("/schools/:schoolId/expenses", expenseRouter);
 router.use("/schools/:schoolId/fee-structures", feeStructureRouter);
 router.use("/schools/:schoolId/fee-collections", feeCollectionRouter);
 
+// notice
+router.use("/schools/:schoolId/notices", noticeRouter);
+// circular
+router.use("/schools/:schoolId/circulars", circularRouter);
 export default router;
