@@ -2,12 +2,27 @@
 
 import { Request, Response } from "express";
 import { authService } from "./service";
+import { loginSchema, refreshSchema, logoutSchema } from "./schema";
+
+// ─── Validation Helper ─────────────────────────────────────────
+
+function validationError(res: Response, error: any) {
+    res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: error.flatten(),
+    });
+}
 
 // ─── POST /auth/login ──────────────────────────────────────────
 
 export async function login(req: Request, res: Response): Promise<void> {
     try {
-        const data = await authService.login(req.body.phone, req.body.password);
+        const parsed = loginSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        const data = await authService.login(body.phone, body.password);
         res.status(200).json({
             success: true,
             message: "Login successful",
@@ -39,7 +54,11 @@ export async function login(req: Request, res: Response): Promise<void> {
 
 export async function refresh(req: Request, res: Response): Promise<void> {
     try {
-        const data = await authService.refresh(req.body.refreshToken);
+        const parsed = refreshSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        const data = await authService.refresh(body.refreshToken);
         res.status(200).json({
             success: true,
             message: "Token refreshed",
@@ -73,8 +92,22 @@ export async function refresh(req: Request, res: Response): Promise<void> {
 // ─── POST /auth/logout ─────────────────────────────────────────
 
 export async function logout(req: Request, res: Response): Promise<void> {
-    await authService.logout(req.body.refreshToken);
-    res.status(200).json({ success: true, message: "Logged out successfully" });
+    try {
+        const parsed = logoutSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        await authService.logout(body.refreshToken);
+        res.status(200).json({
+            success: true,
+            message: "Logged out successfully",
+        });
+    } catch (err: any) {
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
+    }
 }
 
 // ─── GET /auth/me ──────────────────────────────────────────────
