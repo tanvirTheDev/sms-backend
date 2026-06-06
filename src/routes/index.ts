@@ -43,4 +43,6 @@ router.use("/schools/:schoolId/staff", staffRouter);
 router.use("/schools/:schoolId/staff-attendance", staffAttendanceRouter);
 router.use("/schools/:schoolId/salary", salaryRouter);
 
+router.use("/schools/:schoolId/classes/:classId/routine", routineRouter);
+
 export default router;
