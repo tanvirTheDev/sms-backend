@@ -90,3 +90,5 @@ router.get(
     ),
     getResultCard,
 );
+
+export default router;

@@ -1,7 +1,11 @@
 /** @format */
 import { Router } from "express";
 import { authenticate, authorize } from "../../middlewares";
-import { listStudentAttendance } from "./controllers";
+import {
+    bulkStudentAttendance,
+    listStudentAttendance,
+    monthlyAttendanceReport,
+} from "./controllers";
 // ══════════════════════════════════════════════════════════════
 // STUDENT ATTENDANCE  /schools/:schoolId/student-attendance
 // Mounted separately at /schools/:schoolId/student-attendance
@@ -39,3 +43,5 @@ router.get(
     ),
     monthlyAttendanceReport,
 );
+
+export default router;
