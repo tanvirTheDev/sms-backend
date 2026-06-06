@@ -8,6 +8,8 @@ import academicRouter from "../modules/academic-year/route";
 import { subjectRouter, classSubjectRouter } from "../modules/subject/routes";
 import { attendanceRouter, promotionRouter } from "../modules/students/routes";
 import studentRouter from "../modules/students/routes";
+import routineRouter from "../modules/routine/routes";
+import guardianRouter from "../modules/guardian/routes";
 
 import {
     staffRouter,
@@ -44,5 +46,6 @@ router.use("/schools/:schoolId/staff-attendance", staffAttendanceRouter);
 router.use("/schools/:schoolId/salary", salaryRouter);
 
 router.use("/schools/:schoolId/classes/:classId/routine", routineRouter);
+router.use("/schools/:schoolId/students/:studentId/guardians", guardianRouter);
 
 export default router;
