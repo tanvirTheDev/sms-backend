@@ -10,12 +10,14 @@ import { attendanceRouter, promotionRouter } from "../modules/students/routes";
 import studentRouter from "../modules/students/routes";
 import routineRouter from "../modules/routine/routes";
 import guardianRouter from "../modules/guardian/routes";
+import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";
 
 import {
     staffRouter,
     staffAttendanceRouter,
     salaryRouter,
 } from "../modules/staff/routes";
+import { from } from "node:stream/iter";
 
 const router = Router();
 
@@ -48,4 +50,16 @@ router.use("/schools/:schoolId/salary", salaryRouter);
 router.use("/schools/:schoolId/classes/:classId/routine", routineRouter);
 router.use("/schools/:schoolId/students/:studentId/guardians", guardianRouter);
 
+// Staff's own leave timeline
+router.use("/schools/:schoolId/staff/:staffId/leaves", staffLeaveRouter);
+
+// Admin dashboard — all staff at once
+router.use("/schools/:schoolId/leaves", schoolLeaveRouter);
+
+router.use("/schools/:schoolId/promotions", promotionRouter);
+
+router.use(
+    "/schools/:schoolId/promotions",
+    promotionRouter, // mergeParams: true inside
+);
 export default router;
