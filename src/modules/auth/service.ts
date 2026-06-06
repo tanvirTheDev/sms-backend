@@ -3,7 +3,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-// import { prisma } from "../lib/prisma";
 import { JwtPayload, LoginResponse, UserProfileResponse } from "./types";
 import { prisma } from "../../lib/prisma";
 
