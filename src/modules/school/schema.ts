@@ -11,7 +11,7 @@ import {
     InstitutionGender,
     BoardAffiliation,
     LocationType,
-} from "@prisma/client";
+} from "../../generated/prisma/enums";
 
 // ─── Reusable ──────────────────────────────────────────────────
 
@@ -100,94 +100,8 @@ export const schoolIdParamSchema = z.object({
     }),
 });
 
-// ══════════════════════════════════════════════════════════════
-// CAMPUS
-// ══════════════════════════════════════════════════════════════
-
-export const createCampusSchema = z.object({
-    params: z.object({
-        schoolId: z.string().cuid("Invalid school ID"),
-    }),
-    body: z.object({
-        name: z
-            .string()
-            .trim()
-            .min(2, "Campus name must be at least 2 characters"),
-        address: z.string().trim().min(5, "Address is too short"),
-        phone: z
-            .string()
-            .trim()
-            .regex(/^01[3-9]\d{8}$/, "Enter a valid Bangladeshi phone number")
-            .optional(),
-        isMain: z.boolean().optional().default(false),
-    }),
-});
-
-export const updateCampusSchema = z.object({
-    params: z.object({
-        schoolId: z.string().cuid("Invalid school ID"),
-        id: z.string().cuid("Invalid campus ID"),
-    }),
-    body: createCampusSchema.shape.body.partial(),
-});
-
-export const deleteCampusSchema = z.object({
-    params: z.object({
-        schoolId: z.string().cuid("Invalid school ID"),
-        id: z.string().cuid("Invalid campus ID"),
-    }),
-});
-
-// ══════════════════════════════════════════════════════════════
-// WING
-// ══════════════════════════════════════════════════════════════
-
-const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-export const createWingSchema = z.object({
-    params: z.object({
-        schoolId: z.string().cuid("Invalid school ID"),
-    }),
-    body: z
-        .object({
-            wing: z.nativeEnum(Wing),
-            campusId: z.string().cuid("Invalid campus ID").optional(),
-            shift: z.nativeEnum(Shift).optional(),
-            startTime: z
-                .string()
-                .regex(timeRegex, "startTime must be HH:MM format")
-                .optional(),
-            endTime: z
-                .string()
-                .regex(timeRegex, "endTime must be HH:MM format")
-                .optional(),
-            isActive: z.boolean().optional().default(true),
-        })
-        .refine(
-            (data) => {
-                if (data.startTime && data.endTime) {
-                    return data.startTime < data.endTime;
-                }
-                return true;
-            },
-            { message: "endTime must be after startTime", path: ["endTime"] },
-        ),
-});
-
-export const updateWingSchema = z.object({
-    params: z.object({
-        schoolId: z.string().cuid("Invalid school ID"),
-        id: z.string().cuid("Invalid wing ID"),
-    }),
-    body: createWingSchema.shape.body.partial(),
-});
-
 // ─── Types ─────────────────────────────────────────────────────
 
 export type ListSchoolsQuery = z.infer<typeof listSchoolsSchema>["query"];
 export type CreateSchoolBody = z.infer<typeof createSchoolSchema>["body"];
 export type UpdateSchoolBody = z.infer<typeof updateSchoolSchema>["body"];
-export type CreateCampusBody = z.infer<typeof createCampusSchema>["body"];
-export type UpdateCampusBody = z.infer<typeof updateCampusSchema>["body"];
-export type CreateWingBody = z.infer<typeof createWingSchema>["body"];
-export type UpdateWingBody = z.infer<typeof updateWingSchema>["body"];

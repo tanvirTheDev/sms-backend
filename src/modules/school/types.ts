@@ -8,8 +8,6 @@ import {
     InstitutionGender,
     BoardAffiliation,
     LocationType,
-    Wing,
-    Shift,
 } from "../../generated/prisma/enums";
 
 // ─── Request Bodies ────────────────────────────────────────────
@@ -42,30 +40,6 @@ export interface CreateSchoolBody {
 }
 
 export type UpdateSchoolBody = Partial<CreateSchoolBody>;
-
-// ─── Campus ────────────────────────────────────────────────────
-
-export interface CreateCampusBody {
-    name: string;
-    address: string;
-    phone?: string;
-    isMain?: boolean;
-}
-
-export type UpdateCampusBody = Partial<CreateCampusBody>;
-
-// ─── Wing ──────────────────────────────────────────────────────
-
-export interface CreateWingBody {
-    wing: Wing;
-    campusId?: string;
-    shift?: Shift;
-    startTime?: string;
-    endTime?: string;
-    isActive?: boolean;
-}
-
-export type UpdateWingBody = Partial<CreateWingBody>;
 
 // ─── Query Params ──────────────────────────────────────────────
 

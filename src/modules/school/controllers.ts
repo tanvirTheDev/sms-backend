@@ -1,7 +1,7 @@
 /** @format */
 
 import { Request, Response } from "express";
-import { schoolService, campusService, wingService } from "./services";
+import { schoolService } from "./services";
 import {
     listSchoolsSchema,
     getSchoolSchema,
@@ -11,8 +11,6 @@ import {
     createCampusSchema,
     updateCampusSchema,
     deleteCampusSchema,
-    createWingSchema,
-    updateWingSchema,
 } from "./schema";
 
 // ─── Helpers ───────────────────────────────────────────────────
@@ -146,138 +144,6 @@ export async function getSchoolDashboard(req: Request, res: Response) {
             parsed.data.params.schoolId,
         );
         res.status(200).json({ success: true, data });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-// CAMPUS
-// ══════════════════════════════════════════════════════════════
-
-export async function listCampuses(req: Request, res: Response) {
-    try {
-        const parsed = schoolIdParamSchema.safeParse({ params: req.params });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const data = await campusService.list(parsed.data.params.schoolId);
-        res.status(200).json({ success: true, data });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function createCampus(req: Request, res: Response) {
-    try {
-        const parsed = createCampusSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, body } = parsed.data;
-        const data = await campusService.create(params.schoolId, body);
-        res.status(201).json({
-            success: true,
-            message: "Campus created",
-            data,
-        });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function updateCampus(req: Request, res: Response) {
-    try {
-        const parsed = updateCampusSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, body } = parsed.data;
-        const data = await campusService.update(
-            params.schoolId,
-            params.id,
-            body,
-        );
-        res.status(200).json({
-            success: true,
-            message: "Campus updated",
-            data,
-        });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function deleteCampus(req: Request, res: Response) {
-    try {
-        const parsed = deleteCampusSchema.safeParse({ params: req.params });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params } = parsed.data;
-        await campusService.delete(params.schoolId, params.id);
-        res.status(200).json({ success: true, message: "Campus deleted" });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-// WING
-// ══════════════════════════════════════════════════════════════
-
-export async function listWings(req: Request, res: Response) {
-    try {
-        const parsed = schoolIdParamSchema.safeParse({ params: req.params });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const data = await wingService.list(parsed.data.params.schoolId);
-        res.status(200).json({ success: true, data });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function createWing(req: Request, res: Response) {
-    try {
-        const parsed = createWingSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, body } = parsed.data;
-        const data = await wingService.create(params.schoolId, body);
-        res.status(201).json({
-            success: true,
-            message: "Wing activated",
-            data,
-        });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function updateWing(req: Request, res: Response) {
-    try {
-        const parsed = updateWingSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, body } = parsed.data;
-        const data = await wingService.update(params.schoolId, params.id, body);
-        res.status(200).json({ success: true, message: "Wing updated", data });
     } catch (err) {
         handleError(res, err);
     }

@@ -4,6 +4,8 @@ import { Router } from "express";
 
 import authRouter from "../modules/auth/routes";
 import schoolRouter from "../modules/school/routes";
+import campusRouter from "../modules/campus/routes";
+import wingRouter from "../modules/wing/routes";
 import academicRouter from "../modules/academic-year/route";
 import { subjectRouter, classSubjectRouter } from "../modules/subject/routes";
 import studentRouter from "../modules/students/routes";
@@ -30,9 +32,13 @@ const router = Router();
 router.use("/auth", authRouter);
 
 // ═══════════════════════════════════════
-// School Routes (includes campuses, wings, etc.)
+// School Routes
 // ═══════════════════════════════════════
 router.use("/schools", schoolRouter);
+// campus routes
+router.use("/schools/:schoolId/campuses", campusRouter);
+// wing routes
+router.use("/schools/:schoolId/wings", wingRouter);
 
 // ═══════════════════════════════════════
 // Academic + Calendar (nested under school internally)
