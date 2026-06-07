@@ -18,7 +18,7 @@ import { authenticate, authorize } from "../../middlewares";
 // Mounted at: /api/v1/schools/:schoolId/notices
 // ══════════════════════════════════════════════════════════════
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
 router
     .route("/")

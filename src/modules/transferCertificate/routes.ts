@@ -6,7 +6,7 @@ import {
     getTransferCert,
     updateTransferStatus,
 } from "./controllers";
-const router = Router();
+const router = Router({ mergeParams: true });
 
 router
     .route("/:studentId/transfer-certificate")

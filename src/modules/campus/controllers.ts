@@ -60,6 +60,7 @@ function validationError(res: Response, error: any) {
 
 export async function listCampuses(req: Request, res: Response) {
     try {
+        console.log("req.params :", req.params);
         const parsed = schoolIdParamSchema.safeParse({ params: req.params });
 
         if (!parsed.success) return validationError(res, parsed.error);

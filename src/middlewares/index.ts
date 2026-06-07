@@ -68,7 +68,6 @@ export function authorize(...roles: UserRole[]) {
 }
 
 // ─── Authorize School Access ───────────────────────────────────
-
 export function authorizeSchool(
     req: Request,
     res: Response,
@@ -79,6 +78,7 @@ export function authorizeSchool(
         return;
     }
 
+    // SUPER_ADMIN bypasses school check
     if (req.user.role === UserRole.SUPER_ADMIN) {
         next();
         return;
@@ -86,11 +86,16 @@ export function authorizeSchool(
 
     const schoolId = req.params.schoolId;
 
+    // schoolId must be present on any route using this middleware
     if (!schoolId) {
-        next();
+        res.status(400).json({
+            success: false,
+            message: "schoolId is required",
+        });
         return;
     }
 
+    // User must belong to the school in the route param
     if (req.user.schoolId !== schoolId) {
         res.status(403).json({ success: false, message: "Forbidden" });
         return;

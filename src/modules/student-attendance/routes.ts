@@ -11,7 +11,7 @@ import {
 // Mounted separately at /schools/:schoolId/student-attendance
 // ══════════════════════════════════════════════════════════════
 
-const router = Router();
+const router = Router({ mergeParams: true });
 router
     .route("/")
     .get(

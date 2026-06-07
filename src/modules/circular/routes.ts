@@ -1,12 +1,19 @@
 /** @format */
 import { Router } from "express";
 import { authenticate, authorize } from "../../middlewares";
-import { createCircular, deleteCircular, getCircular, listCirculars, publishCircular, updateCircular } from "./controllers";
+import {
+    createCircular,
+    deleteCircular,
+    getCircular,
+    listCirculars,
+    publishCircular,
+    updateCircular,
+} from "./controllers";
 // ══════════════════════════════════════════════════════════════
 // CIRCULAR ROUTER
 // Mounted at: /api/v1/schools/:schoolId/circulars
 // ══════════════════════════════════════════════════════════════
-const router = Router();
+const router = Router({ mergeParams: true });
 router
     .route("/")
     .get(

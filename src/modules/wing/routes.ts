@@ -5,7 +5,7 @@ import { listWings, createWing, updateWing } from "./controllers";
 import { authenticate, authorize, authorizeSchool } from "../../middlewares";
 import { UserRole } from "../../generated/prisma/enums";
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
 const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL } = UserRole;
 

@@ -12,7 +12,7 @@ import {
 import { authenticate, authorize, authorizeSchool } from "../../middlewares";
 import { UserRole } from "../../generated/prisma/enums";
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
 const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, TEACHER, OFFICE_STAFF } =
     UserRole;
