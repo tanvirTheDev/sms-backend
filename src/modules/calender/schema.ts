@@ -38,7 +38,6 @@ export const listCalendarSchema = z.object({
         })
         .refine(
             (data) => {
-                // both must be provided together or neither
                 const hasMonth = data.month !== undefined;
                 const hasYear = data.year !== undefined;
                 return hasMonth === hasYear;
@@ -47,23 +46,24 @@ export const listCalendarSchema = z.object({
         ),
 });
 
+const calendarEntryBodySchema = z.object({
+    date: z.coerce
+        .date()
+        .refine((d) => !isNaN(d.getTime()), { message: "Invalid date" }),
+    title: z.string().trim().min(1, "Title is required").max(200),
+    type: z.nativeEnum(CalendarDayType, {
+        message: "Invalid calendar day type",
+    }),
+});
+
 export const createCalendarEntrySchema = z.object({
     params: schoolIdParam,
-    body: z.object({
-        date: z.coerce.date({
-            message: "Date is required",
-            error: "Invalid date",
-        }),
-        title: z.string().trim().min(1, "Title is required").max(200),
-        type: z.nativeEnum(CalendarDayType, {
-            message: "Type is required",
-        }),
-    }),
+    body: calendarEntryBodySchema,
 });
 
 export const updateCalendarEntrySchema = z.object({
     params: schoolIdParam.merge(resourceIdParam),
-    body: createCalendarEntrySchema.shape.body.partial(),
+    body: calendarEntryBodySchema.partial(),
 });
 
 export const deleteCalendarEntrySchema = z.object({

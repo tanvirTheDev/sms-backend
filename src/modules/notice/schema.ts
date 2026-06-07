@@ -62,121 +62,58 @@ const boolQuery = z
 
 export const listNoticesSchema = z.object({
     params: schoolIdParams,
-    query: z
-        .object({
-            page: pageQuery,
-            limit: limitQuery,
-            target: NoticeTargetSchema.optional(),
-            isPublished: boolQuery,
-            wingTarget: WingSchema.optional(),
-            classId: z.string().cuid().optional(),
-            sectionId: z.string().cuid().optional(),
-            search: z.string().optional(),
-        })
-        .optional()
-        .default({}),
+    query: z.object({
+        page: pageQuery,
+        limit: limitQuery,
+        target: NoticeTargetSchema.optional(),
+        isPublished: boolQuery,
+        wingTarget: WingSchema.optional(),
+        classId: z.string().cuid().optional(),
+        sectionId: z.string().cuid().optional(),
+        search: z.string().optional(),
+    }),
 });
 
 export const getNoticeSchema = z.object({
     params: resourceParams,
 });
 
-const noticeBody = z
-    .object({
-        title: z
-            .string()
-            .min(3, "Title must be at least 3 characters")
-            .max(200)
-            .trim(),
-        body: z
-            .string()
-            .min(5, "Body must be at least 5 characters")
-            .max(10000)
-            .trim(),
-        target: NoticeTargetSchema.optional().default("ALL"),
-        wingTarget: WingSchema.optional(),
-        classId: z.string().cuid("Invalid classId").optional(),
-        sectionId: z.string().cuid("Invalid sectionId").optional(),
-        isPublished: z.boolean().optional().default(false),
-    })
-    // Target-scoping rules
-    .refine(
-        (data) => {
-            if (data.target === "WING" && !data.wingTarget) return false;
-            return true;
-        },
-        {
-            message: "wingTarget is required when target is WING",
-            path: ["wingTarget"],
-        },
-    )
-    .refine(
-        (data) => {
-            if (data.target === "CLASS" && !data.classId) return false;
-            return true;
-        },
-        {
-            message: "classId is required when target is CLASS",
-            path: ["classId"],
-        },
-    )
-    .refine(
-        (data) => {
-            if (data.target === "SECTION" && !data.sectionId) return false;
-            return true;
-        },
-        {
-            message: "sectionId is required when target is SECTION",
-            path: ["sectionId"],
-        },
-    )
-    // Prevent stray IDs for non-matching targets
-    .refine(
-        (data) => {
-            if (data.wingTarget && data.target !== "WING") return false;
-            return true;
-        },
-        {
-            message: "wingTarget should only be set when target is WING",
-            path: ["wingTarget"],
-        },
-    )
-    .refine(
-        (data) => {
-            if (
-                data.classId &&
-                !["CLASS", "SECTION"].includes(data.target ?? "ALL")
-            )
-                return false;
-            return true;
-        },
-        {
-            message:
-                "classId should only be set when target is CLASS or SECTION",
-            path: ["classId"],
-        },
-    )
-    .refine(
-        (data) => {
-            if (data.sectionId && data.target !== "SECTION") return false;
-            return true;
-        },
-        {
-            message: "sectionId should only be set when target is SECTION",
-            path: ["sectionId"],
-        },
-    );
+// ─── Notice Body ─────────────────────────────────────────────────
+// Kept as plain z.object — no refinements — so .partial() works on update
+
+const noticeBodySchema = z.object({
+    title: z
+        .string()
+        .trim()
+        .min(3, "Title must be at least 3 characters")
+        .max(200),
+    body: z
+        .string()
+        .trim()
+        .min(5, "Body must be at least 5 characters")
+        .max(10000),
+    target: NoticeTargetSchema.optional().default("ALL"),
+    wingTarget: WingSchema.optional(),
+    classId: z.string().cuid("Invalid classId").optional(),
+    sectionId: z.string().cuid("Invalid sectionId").optional(),
+    isPublished: z.boolean().optional().default(false),
+});
+
+// Target scoping validated in service layer — keeps schema simple
+// Service checks: WING→wingTarget, CLASS→classId, SECTION→sectionId
 
 export const createNoticeSchema = z.object({
     params: schoolIdParams,
-    body: noticeBody,
+    body: noticeBodySchema,
 });
 
 export const updateNoticeSchema = z.object({
     params: resourceParams,
-    body: noticeBody.partial().refine((data) => Object.keys(data).length > 0, {
-        message: "At least one field must be provided",
-    }),
+    body: noticeBodySchema
+        .partial()
+        .refine((data) => Object.keys(data).length > 0, {
+            message: "At least one field must be provided",
+        }),
 });
 
 export const deleteNoticeSchema = z.object({
@@ -186,9 +123,11 @@ export const deleteNoticeSchema = z.object({
 export const publishNoticeSchema = z.object({
     params: resourceParams,
     body: z.object({
-        isPublished: z.boolean({
-            message: "isPublished is required",
-            error: "isPublished must be a boolean",
-        }),
+        isPublished: z.boolean({ message: "isPublished must be a boolean" }),
     }),
 });
+
+// ─── Types ───────────────────────────────────────────────────────
+
+export type CreateNoticeBody = z.infer<typeof createNoticeSchema>["body"];
+export type UpdateNoticeBody = z.infer<typeof updateNoticeSchema>["body"];

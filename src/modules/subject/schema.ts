@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import { SubjectGroup, Wing } from "../../generated/prisma/enums";
-// import { Wing, SubjectGroup } from "../../generated/prisma";
 
 // ─── Param Schemas ─────────────────────────────────────────────
 
@@ -23,54 +22,55 @@ const classSubjectResourceParamsSchema = classSubjectParamsSchema.extend({
 });
 
 // ─── Subject Body ──────────────────────────────────────────────
+// Base object without refinements — used for .partial() in update
 
-const subjectBodySchema = z
-    .object({
-        name: z
-            .string()
-            .min(1, "Subject name is required")
-            .max(100, "Subject name too long"),
-        nameBn: z.string().max(100, "Bangla name too long").optional(),
-        code: z.string().max(20, "Subject code too long").optional(),
-        wing: z.nativeEnum(Wing, { error: "Invalid wing value" }),
+const subjectBaseSchema = z.object({
+    name: z
+        .string()
+        .min(1, "Subject name is required")
+        .max(100, "Subject name too long"),
+    nameBn: z.string().max(100, "Bangla name too long").optional(),
+    code: z.string().max(20, "Subject code too long").optional(),
+    wing: z.nativeEnum(Wing, { error: "Invalid wing value" }),
+    subjectGroup: z
+        .nativeEnum(SubjectGroup, { error: "Invalid subject group" })
+        .default(SubjectGroup.NONE),
+    isOptional: z.boolean().default(false),
+    isCompulsory: z.boolean().default(false),
+    fullMarks: z
+        .number({ message: "fullMarks is required" })
+        .int("fullMarks must be an integer")
+        .min(1, "fullMarks must be at least 1")
+        .max(200, "fullMarks cannot exceed 200"),
+    passMarks: z
+        .number({ message: "passMarks is required" })
+        .int("passMarks must be an integer")
+        .min(1, "passMarks must be at least 1"),
+    theoryMarks: z
+        .number()
+        .int("theoryMarks must be an integer")
+        .min(0)
+        .optional(),
+    practicalMarks: z
+        .number()
+        .int("practicalMarks must be an integer")
+        .min(0)
+        .optional(),
+    practicalPassMarks: z
+        .number()
+        .int("practicalPassMarks must be an integer")
+        .min(0)
+        .optional(),
+});
 
-        subjectGroup: z
-            .nativeEnum(SubjectGroup, { error: "Invalid subject group" })
-            .default(SubjectGroup.NONE),
-        isOptional: z.boolean().default(false),
-        isCompulsory: z.boolean().default(false),
-        fullMarks: z
-            .number({ message: "fullMarks is required" })
-            .int("fullMarks must be an integer")
-            .min(1, "fullMarks must be at least 1")
-            .max(200, "fullMarks cannot exceed 200"),
-        passMarks: z
-            .number({ message: "passMarks is required" })
-            .int("passMarks must be an integer")
-            .min(1, "passMarks must be at least 1"),
-        theoryMarks: z
-            .number()
-            .int("theoryMarks must be an integer")
-            .min(0)
-            .optional(),
-        practicalMarks: z
-            .number()
-            .int("practicalMarks must be an integer")
-            .min(0)
-            .optional(),
-        practicalPassMarks: z
-            .number()
-            .int("practicalPassMarks must be an integer")
-            .min(0)
-            .optional(),
-    })
+// Full schema with refinements — used for create
+const subjectBodySchema = subjectBaseSchema
     .refine((data) => data.passMarks <= data.fullMarks, {
         message: "passMarks cannot exceed fullMarks",
         path: ["passMarks"],
     })
     .refine(
         (data) => {
-            // If theory and practical marks are given, they must add up to fullMarks
             if (
                 data.theoryMarks !== undefined &&
                 data.practicalMarks !== undefined
@@ -88,7 +88,6 @@ const subjectBodySchema = z
     )
     .refine(
         (data) => {
-            // practicalPassMarks only valid if practicalMarks exists
             if (
                 data.practicalPassMarks !== undefined &&
                 data.practicalMarks === undefined
@@ -102,6 +101,13 @@ const subjectBodySchema = z
             path: ["practicalPassMarks"],
         },
     );
+
+// Partial schema for update — uses base (no refinements) then .partial()
+const subjectUpdateSchema = subjectBaseSchema
+    .partial()
+    .refine((data) => Object.keys(data).length > 0, {
+        message: "At least one field is required to update",
+    });
 
 // ─── ClassSubject Body ─────────────────────────────────────────
 
@@ -118,6 +124,7 @@ const listSubjectsQuerySchema = z.object({
         .nativeEnum(SubjectGroup, { error: "Invalid subject group" })
         .optional(),
 });
+
 // ══════════════════════════════════════════════════════════════
 // SUBJECT SCHEMAS
 // ══════════════════════════════════════════════════════════════
@@ -138,11 +145,7 @@ export const createSubjectSchema = z.object({
 
 export const updateSubjectSchema = z.object({
     params: subjectParamsSchema,
-    body: subjectBodySchema
-        .partial()
-        .refine((data) => Object.keys(data).length > 0, {
-            message: "At least one field is required to update",
-        }),
+    body: subjectUpdateSchema,
 });
 
 export const deleteSubjectSchema = z.object({
@@ -169,5 +172,5 @@ export const removeSubjectSchema = z.object({
 // ─── Inferred Types ────────────────────────────────────────────
 
 export type CreateSubjectBody = z.infer<typeof subjectBodySchema>;
-export type UpdateSubjectBody = Partial<CreateSubjectBody>;
+export type UpdateSubjectBody = z.infer<typeof subjectUpdateSchema>;
 export type ClassSubjectBody = z.infer<typeof classSubjectBodySchema>;

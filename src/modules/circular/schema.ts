@@ -1,5 +1,4 @@
 /** @format */
-/** @format */
 
 import { z } from "zod";
 
@@ -43,22 +42,19 @@ const boolQuery = z
 
 export const listCircularsSchema = z.object({
     params: schoolIdParams,
-    query: z
-        .object({
-            page: pageQuery,
-            limit: limitQuery,
-            isPublished: boolQuery,
-            search: z.string().optional(),
-        })
-        .optional()
-        .default({}),
+    query: z.object({
+        page: pageQuery,
+        limit: limitQuery,
+        isPublished: boolQuery,
+        search: z.string().optional(),
+    }),
 });
 
 export const getCircularSchema = z.object({
     params: resourceParams,
 });
 
-const circularBody = z.object({
+const circularBodySchema = z.object({
     circularNo: z
         .string()
         .max(100, "circularNo must be at most 100 characters")
@@ -80,12 +76,12 @@ const circularBody = z.object({
 
 export const createCircularSchema = z.object({
     params: schoolIdParams,
-    body: circularBody,
+    body: circularBodySchema,
 });
 
 export const updateCircularSchema = z.object({
     params: resourceParams,
-    body: circularBody
+    body: circularBodySchema
         .partial()
         .refine((data) => Object.keys(data).length > 0, {
             message: "At least one field must be provided",
@@ -99,9 +95,11 @@ export const deleteCircularSchema = z.object({
 export const publishCircularSchema = z.object({
     params: resourceParams,
     body: z.object({
-        isPublished: z.boolean({
-            message: "isPublished is required",
-            error: "isPublished must be a boolean",
-        }),
+        isPublished: z.boolean({ message: "isPublished must be a boolean" }),
     }),
 });
+
+// ─── Types ───────────────────────────────────────────────────────
+
+export type CreateCircularBody = z.infer<typeof createCircularSchema>["body"];
+export type UpdateCircularBody = z.infer<typeof updateCircularSchema>["body"];

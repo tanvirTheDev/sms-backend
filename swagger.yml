@@ -2,9 +2,9 @@
 
 openapi: 3.0.3
 info:
-    title: EduManage BD — School Management SaaS API
+    title: BDCampus — School Management SaaS API
     description: |
-        Complete REST API for EduManage BD — a multi-tenant SaaS school management system
+        Complete REST API for  BDCampus — a multi-tenant SaaS school management system
         targeting Primary Schools, High Schools, and Colleges in Bangladesh.
 
         ## Authentication
@@ -29,7 +29,7 @@ info:
         | STUDENT | Read-only portal |
     version: 1.0.0
     contact:
-        name: EduManage BD
+        name: BDCampus 
 
 servers:
     - url: /api/v1
