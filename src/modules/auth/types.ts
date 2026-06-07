@@ -7,21 +7,12 @@ export interface JwtPayload {
     userId: string;
     role: UserRole;
     schoolId: string | null;
+    isVerified: boolean;
     iat?: number;
     exp?: number;
 }
 
-// ─── Request Bodies ────────────────────────────────────────────
-export interface LoginBody {
-    phone: string;
-    password: string;
-}
-
-export interface RefreshTokenBody {
-    refreshToken: string;
-}
-
-// ─── Responses ────────────────────────────────────────────────
+// ─── Responses ─────────────────────────────────────────────────
 export interface UserProfileResponse {
     id: string;
     phone: string;
@@ -29,6 +20,7 @@ export interface UserProfileResponse {
     role: UserRole;
     schoolId: string | null;
     isActive: boolean;
+    isVerified: boolean;
 }
 
 export interface LoginResponse {

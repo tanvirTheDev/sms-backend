@@ -3,7 +3,6 @@
 import { Request, Response, NextFunction } from "express";
 import { authService } from "../modules/auth/service";
 import { UserRole } from "../generated/prisma/enums";
-// import { ZodSchema, ZodError } from "zod";
 
 // ─── Authenticate ──────────────────────────────────────────────
 
@@ -15,15 +14,17 @@ export function authenticate(
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        res.status(401).json({ success: false, message: "No token provided" });
+        res.status(401).json({
+            success: false,
+            message: "No token provided",
+        });
         return;
     }
 
     const token = authHeader.split(" ")[1];
 
     try {
-        const payload = authService.verifyAccessToken(token);
-        req.user = payload;
+        req.user = authService.verifyAccessToken(token);
         next();
     } catch {
         res.status(401).json({
@@ -31,6 +32,23 @@ export function authenticate(
             message: "Invalid or expired token",
         });
     }
+}
+
+// ─── Require Verified Phone ────────────────────────────────────
+
+export function requireVerified(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): void {
+    if (!req.user?.isVerified) {
+        res.status(403).json({
+            success: false,
+            message: "Phone number not verified",
+        });
+        return;
+    }
+    next();
 }
 
 // ─── Authorize by Role ─────────────────────────────────────────
@@ -41,19 +59,15 @@ export function authorize(...roles: UserRole[]) {
             res.status(401).json({ success: false, message: "Unauthorized" });
             return;
         }
-
         if (!roles.includes(req.user.role)) {
             res.status(403).json({ success: false, message: "Forbidden" });
             return;
         }
-
         next();
     };
 }
 
 // ─── Authorize School Access ───────────────────────────────────
-// Ensures the user belongs to the school in the route param
-// SUPER_ADMIN bypasses this check
 
 export function authorizeSchool(
     req: Request,
@@ -65,7 +79,6 @@ export function authorizeSchool(
         return;
     }
 
-    // Super admin can access any school
     if (req.user.role === UserRole.SUPER_ADMIN) {
         next();
         return;

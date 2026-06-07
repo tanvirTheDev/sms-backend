@@ -2,9 +2,18 @@
 
 import { Request, Response } from "express";
 import { authService } from "./service";
-import { loginSchema, refreshSchema, logoutSchema } from "./schema";
+import {
+    registerSchema,
+    verifyPhoneSchema,
+    loginSchema,
+    refreshSchema,
+    logoutSchema,
+    forgotPasswordSchema,
+    resetPasswordSchema,
+    changePasswordSchema,
+} from "./schema";
 
-// ─── Validation Helper ─────────────────────────────────────────
+// ─── Helpers ───────────────────────────────────────────────────
 
 function validationError(res: Response, error: any) {
     res.status(400).json({
@@ -14,9 +23,91 @@ function validationError(res: Response, error: any) {
     });
 }
 
-// ─── POST /auth/login ──────────────────────────────────────────
+function handleError(res: Response, err: any) {
+    const CONFLICT_ERRORS = new Set([
+        "PHONE_ALREADY_REGISTERED",
+        "EMAIL_ALREADY_REGISTERED",
+        "PHONE_ALREADY_VERIFIED",
+    ]);
+    const NOT_FOUND_ERRORS = new Set(["USER_NOT_FOUND"]);
+    const UNAUTHORIZED_ERRORS = new Set([
+        "INVALID_CREDENTIALS",
+        "INVALID_REFRESH_TOKEN",
+        "REFRESH_TOKEN_EXPIRED",
+        "INVALID_OTP",
+        "OTP_EXPIRED",
+        "INVALID_CURRENT_PASSWORD",
+    ]);
+    const FORBIDDEN_ERRORS = new Set([
+        "ACCOUNT_INACTIVE",
+        "PHONE_NOT_VERIFIED",
+    ]);
 
-export async function login(req: Request, res: Response): Promise<void> {
+    if (CONFLICT_ERRORS.has(err.message)) {
+        res.status(409).json({ success: false, message: err.message });
+        return;
+    }
+    if (NOT_FOUND_ERRORS.has(err.message)) {
+        res.status(404).json({ success: false, message: err.message });
+        return;
+    }
+    if (UNAUTHORIZED_ERRORS.has(err.message)) {
+        res.status(401).json({ success: false, message: err.message });
+        return;
+    }
+    if (FORBIDDEN_ERRORS.has(err.message)) {
+        res.status(403).json({ success: false, message: err.message });
+        return;
+    }
+
+    console.error("[Auth Error]", err);
+    res.status(500).json({ success: false, message: "Internal server error" });
+}
+
+// ══════════════════════════════════════════════════════════════
+// PUBLIC
+// ══════════════════════════════════════════════════════════════
+
+export async function registerController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        const parsed = registerSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        const data = await authService.register(
+            body.phone,
+            body.password,
+            body.email,
+        );
+        res.status(201).json({ success: true, message: data.message, data });
+    } catch (err: any) {
+        handleError(res, err);
+    }
+}
+
+export async function verifyPhoneController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        const parsed = verifyPhoneSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        const data = await authService.verifyPhone(body.phone, body.otp);
+        res.status(200).json({ success: true, message: data.message });
+    } catch (err: any) {
+        handleError(res, err);
+    }
+}
+
+export async function loginController(
+    req: Request,
+    res: Response,
+): Promise<void> {
     try {
         const parsed = loginSchema.safeParse({ body: req.body });
         if (!parsed.success) return validationError(res, parsed.error);
@@ -29,30 +120,14 @@ export async function login(req: Request, res: Response): Promise<void> {
             data,
         });
     } catch (err: any) {
-        if (err.message === "INVALID_CREDENTIALS") {
-            res.status(401).json({
-                success: false,
-                message: "Invalid phone or password",
-            });
-            return;
-        }
-        if (err.message === "ACCOUNT_INACTIVE") {
-            res.status(403).json({
-                success: false,
-                message: "Account is inactive",
-            });
-            return;
-        }
-        res.status(500).json({
-            success: false,
-            message: "Internal server error",
-        });
+        handleError(res, err);
     }
 }
 
-// ─── POST /auth/refresh ────────────────────────────────────────
-
-export async function refresh(req: Request, res: Response): Promise<void> {
+export async function refreshTokenController(
+    req: Request,
+    res: Response,
+): Promise<void> {
     try {
         const parsed = refreshSchema.safeParse({ body: req.body });
         if (!parsed.success) return validationError(res, parsed.error);
@@ -65,33 +140,54 @@ export async function refresh(req: Request, res: Response): Promise<void> {
             data,
         });
     } catch (err: any) {
-        if (
-            err.message === "INVALID_REFRESH_TOKEN" ||
-            err.message === "REFRESH_TOKEN_EXPIRED"
-        ) {
-            res.status(401).json({
-                success: false,
-                message: "Invalid or expired refresh token",
-            });
-            return;
-        }
-        if (err.message === "ACCOUNT_INACTIVE") {
-            res.status(403).json({
-                success: false,
-                message: "Account is inactive",
-            });
-            return;
-        }
-        res.status(500).json({
-            success: false,
-            message: "Internal server error",
-        });
+        handleError(res, err);
     }
 }
 
-// ─── POST /auth/logout ─────────────────────────────────────────
+export async function forgotPasswordController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        const parsed = forgotPasswordSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
 
-export async function logout(req: Request, res: Response): Promise<void> {
+        const { body } = parsed.data;
+        const data = await authService.forgotPassword(body.phone);
+        res.status(200).json({ success: true, message: data.message });
+    } catch (err: any) {
+        handleError(res, err);
+    }
+}
+
+export async function resetPasswordController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        const parsed = resetPasswordSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        const data = await authService.resetPassword(
+            body.phone,
+            body.otp,
+            body.newPassword,
+        );
+        res.status(200).json({ success: true, message: data.message });
+    } catch (err: any) {
+        handleError(res, err);
+    }
+}
+
+// ══════════════════════════════════════════════════════════════
+// PROTECTED
+// ══════════════════════════════════════════════════════════════
+
+export async function logoutController(
+    req: Request,
+    res: Response,
+): Promise<void> {
     try {
         const parsed = logoutSchema.safeParse({ body: req.body });
         if (!parsed.success) return validationError(res, parsed.error);
@@ -103,27 +199,38 @@ export async function logout(req: Request, res: Response): Promise<void> {
             message: "Logged out successfully",
         });
     } catch (err: any) {
-        res.status(500).json({
-            success: false,
-            message: "Internal server error",
-        });
+        handleError(res, err);
     }
 }
 
-// ─── GET /auth/me ──────────────────────────────────────────────
+export async function changePasswordController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        const parsed = changePasswordSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
 
-export async function getMe(req: Request, res: Response): Promise<void> {
+        const { body } = parsed.data;
+        const data = await authService.changePassword(
+            req.user!.userId,
+            body.currentPassword,
+            body.newPassword,
+        );
+        res.status(200).json({ success: true, message: data.message });
+    } catch (err: any) {
+        handleError(res, err);
+    }
+}
+
+export async function getMeController(
+    req: Request,
+    res: Response,
+): Promise<void> {
     try {
         const data = await authService.getMe(req.user!.userId);
         res.status(200).json({ success: true, data });
     } catch (err: any) {
-        if (err.message === "USER_NOT_FOUND") {
-            res.status(404).json({ success: false, message: "User not found" });
-            return;
-        }
-        res.status(500).json({
-            success: false,
-            message: "Internal server error",
-        });
+        handleError(res, err);
     }
 }

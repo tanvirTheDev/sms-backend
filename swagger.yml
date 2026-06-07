@@ -44,6 +44,173 @@ components:
 
     schemas:
         # ── Enums ──────────────────────────────────────────────────
+        # ── Enums ──────────────────────────────────────────────────────
+        OtpPurpose:
+            type: string
+            enum:
+                [PHONE_VERIFICATION, PASSWORD_RESET, LOGIN, EMAIL_VERIFICATION]
+
+        # ── Requests ───────────────────────────────────────────────────
+
+        RegisterRequest:
+            type: object
+            required: [phone, password]
+            properties:
+                phone:
+                    type: string
+                    pattern: "^01[3-9]\\d{8}$"
+                    example: "01711000000"
+                    description: Bangladesh mobile number
+                password:
+                    type: string
+                    format: password
+                    minLength: 6
+                    maxLength: 100
+                email:
+                    type: string
+                    format: email
+                    nullable: true
+                    example: "user@example.com"
+
+        VerifyPhoneRequest:
+            type: object
+            required: [phone, otp]
+            properties:
+                phone:
+                    type: string
+                    pattern: "^01[3-9]\\d{8}$"
+                    example: "01711000000"
+                otp:
+                    type: string
+                    minLength: 6
+                    maxLength: 6
+                    pattern: "^\\d{6}$"
+                    example: "482910"
+
+        LoginRequest:
+            type: object
+            required: [phone, password]
+            properties:
+                phone:
+                    type: string
+                    pattern: "^01[3-9]\\d{8}$"
+                    example: "01711000000"
+                password:
+                    type: string
+                    format: password
+
+        RefreshTokenRequest:
+            type: object
+            required: [refreshToken]
+            properties:
+                refreshToken:
+                    type: string
+                    description: The plain refresh token received at login
+
+        LogoutRequest:
+            type: object
+            required: [refreshToken]
+            properties:
+                refreshToken:
+                    type: string
+
+        ForgotPasswordRequest:
+            type: object
+            required: [phone]
+            properties:
+                phone:
+                    type: string
+                    pattern: "^01[3-9]\\d{8}$"
+                    example: "01711000000"
+
+        ResetPasswordRequest:
+            type: object
+            required: [phone, otp, newPassword]
+            properties:
+                phone:
+                    type: string
+                    pattern: "^01[3-9]\\d{8}$"
+                    example: "01711000000"
+                otp:
+                    type: string
+                    minLength: 6
+                    maxLength: 6
+                    pattern: "^\\d{6}$"
+                    example: "182734"
+                newPassword:
+                    type: string
+                    format: password
+                    minLength: 6
+                    maxLength: 100
+
+        ChangePasswordRequest:
+            type: object
+            required: [currentPassword, newPassword]
+            properties:
+                currentPassword:
+                    type: string
+                    format: password
+                newPassword:
+                    type: string
+                    format: password
+                    minLength: 6
+                    maxLength: 100
+
+        ResendOtpRequest:
+            type: object
+            required: [phone, purpose]
+            properties:
+                phone:
+                    type: string
+                    pattern: "^01[3-9]\\d{8}$"
+                    example: "01711000000"
+                purpose:
+                    $ref: "#/components/schemas/OtpPurpose"
+
+        # ── Responses ──────────────────────────────────────────────────
+
+        UserProfile:
+            type: object
+            properties:
+                id:
+                    type: string
+                phone:
+                    type: string
+                    example: "01711000000"
+                email:
+                    type: string
+                    format: email
+                    nullable: true
+                role:
+                    $ref: "#/components/schemas/UserRole"
+                schoolId:
+                    type: string
+                    nullable: true
+                isActive:
+                    type: boolean
+                isVerified:
+                    type: boolean
+
+        LoginResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                    example: true
+                message:
+                    type: string
+                    example: "Login successful"
+                data:
+                    type: object
+                    properties:
+                        accessToken:
+                            type: string
+                            description: Short-lived JWT (15 min). Send as Bearer token.
+                        refreshToken:
+                            type: string
+                            description: Long-lived opaque token (30 days). Store securely — httpOnly cookie recommended.
+                        user:
+                            $ref: "#/components/schemas/UserProfile"
         Wing:
             type: string
             enum:
@@ -415,51 +582,6 @@ components:
                                 type: string
 
         # ── Auth ───────────────────────────────────────────────────
-        LoginRequest:
-            type: object
-            required: [phone, password]
-            properties:
-                phone:
-                    type: string
-                    example: "01711000000"
-                password:
-                    type: string
-                    format: password
-
-        LoginResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                message:
-                    type: string
-                data:
-                    type: object
-                    properties:
-                        accessToken:
-                            type: string
-                        refreshToken:
-                            type: string
-                        user:
-                            $ref: "#/components/schemas/UserProfile"
-
-        UserProfile:
-            type: object
-            properties:
-                id:
-                    type: string
-                phone:
-                    type: string
-                email:
-                    type: string
-                    nullable: true
-                role:
-                    $ref: "#/components/schemas/UserRole"
-                schoolId:
-                    type: string
-                    nullable: true
-                isActive:
-                    type: boolean
 
         # ── School ─────────────────────────────────────────────────
         SchoolBase:
@@ -1587,10 +1709,155 @@ paths:
     # ══════════════════════════════════════════════════════════════
     # AUTH
     # ══════════════════════════════════════════════════════════════
+    # ──────────────────────────────────────────────────────────────
+    # AUTH — components/schemas  (merge into components.schemas)
+    # ──────────────────────────────────────────────────────────────
+
+    # ──────────────────────────────────────────────────────────────
+    # AUTH — paths  (merge into paths)
+    # ──────────────────────────────────────────────────────────────
+
+    # ══════════════════════════════════════════════════════════════
+    # AUTH  — all routes are under /auth
+    # Public: register, verify-phone, login, refresh,
+    #         forgot-password, reset-password, resend-otp
+    # Protected (Bearer): logout, logout-all, change-password, me
+    # ══════════════════════════════════════════════════════════════
+
+    /auth/register:
+        post:
+            tags: [Auth]
+            summary: Register a new user account
+            description: |
+                Creates an inactive, unverified user and sends a 6-digit OTP
+                to the provided phone number via SMS.
+                Account remains inactive until `/auth/verify-phone` is called.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/RegisterRequest"
+            responses:
+                "200":
+                    description: OTP sent successfully
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    message:
+                                        type: string
+                                        example: "OTP sent to your phone"
+                                    data:
+                                        type: object
+                                        properties:
+                                            phone:
+                                                type: string
+                                                example: "01711000000"
+                "400":
+                    $ref: "#/components/responses/ValidationError"
+                "409":
+                    description: Phone or email already registered
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                phoneConflict:
+                                    value:
+                                        success: false
+                                        message: "PHONE_ALREADY_REGISTERED"
+                                emailConflict:
+                                    value:
+                                        success: false
+                                        message: "EMAIL_ALREADY_REGISTERED"
+                "429":
+                    description: OTP send rate limit — wait 60 seconds before retrying
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                success: false
+                                message: "OTP_SEND_TOO_SOON"
+
+    /auth/verify-phone:
+        post:
+            tags: [Auth]
+            summary: Verify phone with OTP
+            description: |
+                Validates the 6-digit OTP sent during registration.
+                On success the account is activated (`isActive: true`, `isVerified: true`).
+
+                **Security rules enforced server-side:**
+                - OTP expires after 5 minutes
+                - Locked after 5 failed attempts
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/VerifyPhoneRequest"
+            responses:
+                "200":
+                    description: Phone verified — account is now active
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "Phone verified successfully"
+                "400":
+                    description: Invalid or expired OTP, or account already verified
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                invalidOtp:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "INVALID_OTP",
+                                        }
+                                otpExpired:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "OTP_EXPIRED",
+                                        }
+                                alreadyVerified:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "PHONE_ALREADY_VERIFIED",
+                                        }
+                                maxAttempts:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "OTP_MAX_ATTEMPTS_EXCEEDED",
+                                        }
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
     /auth/login:
         post:
             tags: [Auth]
             summary: Login with phone and password
+            description: |
+                Returns a short-lived **access token** (15 min) and a long-lived
+                **refresh token** (30 days).
+
+                Store the refresh token in an httpOnly cookie or secure storage —
+                never in `localStorage`.
             security: []
             requestBody:
                 required: true
@@ -1605,48 +1872,219 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/LoginResponse"
+                "400":
+                    $ref: "#/components/responses/ValidationError"
                 "401":
-                    $ref: "#/components/responses/Unauthorized"
+                    description: Invalid credentials or account not ready
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                invalidCredentials:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "INVALID_CREDENTIALS",
+                                        }
+                                notVerified:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "PHONE_NOT_VERIFIED",
+                                        }
+                                inactive:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "ACCOUNT_INACTIVE",
+                                        }
 
     /auth/refresh:
         post:
             tags: [Auth]
-            summary: Refresh access token
+            summary: Rotate refresh token and get new access token
+            description: |
+                Exchanges a valid refresh token for a **new access token** and a
+                **new refresh token** (rotation). The old refresh token is
+                immediately invalidated.
             security: []
             requestBody:
                 required: true
                 content:
                     application/json:
                         schema:
-                            type: object
-                            required: [refreshToken]
-                            properties:
-                                refreshToken:
-                                    type: string
+                            $ref: "#/components/schemas/RefreshTokenRequest"
             responses:
                 "200":
-                    description: New access token issued
+                    description: New token pair issued
                     content:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/LoginResponse"
                 "401":
-                    $ref: "#/components/responses/Unauthorized"
+                    description: Refresh token invalid or expired
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                invalid:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "INVALID_REFRESH_TOKEN",
+                                        }
+                                expired:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "REFRESH_TOKEN_EXPIRED",
+                                        }
 
-    /auth/logout:
+    /auth/forgot-password:
         post:
             tags: [Auth]
-            summary: Logout and invalidate refresh token
+            summary: Request a password-reset OTP
+            description: |
+                Sends a 6-digit OTP to the registered phone number.
+
+                **Always returns the same generic message** regardless of whether
+                the phone is registered — this prevents user enumeration.
+                Rate-limited to one OTP per minute per phone.
+            security: []
             requestBody:
                 required: true
                 content:
                     application/json:
                         schema:
-                            type: object
-                            required: [refreshToken]
-                            properties:
-                                refreshToken:
-                                    type: string
+                            $ref: "#/components/schemas/ForgotPasswordRequest"
+            responses:
+                "200":
+                    description: Generic response (phone may or may not be registered)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "If this number is registered, an OTP has been sent"
+                "400":
+                    $ref: "#/components/responses/ValidationError"
+
+    /auth/reset-password:
+        post:
+            tags: [Auth]
+            summary: Reset password using OTP
+            description: |
+                Validates the OTP, updates the password, and **invalidates all
+                active sessions** (all refresh tokens deleted).
+
+                OTP is single-use and expires after 5 minutes.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/ResetPasswordRequest"
+            responses:
+                "200":
+                    description: Password reset — all sessions invalidated
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "Password reset successfully"
+                "400":
+                    description: Invalid / expired OTP or max attempts exceeded
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                invalidOtp:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "INVALID_OTP",
+                                        }
+                                otpExpired:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "OTP_EXPIRED",
+                                        }
+                                maxAttempts:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "OTP_MAX_ATTEMPTS_EXCEEDED",
+                                        }
+
+    /auth/resend-otp:
+        post:
+            tags: [Auth]
+            summary: Resend OTP
+            description: |
+                Invalidates all previous unused OTPs for the given purpose and
+                sends a fresh one. Rate-limited to once per 60 seconds.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/ResendOtpRequest"
+            responses:
+                "200":
+                    description: New OTP sent
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "OTP resent successfully"
+                "400":
+                    description: Account state mismatch or already verified
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                success: false
+                                message: "PHONE_ALREADY_VERIFIED"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "429":
+                    description: Rate limit — wait 60 seconds
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                success: false
+                                message: "OTP_SEND_TOO_SOON"
+
+    /auth/logout:
+        post:
+            tags: [Auth]
+            summary: Logout — invalidate current refresh token
+            description: |
+                Deletes the provided refresh token from the server.
+                The access token will expire naturally (15 min) — maintain a
+                client-side blocklist if immediate revocation is required.
+
+                Requires a valid Bearer access token.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/LogoutRequest"
             responses:
                 "200":
                     description: Logged out
@@ -1654,11 +2092,92 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "Logged out successfully"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /auth/logout-all:
+        post:
+            tags: [Auth]
+            summary: Logout everywhere — invalidate all sessions
+            description: |
+                Deletes **all** refresh tokens for the authenticated user.
+                Use this after a suspected account compromise.
+
+                Requires a valid Bearer access token.
+            responses:
+                "200":
+                    description: All sessions terminated
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "All sessions terminated"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+
+    /auth/change-password:
+        post:
+            tags: [Auth]
+            summary: Change password (authenticated)
+            description: |
+                Updates the password for the currently authenticated user.
+                Requires the **current password** for verification.
+
+                On success **all active sessions are invalidated** — the client
+                must re-login with the new password.
+
+                Requires: Bearer token + verified account.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/ChangePasswordRequest"
+            responses:
+                "200":
+                    description: Password changed — all sessions invalidated
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessResponse"
+                            example:
+                                success: true
+                                message: "Password changed successfully"
+                "400":
+                    description: Validation error or same password reuse
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            examples:
+                                invalidCurrent:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "INVALID_CURRENT_PASSWORD",
+                                        }
+                                samePassword:
+                                    value:
+                                        {
+                                            success: false,
+                                            message: "PASSWORD_SAME_AS_CURRENT",
+                                        }
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
 
     /auth/me:
         get:
             tags: [Auth]
-            summary: Get current authenticated user
+            summary: Get current authenticated user profile
+            description: |
+                Returns the profile of the user identified by the Bearer token.
+
+                Requires: Bearer token + verified account.
             responses:
                 "200":
                     description: User profile
@@ -1669,11 +2188,11 @@ paths:
                                 properties:
                                     success:
                                         type: boolean
+                                        example: true
                                     data:
                                         $ref: "#/components/schemas/UserProfile"
                 "401":
                     $ref: "#/components/responses/Unauthorized"
-
     # ══════════════════════════════════════════════════════════════
     # SCHOOL
     # ══════════════════════════════════════════════════════════════
@@ -1776,9 +2295,137 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
     /schools/{schoolId}/dashboard:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
         get:
             tags: [School]
             summary: School admin dashboard stats
+            description: |
+                Returns a single-request snapshot of the most important
+                operational numbers for the school. Intended for the main
+                admin/principal landing page.
+            responses:
+                "200":
+                    description: Dashboard statistics
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    data:
+                                        type: object
+                                        properties:
+                                            # ── Students ─────────────────────
+                                            totalStudents:
+                                                type: integer
+                                                example: 842
+                                            activeStudents:
+                                                type: integer
+                                                example: 830
+                                            # ── Staff ────────────────────────
+                                            totalStaff:
+                                                type: integer
+                                                example: 54
+                                            activeStaff:
+                                                type: integer
+                                                example: 52
+                                            # ── Today's Attendance ───────────
+                                            todayStudentAttendance:
+                                                type: object
+                                                properties:
+                                                    present:
+                                                        type: integer
+                                                        example: 761
+                                                    absent:
+                                                        type: integer
+                                                        example: 69
+                                                    attendanceRate:
+                                                        type: number
+                                                        format: float
+                                                        example: 91.7
+                                                        description: Percentage of active students present today
+                                            todayStaffAttendance:
+                                                type: object
+                                                properties:
+                                                    present:
+                                                        type: integer
+                                                        example: 49
+                                                    absent:
+                                                        type: integer
+                                                        example: 3
+                                            # ── Fees ─────────────────────────
+                                            feesThisMonth:
+                                                type: object
+                                                properties:
+                                                    billed:
+                                                        type: number
+                                                        example: 420000
+                                                    collected:
+                                                        type: number
+                                                        example: 318500
+                                                    outstanding:
+                                                        type: number
+                                                        example: 101500
+                                            studentsWithDues:
+                                                type: integer
+                                                example: 74
+                                                description: Number of students with at least one unpaid or partial fee
+                                            # ── Upcoming Exams ───────────────
+                                            upcomingExams:
+                                                type: array
+                                                items:
+                                                    type: object
+                                                    properties:
+                                                        id:
+                                                            type: string
+                                                        name:
+                                                            type: string
+                                                            example: "Half-Yearly Exam"
+                                                        examType:
+                                                            $ref: "#/components/schemas/ExamType"
+                                                        className:
+                                                            type: string
+                                                            example: "Nine"
+                                                        startDate:
+                                                            type: string
+                                                            format: date
+                                                            example: "2025-06-15"
+                                            # ── Notices ──────────────────────
+                                            recentNotices:
+                                                type: array
+                                                items:
+                                                    type: object
+                                                    properties:
+                                                        id:
+                                                            type: string
+                                                        title:
+                                                            type: string
+                                                        publishedAt:
+                                                            type: string
+                                                            format: date-time
+                                                            nullable: true
+                                            # ── Academic Year ─────────────────
+                                            currentAcademicYear:
+                                                type: object
+                                                nullable: true
+                                                properties:
+                                                    id:
+                                                        type: string
+                                                    name:
+                                                        type: string
+                                                        example: "2025"
+                                                    year:
+                                                        type: integer
+                                                        example: 2025
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
             # total students, staff, today attendance, fee dues, upcoming exams
     # ══════════════════════════════════════════════════════════════
     # CAMPUS
@@ -3276,9 +3923,119 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
     /schools/{schoolId}/salary/{id}/slip:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+            - $ref: "#/components/parameters/resourceId"
         get:
             tags: [Salary]
-            summary: Generate salary slip for a staff member
+            summary: Get salary slip for a salary record
+            description: |
+                Returns the structured salary slip data for the given salary
+                record. The slip includes the staff member's details, all
+                pay components, and a `slipGeneratedAt` timestamp.
+
+                Accessible by the record owner (TEACHER / OFFICE_STAFF) as
+                well as ACCOUNTANT, PRINCIPAL, and admins.
+            responses:
+                "200":
+                    description: Salary slip data
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    data:
+                                        type: object
+                                        properties:
+                                            record:
+                                                type: object
+                                                properties:
+                                                    id:
+                                                        type: string
+                                                    month:
+                                                        type: integer
+                                                        minimum: 1
+                                                        maximum: 12
+                                                        example: 6
+                                                    year:
+                                                        type: integer
+                                                        example: 2025
+                                                    isMPOEligible:
+                                                        type: boolean
+                                                    mpoAmount:
+                                                        type: number
+                                                        example: 8500
+                                                    schoolAmount:
+                                                        type: number
+                                                        example: 6000
+                                                    bonus:
+                                                        type: number
+                                                        example: 0
+                                                    deduction:
+                                                        type: number
+                                                        example: 500
+                                                    netAmount:
+                                                        type: number
+                                                        example: 14000
+                                                    isPaid:
+                                                        type: boolean
+                                                    paidAt:
+                                                        type: string
+                                                        format: date-time
+                                                        nullable: true
+                                                    paymentMethod:
+                                                        $ref: "#/components/schemas/PaymentMethod"
+                                                        nullable: true
+                                                    note:
+                                                        type: string
+                                                        nullable: true
+                                                    staff:
+                                                        type: object
+                                                        properties:
+                                                            id:
+                                                                type: string
+                                                            name:
+                                                                type: string
+                                                                example: "মোঃ আবদুল করিম"
+                                                            nameBn:
+                                                                type: string
+                                                                nullable: true
+                                                            designation:
+                                                                type: string
+                                                                example: "Senior Teacher"
+                                                            employeeId:
+                                                                type: string
+                                                                nullable: true
+                                                            mpoStatus:
+                                                                $ref: "#/components/schemas/ManagementType"
+                                                            mpoIndex:
+                                                                type: string
+                                                                nullable: true
+                                                            phone:
+                                                                type: string
+                                                    academicYear:
+                                                        type: object
+                                                        properties:
+                                                            id:
+                                                                type: string
+                                                            name:
+                                                                type: string
+                                                                example: "2025"
+                                                            year:
+                                                                type: integer
+                                                                example: 2025
+                                            slipGeneratedAt:
+                                                type: string
+                                                format: date-time
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
     # ══════════════════════════════════════════════════════════════
     # STUDENT
     # ══════════════════════════════════════════════════════════════
@@ -3432,11 +4189,107 @@ paths:
                                                 type: string
                                                 format: date-time
     /schools/{schoolId}/students/{studentId}/result-card:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
+            - name: studentId
+              in: path
+              required: true
+              schema:
+                  type: string
         get:
             tags: [Student]
             summary: Get full result card for a student across all exams
             parameters:
                 - name: academicYearId
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter results to a specific academic year. Omit to return all years.
+            responses:
+                "200":
+                    description: Student result card grouped by exam schedule
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                id:
+                                                    type: string
+                                                examSchedule:
+                                                    type: object
+                                                    properties:
+                                                        id:
+                                                            type: string
+                                                        name:
+                                                            type: string
+                                                            example: "Half-Yearly Exam 2025"
+                                                        examType:
+                                                            $ref: "#/components/schemas/ExamType"
+                                                        startDate:
+                                                            type: string
+                                                            format: date
+                                                        resultPublishedAt:
+                                                            type: string
+                                                            format: date-time
+                                                            nullable: true
+                                                subject:
+                                                    type: object
+                                                    properties:
+                                                        id:
+                                                            type: string
+                                                        name:
+                                                            type: string
+                                                            example: "Mathematics"
+                                                        nameBn:
+                                                            type: string
+                                                            nullable: true
+                                                        fullMarks:
+                                                            type: integer
+                                                            example: 100
+                                                        passMarks:
+                                                            type: integer
+                                                            example: 33
+                                                theoryMarks:
+                                                    type: number
+                                                    nullable: true
+                                                    example: 62
+                                                practicalMarks:
+                                                    type: number
+                                                    nullable: true
+                                                    example: 18
+                                                marksObtained:
+                                                    type: number
+                                                    example: 80
+                                                grade:
+                                                    type: string
+                                                    nullable: true
+                                                    example: "A+"
+                                                gpa:
+                                                    type: number
+                                                    nullable: true
+                                                    example: 5.00
+                                                isAbsent:
+                                                    type: boolean
+                                                isPracticalAbsent:
+                                                    type: boolean
+                                                teacherComment:
+                                                    type: string
+                                                    nullable: true
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
     # ══════════════════════════════════════════════════════════════
     # GUARDIAN
     # ══════════════════════════════════════════════════════════════
@@ -4390,13 +5243,100 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SuccessResponse"
     /schools/{schoolId}/fee-collections/due-report:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
         get:
             tags: [Fee]
             summary: List students with outstanding dues
+            description: |
+                Returns every active student who has at least one UNPAID or
+                PARTIAL fee collection, sorted descending by total outstanding
+                amount. Optionally scoped to a class, section, or academic year.
             parameters:
                 - name: classId
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter to a specific class
                 - name: sectionId
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter to a specific section (takes precedence over classId)
                 - name: academicYearId
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter collections to a specific academic year
+            responses:
+                "200":
+                    description: Students with outstanding dues, sorted by total due descending
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                studentId:
+                                                    type: string
+                                                studentName:
+                                                    type: string
+                                                    example: "রাহেলা বেগম"
+                                                studentRoll:
+                                                    type: string
+                                                    example: "STU-2025-042"
+                                                sectionName:
+                                                    type: string
+                                                    example: "A"
+                                                className:
+                                                    type: string
+                                                    example: "Nine"
+                                                totalDue:
+                                                    type: number
+                                                    example: 2400
+                                                    description: Sum of (amount − discount − paidAmount) across all outstanding collections
+                                                collections:
+                                                    type: array
+                                                    items:
+                                                        type: object
+                                                        properties:
+                                                            id:
+                                                                type: string
+                                                            feeType:
+                                                                $ref: "#/components/schemas/FeeType"
+                                                            billingMonth:
+                                                                type: integer
+                                                                nullable: true
+                                                                example: 5
+                                                            billingYear:
+                                                                type: integer
+                                                                example: 2025
+                                                            amount:
+                                                                type: number
+                                                                example: 1200
+                                                            paidAmount:
+                                                                type: number
+                                                                example: 0
+                                                            outstanding:
+                                                                type: number
+                                                                example: 1200
+                                                                description: amount − discount − paidAmount
+                                                            status:
+                                                                $ref: "#/components/schemas/PaymentStatus"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
     # ══════════════════════════════════════════════════════════════
     # EXPENSE
     # ══════════════════════════════════════════════════════════════
@@ -5133,14 +6073,190 @@ paths:
     # ══════════════════════════════════════════════════════════════
 
     /schools/{schoolId}/sms/send:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
         post:
             tags: [SMS]
-            summary: Send SMS to students/parents/staff
+            summary: Send SMS to students, parents, or staff
+            description: |
+                Sends an SMS to one or more recipients. Deducts from the
+                school's `smsQuota`. Each send is logged as an `SmsLog` record.
+
+                Quota is checked before dispatch — the request is rejected if
+                `smsUsed >= smsQuota`.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [message, type, recipients]
+                            properties:
+                                message:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 160
+                                    description: SMS body — keep under 160 chars to avoid multi-part billing
+                                    example: "আগামীকাল বিদ্যালয় বন্ধ থাকবে।"
+                                type:
+                                    $ref: "#/components/schemas/SmsType"
+                                recipients:
+                                    type: object
+                                    description: At least one recipient group must be provided
+                                    properties:
+                                        studentIds:
+                                            type: array
+                                            items:
+                                                type: string
+                                            description: Send to specific students (via guardian phone)
+                                        staffIds:
+                                            type: array
+                                            items:
+                                                type: string
+                                            description: Send to specific staff members
+                                        sectionId:
+                                            type: string
+                                            description: Broadcast to all students in a section
+                                        classId:
+                                            type: string
+                                            description: Broadcast to all students in a class
+                                        sendToAll:
+                                            type: boolean
+                                            description: Broadcast to every active student and staff in the school
+            responses:
+                "200":
+                    description: SMS queued — returns per-recipient dispatch summary
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    data:
+                                        type: object
+                                        properties:
+                                            queued:
+                                                type: integer
+                                                description: Number of SMS messages dispatched
+                                                example: 148
+                                            failed:
+                                                type: integer
+                                                example: 2
+                                            remainingQuota:
+                                                type: integer
+                                                example: 350
+                "400":
+                    $ref: "#/components/responses/ValidationError"
+                "402":
+                    description: SMS quota exhausted
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                            example:
+                                success: false
+                                message: "SMS_QUOTA_EXHAUSTED"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
 
     /schools/{schoolId}/sms/logs:
+        parameters:
+            - $ref: "#/components/parameters/schoolId"
         get:
             tags: [SMS]
             summary: List SMS logs with status
+            description: |
+                Returns paginated SMS log records for the school.
+                Filter by type, status, student, or staff member.
+            parameters:
+                - $ref: "#/components/parameters/pageParam"
+                - $ref: "#/components/parameters/limitParam"
+                - name: type
+                  in: query
+                  required: false
+                  schema:
+                      $ref: "#/components/schemas/SmsType"
+                - name: status
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                      enum: [PENDING, SENT, FAILED]
+                - name: studentId
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                - name: staffId
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                - name: fromDate
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                      format: date
+                - name: toDate
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                      format: date
+            responses:
+                "200":
+                    description: Paginated SMS log list
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                        example: true
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                id:
+                                                    type: string
+                                                phone:
+                                                    type: string
+                                                    example: "01711000000"
+                                                message:
+                                                    type: string
+                                                    example: "আগামীকাল বিদ্যালয় বন্ধ থাকবে।"
+                                                type:
+                                                    $ref: "#/components/schemas/SmsType"
+                                                status:
+                                                    type: string
+                                                    enum:
+                                                        [PENDING, SENT, FAILED]
+                                                studentId:
+                                                    type: string
+                                                    nullable: true
+                                                staffId:
+                                                    type: string
+                                                    nullable: true
+                                                sentAt:
+                                                    type: string
+                                                    format: date-time
+                                                    nullable: true
+                                                createdAt:
+                                                    type: string
+                                                    format: date-time
+                                    meta:
+                                        $ref: "#/components/schemas/PaginationMeta"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
 
     # ══════════════════════════════════════════════════════════════
     # SAAS

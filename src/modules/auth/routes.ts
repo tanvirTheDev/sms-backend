@@ -1,17 +1,37 @@
 /** @format */
 
 import { Router } from "express";
-import { login, refresh, logout, getMe } from "./controller";
-import { authenticate } from "../../middlewares";
+import {
+    registerController,
+    verifyPhoneController,
+    loginController,
+    refreshTokenController,
+    forgotPasswordController,
+    resetPasswordController,
+    logoutController,
+    changePasswordController,
+    getMeController,
+} from "./controller";
+import { authenticate, requireVerified } from "../../middlewares";
 
 const router = Router();
 
-// Public routes
-router.post("/login", login);
-router.post("/refresh", refresh);
-router.post("/logout", logout);
+// ─── Public ────────────────────────────────────────────────────
+router.post("/register", registerController);
+router.post("/verify-phone", verifyPhoneController);
+router.post("/login", loginController);
+router.post("/refresh", refreshTokenController);
+router.post("/forgot-password", forgotPasswordController);
+router.post("/reset-password", resetPasswordController);
 
-// Protected routes
-router.get("/me", authenticate, getMe);
+// ─── Protected ─────────────────────────────────────────────────
+router.post("/logout", authenticate, logoutController);
+router.post(
+    "/change-password",
+    authenticate,
+    requireVerified,
+    changePasswordController,
+);
+router.get("/me", authenticate, requireVerified, getMeController);
 
 export default router;

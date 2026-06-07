@@ -6,6 +6,7 @@ model User {
   passwordHash String
   role         UserRole
   isActive     Boolean  @default(true)
+  isVerified   Boolean  @default(false) 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -16,10 +17,38 @@ model User {
   parent        Parent?
 
   promotionRecords PromotionRecord[] @relation("PromotionApprovedBy")
+  otpTokens OtpToken[]
 
   @@index([schoolId])
 }
 
+// ─── OTP ───────────────────────────────────────────────────────
+
+enum OtpPurpose {
+  PHONE_VERIFICATION  // verify phone on registration
+  PASSWORD_RESET      // forgot password flow
+  LOGIN               // OTP-based login (no password)
+  EMAIL_VERIFICATION  // verify email when added/changed
+}
+
+model OtpToken {
+  id        String     @id @default(cuid())
+  userId    String?
+  phone     String?
+  email     String?
+  code      String     // 6-digit hashed OTP — never store plain text
+  purpose   OtpPurpose
+  attempts  Int        @default(0)
+  usedAt    DateTime?  // null = unused, non-null = consumed
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone, purpose])
+  @@index([email, purpose])
+  @@index([userId, purpose])
+}
 model RefreshToken {
   id        String   @id @default(cuid())
   userId    String
