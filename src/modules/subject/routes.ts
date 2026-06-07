@@ -48,18 +48,18 @@ subjectRouter.delete(
     deleteSubject,
 );
 
-// ─── Class Subject Router  →  mounted at /schools/:schoolId/classes ─
+// ─── Class Subject Router  →  mounted at /schools/:schoolId/classes/:classId ─
 export const classSubjectRouter = Router({ mergeParams: true });
 
 classSubjectRouter.get(
-    "/:classId/subjects",
+    "/subjects",
     authenticate,
     authorizeSchool,
     listClassSubjects,
 );
 
 classSubjectRouter.post(
-    "/:classId/subjects",
+    "/subjects",
     authenticate,
     authorizeSchool,
     authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
@@ -67,7 +67,7 @@ classSubjectRouter.post(
 );
 
 classSubjectRouter.delete(
-    "/:classId/subjects/:id",
+    "/subjects/:id",
     authenticate,
     authorizeSchool,
     authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),

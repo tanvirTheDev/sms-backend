@@ -8,7 +8,7 @@ import {
     updateRoutine,
     deleteRoutine,
 } from "./controllers";
-import { authenticate, authorize } from "../../middlewares";
+import { authenticate, authorize, authorizeSchool } from "../../middlewares";
 
 /**
  * Mounted at: /api/v1/schools/:schoolId/classes/:classId/routine
@@ -25,6 +25,7 @@ const router = Router({ mergeParams: true });
 
 // All routes require a valid JWT
 router.use(authenticate);
+router.use(authorizeSchool);
 
 // ─── Read ───────────────────────────────────────────────────────
 

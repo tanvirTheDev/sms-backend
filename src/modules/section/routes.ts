@@ -10,7 +10,7 @@ import {
 import { authenticate, authorize, authorizeSchool } from "../../middlewares";
 import { UserRole } from "../../generated/prisma/enums";
 
-const router = Router({ mergeParams: true }); // mergeParams for nested :schoolId
+const router = Router();
 
 const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, TEACHER, OFFICE_STAFF } =
     UserRole;
@@ -19,10 +19,10 @@ const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, TEACHER, OFFICE_STAFF } =
 // SECTION  →  /schools/:schoolId/classes/:classId/sections
 // ══════════════════════════════════════════════════════════════
 
-router.get("/:classId/sections", authenticate, authorizeSchool, listSections);
+router.get("/", authenticate, authorizeSchool, listSections);
 
 router.post(
-    "/:classId/sections",
+    "/",
     authenticate,
     authorizeSchool,
     authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
@@ -30,7 +30,7 @@ router.post(
 );
 
 router.patch(
-    "/:classId/sections/:id",
+    "/:id",
     authenticate,
     authorizeSchool,
     authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
@@ -38,7 +38,7 @@ router.patch(
 );
 
 router.delete(
-    "/:classId/sections/:id",
+    "/:id",
     authenticate,
     authorizeSchool,
     authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),

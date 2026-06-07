@@ -8,9 +8,6 @@ import {
     createSchoolSchema,
     updateSchoolSchema,
     schoolIdParamSchema,
-    createCampusSchema,
-    updateCampusSchema,
-    deleteCampusSchema,
 } from "./schema";
 
 // ─── Helpers ───────────────────────────────────────────────────

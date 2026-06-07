@@ -16,6 +16,8 @@ import calendarRouter from "../modules/calender/routes";
 import { subjectRouter, classSubjectRouter } from "../modules/subject/routes";
 import routineRouter from "../modules/routine/routes";
 import promotionRouter from "../modules/promotion/routes";
+import sectionRouter from "../modules/section/routes";
+import classRouter from "../modules/class/routes";
 
 // Students
 import studentRouter from "../modules/students/routes";
@@ -63,9 +65,10 @@ router.use("/schools/:schoolId/calendar", calendarRouter);
 /* -------------------------------------------------------------------------- */
 
 router.use("/schools/:schoolId/subjects", subjectRouter);
-router.use("/schools/:schoolId/classes", classSubjectRouter);
+router.use("/schools/:schoolId/classes", classRouter);
+router.use("/schools/:schoolId/classes/:classId", classSubjectRouter);
 router.use("/schools/:schoolId/classes/:classId/routine", routineRouter);
-
+router.use("/schools/:schoolId/classes/:classId/sections", sectionRouter);
 router.use("/schools/:schoolId/promotions", promotionRouter);
 
 /* -------------------------------------------------------------------------- */
@@ -113,8 +116,6 @@ router.use("/schools/:schoolId/circulars", circularRouter);
 /*                                   TODOs                                    */
 /* -------------------------------------------------------------------------- */
 
-// TODO: Classes
-// TODO: Sections
 // TODO: Service Book
 // TODO: Transfer Certificate (TC)
 // TODO: Exams
