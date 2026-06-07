@@ -2,76 +2,125 @@
 
 import { Router } from "express";
 
+// Auth
 import authRouter from "../modules/auth/routes";
+
+// School Core
 import schoolRouter from "../modules/school/routes";
 import campusRouter from "../modules/campus/routes";
 import wingRouter from "../modules/wing/routes";
-import academicRouter from "../modules/academic-year/route";
+import academicYearRouter from "../modules/academic-year/route";
+import calendarRouter from "../modules/calender/routes";
+
+// Academic
 import { subjectRouter, classSubjectRouter } from "../modules/subject/routes";
-import studentRouter from "../modules/students/routes";
 import routineRouter from "../modules/routine/routes";
-import guardianRouter from "../modules/guardian/routes";
 import promotionRouter from "../modules/promotion/routes";
-import expenseRouter from "../modules/expense/routes";
-import noticeRouter from "../modules/notice/routes";
-import circularRouter from "../modules/circular/routes";
+
+// Students
+import studentRouter from "../modules/students/routes";
+import guardianRouter from "../modules/guardian/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
-import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";
-import { feeStructureRouter, feeCollectionRouter } from "../modules/fee/routes";
+
+// Staff
 import {
     staffRouter,
     staffAttendanceRouter,
     salaryRouter,
 } from "../modules/staff/routes";
 
+import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";
+
+// Finance
+import { feeStructureRouter, feeCollectionRouter } from "../modules/fee/routes";
+
+import expenseRouter from "../modules/expense/routes";
+
+// Communication
+import noticeRouter from "../modules/notice/routes";
+import circularRouter from "../modules/circular/routes";
+
 const router = Router();
 
-// ═══════════════════════════════════════
-// Auth Routes
-// ═══════════════════════════════════════
+/* -------------------------------------------------------------------------- */
+/*                                   AUTH                                     */
+/* -------------------------------------------------------------------------- */
+
 router.use("/auth", authRouter);
 
-// ═══════════════════════════════════════
-// School Routes
-// ═══════════════════════════════════════
-router.use("/schools", schoolRouter);
-// campus routes
-router.use("/schools/:schoolId/campuses", campusRouter);
-// wing routes
-router.use("/schools/:schoolId/wings", wingRouter);
+/* -------------------------------------------------------------------------- */
+/*                                  SCHOOL                                    */
+/* -------------------------------------------------------------------------- */
 
-// ═══════════════════════════════════════
-// Academic + Calendar (nested under school internally)
-// Base: /schools/:schoolId/academic-...
-// ═══════════════════════════════════════
-router.use("/schools/:schoolId/academic-years", academicRouter);
+router.use("/schools", schoolRouter);
+router.use("/schools/:schoolId/campuses", campusRouter);
+router.use("/schools/:schoolId/wings", wingRouter);
+router.use("/schools/:schoolId/academic-years", academicYearRouter);
+router.use("/schools/:schoolId/calendar", calendarRouter);
+
+/* -------------------------------------------------------------------------- */
+/*                                 ACADEMIC                                   */
+/* -------------------------------------------------------------------------- */
+
 router.use("/schools/:schoolId/subjects", subjectRouter);
 router.use("/schools/:schoolId/classes", classSubjectRouter);
+router.use("/schools/:schoolId/classes/:classId/routine", routineRouter);
 
-router.use("/schools/:schoolId/students", studentRouter);
-router.use("/schools/:schoolId/student-attendance", studentAttendanceRouter);
 router.use("/schools/:schoolId/promotions", promotionRouter);
 
-router.use("/schools/:schoolId/staff", staffRouter);
-router.use("/schools/:schoolId/staff-attendance", staffAttendanceRouter);
-router.use("/schools/:schoolId/salary", salaryRouter);
+/* -------------------------------------------------------------------------- */
+/*                                  STUDENTS                                  */
+/* -------------------------------------------------------------------------- */
 
-router.use("/schools/:schoolId/classes/:classId/routine", routineRouter);
+router.use("/schools/:schoolId/students", studentRouter);
+
 router.use("/schools/:schoolId/students/:studentId/guardians", guardianRouter);
 
-// Staff's own leave timeline
+router.use("/schools/:schoolId/student-attendance", studentAttendanceRouter);
+
+/* -------------------------------------------------------------------------- */
+/*                                   STAFF                                    */
+/* -------------------------------------------------------------------------- */
+
+router.use("/schools/:schoolId/staff", staffRouter);
+
+router.use("/schools/:schoolId/staff-attendance", staffAttendanceRouter);
+
 router.use("/schools/:schoolId/staff/:staffId/leaves", staffLeaveRouter);
 
-// Admin dashboard — all staff at once
 router.use("/schools/:schoolId/leaves", schoolLeaveRouter);
-router.use("/schools/:schoolId/expenses", expenseRouter);
 
-//  fee
+router.use("/schools/:schoolId/salary", salaryRouter);
+
+/* -------------------------------------------------------------------------- */
+/*                                  FINANCE                                   */
+/* -------------------------------------------------------------------------- */
+
 router.use("/schools/:schoolId/fee-structures", feeStructureRouter);
+
 router.use("/schools/:schoolId/fee-collections", feeCollectionRouter);
 
-// notice
+router.use("/schools/:schoolId/expenses", expenseRouter);
+
+/* -------------------------------------------------------------------------- */
+/*                               COMMUNICATION                                */
+/* -------------------------------------------------------------------------- */
+
 router.use("/schools/:schoolId/notices", noticeRouter);
-// circular
 router.use("/schools/:schoolId/circulars", circularRouter);
+
+/* -------------------------------------------------------------------------- */
+/*                                   TODOs                                    */
+/* -------------------------------------------------------------------------- */
+
+// TODO: Classes
+// TODO: Sections
+// TODO: Service Book
+// TODO: Transfer Certificate (TC)
+// TODO: Exams
+// TODO: Board Exams
+// TODO: Transport
+// TODO: Gallery
+// TODO: SaaS Features
+
 export default router;

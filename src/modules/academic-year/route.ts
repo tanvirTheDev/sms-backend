@@ -8,10 +8,6 @@ import {
     updateAcademicYear,
     setCurrentAcademicYear,
     getCurrentAcademicYear,
-    listCalendar,
-    createCalendarEntry,
-    updateCalendarEntry,
-    deleteCalendarEntry,
 } from "./controllers";
 
 import { authenticate, authorize, authorizeSchool } from "../../middlewares";
@@ -54,37 +50,6 @@ router.patch(
     authorizeSchool,
     authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
     setCurrentAcademicYear,
-);
-
-// ══════════════════════════════════════════════════════════════
-// Calendar
-// Base: /schools/:schoolId/academic-years/calendar
-// ══════════════════════════════════════════════════════════════
-
-router.get("/calendar", authenticate, authorizeSchool, listCalendar);
-
-router.post(
-    "/calendar",
-    authenticate,
-    authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
-    createCalendarEntry,
-);
-
-router.patch(
-    "/calendar/:id",
-    authenticate,
-    authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
-    updateCalendarEntry,
-);
-
-router.delete(
-    "/calendar/:id",
-    authenticate,
-    authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN),
-    deleteCalendarEntry,
 );
 
 export default router;

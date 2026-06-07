@@ -14,8 +14,6 @@ import {
 import { authenticate, authorize, authorizeSchool } from "../../middlewares";
 import { UserRole } from "../../generated/prisma/enums";
 
-
-
 const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, TEACHER, OFFICE_STAFF } =
     UserRole;
 
@@ -28,7 +26,7 @@ subjectRouter.post(
     "/",
     authenticate,
     authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
+    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
     createSubject,
 );
 
@@ -38,7 +36,7 @@ subjectRouter.patch(
     "/:id",
     authenticate,
     authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
+    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
     updateSubject,
 );
 
@@ -46,7 +44,7 @@ subjectRouter.delete(
     "/:id",
     authenticate,
     authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
+    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
     deleteSubject,
 );
 
@@ -72,6 +70,6 @@ classSubjectRouter.delete(
     "/:classId/subjects/:id",
     authenticate,
     authorizeSchool,
-    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
+    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, OFFICE_STAFF),
     removeSubject,
 );
