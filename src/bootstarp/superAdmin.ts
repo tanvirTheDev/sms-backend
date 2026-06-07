@@ -2,7 +2,6 @@
 
 import { prisma } from "../lib/prisma";
 import { UserRole } from "../generated/prisma/enums";
-import { authService } from "../modules/auth/service";
 import { hashPassword } from "../utils/token";
 
 export async function bootstrapSuperAdmin(): Promise<void> {

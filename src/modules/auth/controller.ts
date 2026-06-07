@@ -251,3 +251,21 @@ export async function resendOTPController(
         handleError(res, err);
     }
 }
+
+export async function logoutAllController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        await authService.logoutAll(req.user!.userId);
+        res.status(200).json({
+            success: true,
+            message: "All sessions terminated",
+        });
+    } catch (err: any) {
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
+    }
+}

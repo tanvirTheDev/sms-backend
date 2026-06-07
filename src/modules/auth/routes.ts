@@ -12,6 +12,7 @@ import {
     changePasswordController,
     getMeController,
     resendOTPController,
+    logoutAllController,
 } from "./controller";
 import { authenticate, requireVerified } from "../../middlewares";
 
@@ -29,6 +30,7 @@ router.post("/reset-password", resetPasswordController);
 
 // ─── Protected ─────────────────────────────────────────────────
 router.post("/logout", authenticate, logoutController);
+router.post("/logout-all", authenticate, logoutAllController);
 router.post(
     "/change-password",
     authenticate,
