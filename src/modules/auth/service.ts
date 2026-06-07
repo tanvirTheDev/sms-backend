@@ -478,7 +478,11 @@ export const authService = {
     // ═══════════════════════════════════════════════════════════
     async resendOtp(
         phone: string,
-        purpose: "PHONE_VERIFICATION" | "PASSWORD_RESET",
+        purpose:
+            | "PHONE_VERIFICATION"
+            | "PASSWORD_RESET"
+            | "LOGIN"
+            | "EMAIL_VERIFICATION",
     ) {
         const user = await prisma.user.findUnique({ where: { phone } });
         if (!user) throw new Error("USER_NOT_FOUND");

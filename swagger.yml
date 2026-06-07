@@ -29,7 +29,7 @@ info:
         | STUDENT | Read-only portal |
     version: 1.0.0
     contact:
-        name: BDCampus 
+        name: BDCampus
 
 servers:
     - url: /api/v1
@@ -62,6 +62,11 @@ components:
                     example: "01711000000"
                     description: Bangladesh mobile number
                 password:
+                    type: string
+                    format: password
+                    minLength: 6
+                    maxLength: 100
+                confirmPassword:
                     type: string
                     format: password
                     minLength: 6
@@ -138,6 +143,11 @@ components:
                     pattern: "^\\d{6}$"
                     example: "182734"
                 newPassword:
+                    type: string
+                    format: password
+                    minLength: 6
+                    maxLength: 100
+                confirmPassword:
                     type: string
                     format: password
                     minLength: 6
@@ -1706,16 +1716,6 @@ tags:
     - name: SaaS
     - name: Gallery
 paths:
-    # ══════════════════════════════════════════════════════════════
-    # AUTH
-    # ══════════════════════════════════════════════════════════════
-    # ──────────────────────────────────────────────────────────────
-    # AUTH — components/schemas  (merge into components.schemas)
-    # ──────────────────────────────────────────────────────────────
-
-    # ──────────────────────────────────────────────────────────────
-    # AUTH — paths  (merge into paths)
-    # ──────────────────────────────────────────────────────────────
 
     # ══════════════════════════════════════════════════════════════
     # AUTH  — all routes are under /auth

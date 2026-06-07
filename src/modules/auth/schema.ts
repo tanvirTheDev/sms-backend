@@ -123,6 +123,25 @@ export const changePasswordSchema = z.object({
         }),
 });
 
+// ─── resend otp ───────────────────────────────────────────
+export const resendOtpSchema = z.object({
+    body: z.object({
+        phone: phoneSchema,
+        purpose: z.enum(
+            [
+                "PHONE_VERIFICATION",
+                "PASSWORD_RESET",
+                "LOGIN",
+                "EMAIL_VERIFICATION",
+            ],
+            {
+                message: "purpose must be PHONE_VERIFICATION or PASSWORD_RESET",
+            },
+        ),
+    }),
+});
+
+export type ResendOtpInput = z.infer<typeof resendOtpSchema>["body"];
 // ─── Inferred Types ────────────────────────────────────────────
 
 export type RegisterInput = z.infer<typeof registerSchema>["body"];

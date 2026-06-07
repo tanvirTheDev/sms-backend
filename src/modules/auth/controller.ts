@@ -11,6 +11,7 @@ import {
     forgotPasswordSchema,
     resetPasswordSchema,
     changePasswordSchema,
+    resendOtpSchema,
 } from "./schema";
 
 // ─── Helpers ───────────────────────────────────────────────────
@@ -230,6 +231,22 @@ export async function getMeController(
     try {
         const data = await authService.getMe(req.user!.userId);
         res.status(200).json({ success: true, data });
+    } catch (err: any) {
+        handleError(res, err);
+    }
+}
+
+export async function resendOTPController(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    try {
+        const parsed = resendOtpSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { body } = parsed.data;
+        const data = await authService.resendOtp(body.phone, body.purpose);
+        res.status(200).json({ success: true, message: data.message });
     } catch (err: any) {
         handleError(res, err);
     }

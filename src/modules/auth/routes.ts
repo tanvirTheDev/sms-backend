@@ -11,6 +11,7 @@ import {
     logoutController,
     changePasswordController,
     getMeController,
+    resendOTPController,
 } from "./controller";
 import { authenticate, requireVerified } from "../../middlewares";
 
@@ -22,6 +23,8 @@ router.post("/verify-phone", verifyPhoneController);
 router.post("/login", loginController);
 router.post("/refresh", refreshTokenController);
 router.post("/forgot-password", forgotPasswordController);
+router.post("/resend-otp", resendOTPController); //TODO: rate limit
+
 router.post("/reset-password", resetPasswordController);
 
 // ─── Protected ─────────────────────────────────────────────────
