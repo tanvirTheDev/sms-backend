@@ -148,20 +148,18 @@ export const routineService = {
         await assertSubjectBelongsToClass(body.subjectId, classId, schoolId);
         await assertTeacherBelongsToSchool(body.teacherId, schoolId);
 
-        // Check unique constraint manually for a friendlier error
-        const conflict = await prisma.routine.findUnique({
+        const conflict = await prisma.routine.findFirst({
             where: {
-                classId_sectionId_dayOfWeek_startTime: {
-                    classId,
-                    sectionId: body.sectionId ?? null,
-                    dayOfWeek: body.dayOfWeek,
-                    startTime: body.startTime,
-                },
+                classId,
+                sectionId: body.sectionId ?? null,
+                dayOfWeek: body.dayOfWeek,
+                startTime: body.startTime,
             },
+            select: { id: true },
         });
         if (conflict) throw new Error(ROUTINE_ERRORS.CONFLICT);
 
-        const data = await prisma.routine.create({
+        return prisma.routine.create({
             data: {
                 classId,
                 sectionId: body.sectionId ?? null,
@@ -175,8 +173,6 @@ export const routineService = {
             },
             select: routineSelect,
         });
-
-        return data;
     },
 
     /**

@@ -16,10 +16,6 @@ import {
     listLeave,
     createLeave,
     reviewLeave,
-    listSalary,
-    createSalaryRecord,
-    updateSalaryRecord,
-    getSalarySlip,
 } from "./controllers";
 
 // Replace with your actual middleware
@@ -150,44 +146,3 @@ staffAttendanceRouter
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
         bulkStaffAttendance,
     );
-
-// ══════════════════════════════════════════════════════════════
-// SALARY  /schools/:schoolId/salary
-// Mounted separately
-// ══════════════════════════════════════════════════════════════
-
-export const salaryRouter = Router({ mergeParams: true });
-
-salaryRouter
-    .route("/")
-    .get(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "ACCOUNTANT"),
-        listSalary,
-    )
-    .post(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"),
-        createSalaryRecord,
-    );
-
-salaryRouter.patch(
-    "/:id",
-    authenticate,
-    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"),
-    updateSalaryRecord,
-);
-
-salaryRouter.get(
-    "/:id/slip",
-    authenticate,
-    authorize(
-        "SUPER_ADMIN",
-        "SCHOOL_ADMIN",
-        "PRINCIPAL",
-        "ACCOUNTANT",
-        "TEACHER",
-        "OFFICE_STAFF",
-    ),
-    getSalarySlip,
-);

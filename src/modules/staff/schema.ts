@@ -168,8 +168,7 @@ export const listStaffSchema = z.object({
             role: StaffRoleSchema.optional(),
             isActive: boolQuery,
         })
-        .optional()
-        .default({}),
+        .optional(),
 });
 
 export const getStaffSchema = z.object({

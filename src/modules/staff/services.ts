@@ -16,6 +16,7 @@ import {
     UpdateSalaryRecordInput,
     ListSalaryQuery,
 } from "./types";
+import { Prisma } from "../../generated/prisma/client";
 
 // ─── Shared staff select ─────────────────────────────────────────
 

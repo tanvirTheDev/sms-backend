@@ -25,11 +25,8 @@ import guardianRouter from "../modules/guardian/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
 
 // Staff
-import {
-    staffRouter,
-    staffAttendanceRouter,
-    salaryRouter,
-} from "../modules/staff/routes";
+import { staffRouter, staffAttendanceRouter } from "../modules/staff/routes";
+import salaryRouter from "../modules/salary/routes";
 
 import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";
 
