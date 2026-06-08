@@ -14,11 +14,6 @@ const router = Router({ mergeParams: true });
 
 const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL } = UserRole;
 
-router.use((req, res, next) => {
-    console.log("params:", req.params);
-    next();
-});
-
 router.get("/", authenticate, authorizeSchool, listCampuses);
 
 router.post(

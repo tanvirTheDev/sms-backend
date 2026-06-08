@@ -1,17 +1,6 @@
 /** @format */
 
 import { z } from "zod";
-import {
-    Wing,
-    Shift,
-    ManagementType,
-    InstitutionType,
-    InstitutionLevel,
-    MediumOfInstruction,
-    InstitutionGender,
-    BoardAffiliation,
-    LocationType,
-} from "../../generated/prisma/enums";
 
 // ─── Reusable ──────────────────────────────────────────────────
 
