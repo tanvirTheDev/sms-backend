@@ -26,6 +26,8 @@ import studentAttendanceRouter from "../modules/student-attendance/routes";
 
 // Staff
 import { staffRouter, staffAttendanceRouter } from "../modules/staff/routes";
+//TODO: 
+import serviceBookRouter from "../modules/serviceBook/routes";
 import salaryRouter from "../modules/salary/routes";
 
 import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";

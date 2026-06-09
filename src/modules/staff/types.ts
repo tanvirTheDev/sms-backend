@@ -1,6 +1,17 @@
 /** @format */
 
-import { AttendanceStatus, BloodGroup, Gender, LeaveStatus, LeaveType, ManagementType, PaymentMethod, Religion, ServiceBookEntryType, StaffRole } from "../../generated/prisma/enums";
+import {
+    AttendanceStatus,
+    BloodGroup,
+    Gender,
+    LeaveStatus,
+    LeaveType,
+    ManagementType,
+    PaymentMethod,
+    Religion,
+    ServiceBookEntryType,
+    StaffRole,
+} from "../../generated/prisma/enums";
 
 // ─── Staff ───────────────────────────────────────────────────────
 
@@ -126,40 +137,4 @@ export interface ReviewLeaveInput {
 export interface ListLeaveQuery {
     status?: LeaveStatus;
     year?: number;
-}
-
-// ─── Salary ──────────────────────────────────────────────────────
-
-export interface CreateSalaryRecordInput {
-    staffId: string;
-    academicYearId: string;
-    month: number;
-    year: number;
-    isMPOEligible?: boolean;
-    mpoAmount?: number;
-    schoolAmount?: number;
-    bonus?: number;
-    deduction?: number;
-    netAmount: number;
-    isPaid?: boolean;
-    paymentMethod?: PaymentMethod;
-    note?: string;
-}
-
-export interface UpdateSalaryRecordInput extends Partial<CreateSalaryRecordInput> {}
-
-export interface ListSalaryQuery {
-    staffId?: string;
-    month?: number;
-    year?: number;
-    isPaid?: boolean;
-}
-
-// ─── Pagination ──────────────────────────────────────────────────
-
-export interface PaginationMeta {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
 }

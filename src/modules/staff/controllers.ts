@@ -6,7 +6,6 @@ import {
     serviceBookService,
     staffAttendanceService,
     leaveService,
-    salaryService,
 } from "./services";
 import {
     listStaffSchema,
@@ -23,10 +22,6 @@ import {
     listLeaveSchema,
     createLeaveSchema,
     reviewLeaveSchema,
-    listSalarySchema,
-    createSalaryRecordSchema,
-    updateSalaryRecordSchema,
-    getSalarySlipSchema,
 } from "./schema";
 
 // ─── Error Handler ──────────────────────────────────────────────
@@ -367,86 +362,6 @@ export async function reviewLeave(req: Request, res: Response) {
             message: `Leave ${body.status.toLowerCase()}`,
             data,
         });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-// SALARY CONTROLLERS
-// ══════════════════════════════════════════════════════════════
-
-export async function listSalary(req: Request, res: Response) {
-    try {
-        const parsed = listSalarySchema.safeParse({
-            params: req.params,
-            query: req.query,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, query } = parsed.data;
-        const data = await salaryService.list(params.schoolId, query ?? {});
-        res.status(200).json({ success: true, data });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function createSalaryRecord(req: Request, res: Response) {
-    try {
-        const parsed = createSalaryRecordSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, body } = parsed.data;
-        const data = await salaryService.create(params.schoolId, body);
-        res.status(201).json({
-            success: true,
-            message: "Salary record created",
-            data,
-        });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function updateSalaryRecord(req: Request, res: Response) {
-    try {
-        const parsed = updateSalaryRecordSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, body } = parsed.data;
-        const data = await salaryService.update(
-            params.schoolId,
-            params.id,
-            body,
-        );
-        res.status(200).json({
-            success: true,
-            message: "Salary record updated",
-            data,
-        });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function getSalarySlip(req: Request, res: Response) {
-    try {
-        const parsed = getSalarySlipSchema.safeParse({ params: req.params });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params } = parsed.data;
-        const data = await salaryService.getSalarySlip(
-            params.schoolId,
-            params.id,
-        );
-        res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
     }
