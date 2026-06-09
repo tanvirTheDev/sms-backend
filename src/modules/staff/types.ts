@@ -1,15 +1,10 @@
 /** @format */
 
 import {
-    AttendanceStatus,
     BloodGroup,
     Gender,
-    LeaveStatus,
-    LeaveType,
     ManagementType,
-    PaymentMethod,
     Religion,
-    ServiceBookEntryType,
     StaffRole,
 } from "../../generated/prisma/enums";
 
@@ -84,57 +79,4 @@ export interface StaffResponse {
     mpoStatus: ManagementType;
     joiningDate: Date;
     isActive: boolean;
-}
-
-// ─── Service Book ────────────────────────────────────────────────
-
-export interface CreateServiceBookEntryInput {
-    type: ServiceBookEntryType;
-    date: Date;
-    description: string;
-    orderRef?: string;
-    attachment?: string;
-}
-
-export interface UpdateServiceBookEntryInput extends Partial<CreateServiceBookEntryInput> {}
-
-// ─── Staff Attendance ────────────────────────────────────────────
-
-export interface StaffAttendanceRecord {
-    staffId: string;
-    status: AttendanceStatus;
-    note?: string;
-}
-
-export interface BulkStaffAttendanceInput {
-    date: string;
-    records: StaffAttendanceRecord[];
-}
-
-export interface ListStaffAttendanceQuery {
-    date?: string;
-    month?: number;
-    year?: number;
-    staffId?: string;
-}
-
-// ─── Leave ───────────────────────────────────────────────────────
-
-export interface CreateLeaveApplicationInput {
-    type: LeaveType;
-    fromDate: string;
-    toDate: string;
-    days: number;
-    year?: number;
-    reason: string;
-}
-
-export interface ReviewLeaveInput {
-    status: "APPROVED" | "REJECTED";
-    reviewNote?: string;
-}
-
-export interface ListLeaveQuery {
-    status?: LeaveStatus;
-    year?: number;
 }

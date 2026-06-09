@@ -25,9 +25,10 @@ import guardianRouter from "../modules/guardian/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
 
 // Staff
-import { staffRouter } from "../modules/staff/routes";
+import staffRouter from "../modules/staff/routes";
 //TODO:
 import serviceBookRouter from "../modules/serviceBook/routes";
+
 import staffAttendanceRouter from "../modules/staff-attendance/routes";
 import salaryRouter from "../modules/salary/routes";
 
@@ -97,6 +98,8 @@ router.use("/schools/:schoolId/staff/:staffId/leaves", staffLeaveRouter);
 router.use("/schools/:schoolId/leaves", schoolLeaveRouter);
 
 router.use("/schools/:schoolId/salary", salaryRouter);
+
+router.use("/schools/:schoolId/staff/:staffId/service-book", serviceBookRouter);
 
 /* -------------------------------------------------------------------------- */
 /*                                  FINANCE                                   */

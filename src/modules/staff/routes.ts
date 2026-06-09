@@ -7,15 +7,6 @@ import {
     createStaff,
     updateStaff,
     deactivateStaff,
-    listServiceBook,
-    createServiceBookEntry,
-    updateServiceBookEntry,
-    deleteServiceBookEntry,
-    listStaffAttendance,
-    bulkStaffAttendance,
-    listLeave,
-    createLeave,
-    reviewLeave,
 } from "./controllers";
 
 // Replace with your actual middleware
@@ -25,9 +16,9 @@ import { authenticate, authorize } from "../../middlewares";
 // STAFF  /schools/:schoolId/staff
 // ══════════════════════════════════════════════════════════════
 
-export const staffRouter = Router({ mergeParams: true });
+const router = Router({ mergeParams: true });
 
-staffRouter
+router
     .route("/")
     .get(
         authenticate,
@@ -40,7 +31,7 @@ staffRouter
         createStaff,
     );
 
-staffRouter
+router
     .route("/:id")
     .get(
         authenticate,
@@ -63,66 +54,4 @@ staffRouter
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
         deactivateStaff,
     );
-
-// ── Service Book  /schools/:schoolId/staff/:staffId/service-book ─
-
-staffRouter
-    .route("/:staffId/service-book")
-    .get(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
-        listServiceBook,
-    )
-    .post(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
-        createServiceBookEntry,
-    );
-
-staffRouter
-    .route("/:staffId/service-book/:id")
-    .patch(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
-        updateServiceBookEntry,
-    )
-    .delete(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN"),
-        deleteServiceBookEntry,
-    );
-
-// ── Leave  /schools/:schoolId/staff/:staffId/leaves ──────────────
-
-staffRouter
-    .route("/:staffId/leaves")
-    .get(
-        authenticate,
-        authorize(
-            "SUPER_ADMIN",
-            "SCHOOL_ADMIN",
-            "PRINCIPAL",
-            "OFFICE_STAFF",
-            "TEACHER",
-        ),
-        listLeave,
-    )
-    .post(
-        authenticate,
-        authorize(
-            "SUPER_ADMIN",
-            "SCHOOL_ADMIN",
-            "PRINCIPAL",
-            "TEACHER",
-            "OFFICE_STAFF",
-            "LIBRARIAN",
-        ),
-        createLeave,
-    );
-
-staffRouter.patch(
-    "/:staffId/leaves/:id/review",
-    authenticate,
-    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
-    reviewLeave,
-);
+export default router;

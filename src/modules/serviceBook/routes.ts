@@ -8,19 +8,14 @@ import {
     deleteServiceBookEntry,
 } from "./controllers";
 
-// Replace with your actual middleware
 import { authenticate, authorize } from "../../middlewares";
-
-// ══════════════════════════════════════════════════════════════
-// STAFF  /schools/:schoolId/staff
-// ══════════════════════════════════════════════════════════════
 
 const router = Router({ mergeParams: true });
 
 // ── Service Book  /schools/:schoolId/staff/:staffId/service-book ─
 
 router
-    .route("/:staffId/service-book")
+    .route("/")
     .get(
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
@@ -33,7 +28,7 @@ router
     );
 
 router
-    .route("/:staffId/service-book/:id")
+    .route("/:id")
     .patch(
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),

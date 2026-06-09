@@ -48,46 +48,8 @@ const ManagementTypeSchema = z.enum([
     "PRIVATE",
     "AUTONOMOUS",
 ]);
-const AttendanceStatusSchema = z.enum(["PRESENT", "ABSENT", "LATE", "LEAVE"]);
-const LeaveTypeSchema = z.enum([
-    "SICK",
-    "CASUAL",
-    "EARNED",
-    "MATERNITY",
-    "PATERNITY",
-    "HAJJ",
-    "EXTRAORDINARY",
-    "OTHER",
-]);
-const LeaveStatusSchema = z.enum([
-    "PENDING",
-    "APPROVED",
-    "REJECTED",
-    "CANCELLED",
-]);
-const PaymentMethodSchema = z.enum([
-    "CASH",
-    "BKASH",
-    "NAGAD",
-    "ROCKET",
-    "UPAY",
-    "BANK",
-    "CHEQUE",
-    "MFS",
-]);
-const ServiceBookEntryTypeSchema = z.enum([
-    "JOINING",
-    "TRANSFER",
-    "PROMOTION",
-    "INCREMENT",
-    "MPO_ENLISTMENT",
-    "MPO_CESSATION",
-    "TRAINING",
-    "DISCIPLINARY",
-    "SUSPENSION",
-    "RETIREMENT",
-    "OTHER",
-]);
+
+
 
 // ─── Reusable BD Phone Validator ─────────────────────────────────
 
@@ -141,12 +103,6 @@ const boolQuery = z
         return undefined;
     })
     .pipe(z.boolean().optional());
-
-const monthQuery = z
-    .string()
-    .optional()
-    .transform((v) => (v ? parseInt(v, 10) : undefined))
-    .pipe(z.number().int().min(1).max(12).optional());
 
 const yearQuery = z
     .string()
@@ -222,112 +178,4 @@ export const updateStaffSchema = z.object({
 
 export const deactivateStaffSchema = z.object({
     params: staffIdParams,
-});
-
-// ══════════════════════════════════════════════════════════════
-// SERVICE BOOK
-// ══════════════════════════════════════════════════════════════
-
-export const listServiceBookSchema = z.object({
-    params: staffPathParams,
-});
-
-const serviceBookBody = z.object({
-    type: ServiceBookEntryTypeSchema,
-    date: dateString,
-    description: z.string().min(3).max(1000),
-    orderRef: z.string().max(100).optional(),
-    attachment: z.string().url().optional(),
-});
-
-export const createServiceBookEntrySchema = z.object({
-    params: staffPathParams,
-    body: serviceBookBody,
-});
-
-export const updateServiceBookEntrySchema = z.object({
-    params: staffEntryParams,
-    body: serviceBookBody
-        .partial()
-        .refine((data) => Object.keys(data).length > 0, {
-            message: "At least one field must be provided",
-        }),
-});
-
-export const deleteServiceBookEntrySchema = z.object({
-    params: staffEntryParams,
-});
-
-// ══════════════════════════════════════════════════════════════
-// STAFF ATTENDANCE
-// ══════════════════════════════════════════════════════════════
-
-export const listStaffAttendanceSchema = z.object({
-    params: schoolIdParams,
-    query: z.object({
-        date: z.string().date().optional(),
-        month: monthQuery,
-        year: yearQuery,
-        staffId: z.string().cuid().optional(),
-    }),
-});
-
-export const bulkStaffAttendanceSchema = z.object({
-    params: schoolIdParams,
-    body: z.object({
-        date: z.string().date("Must be a valid date in YYYY-MM-DD format"),
-        records: z
-            .array(
-                z.object({
-                    staffId: z.string().cuid(),
-                    status: AttendanceStatusSchema,
-                    note: z.string().max(200).optional(),
-                }),
-            )
-            .min(1, "At least one attendance record is required"),
-    }),
-});
-
-// ══════════════════════════════════════════════════════════════
-// LEAVE
-// ══════════════════════════════════════════════════════════════
-
-export const listLeaveSchema = z.object({
-    params: staffPathParams,
-    query: z
-        .object({
-            status: LeaveStatusSchema.optional(),
-            year: yearQuery,
-        })
-        .optional()
-        .default({}),
-});
-
-export const createLeaveSchema = z.object({
-    params: staffPathParams,
-    body: z
-        .object({
-            type: LeaveTypeSchema,
-            fromDate: z
-                .string()
-                .date("Must be a valid date in YYYY-MM-DD format"),
-            toDate: z
-                .string()
-                .date("Must be a valid date in YYYY-MM-DD format"),
-            days: z.number().int().min(1).max(365),
-            year: z.number().int().min(2000).max(2100).optional(),
-            reason: z.string().min(5).max(1000),
-        })
-        .refine((data) => new Date(data.fromDate) <= new Date(data.toDate), {
-            message: "fromDate must be on or before toDate",
-            path: ["fromDate"],
-        }),
-});
-
-export const reviewLeaveSchema = z.object({
-    params: staffEntryParams,
-    body: z.object({
-        status: z.enum(["APPROVED", "REJECTED"]),
-        reviewNote: z.string().max(500).optional(),
-    }),
 });
