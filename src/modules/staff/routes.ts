@@ -126,23 +126,3 @@ staffRouter.patch(
     authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
     reviewLeave,
 );
-
-// ══════════════════════════════════════════════════════════════
-// STAFF ATTENDANCE  /schools/:schoolId/staff-attendance
-// Mounted separately
-// ══════════════════════════════════════════════════════════════
-
-export const staffAttendanceRouter = Router({ mergeParams: true });
-
-staffAttendanceRouter
-    .route("/")
-    .get(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
-        listStaffAttendance,
-    )
-    .post(
-        authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
-        bulkStaffAttendance,
-    );

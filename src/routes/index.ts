@@ -25,12 +25,16 @@ import guardianRouter from "../modules/guardian/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
 
 // Staff
-import { staffRouter, staffAttendanceRouter } from "../modules/staff/routes";
-//TODO: 
+import { staffRouter } from "../modules/staff/routes";
+//TODO:
 import serviceBookRouter from "../modules/serviceBook/routes";
+import staffAttendanceRouter from "../modules/staff-attendance/routes";
 import salaryRouter from "../modules/salary/routes";
 
-import { staffLeaveRouter, schoolLeaveRouter } from "../modules/leave/routes";
+import {
+    staffLeaveRouter,
+    schoolLeaveRouter,
+} from "../modules/leave-staff/routes";
 
 // Finance
 import { feeStructureRouter, feeCollectionRouter } from "../modules/fee/routes";
