@@ -140,6 +140,8 @@ export const schoolService = {
                     phone: body.phone,
                     passwordHash,
                     role: "SCHOOL_ADMIN",
+                    isActive: true,
+                    isVerified: true,
                 },
             });
 
