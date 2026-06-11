@@ -36,6 +36,7 @@ router
         listStudents,
     )
     .post(
+        //TODO: upload photo
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
         createStudent,

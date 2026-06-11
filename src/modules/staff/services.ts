@@ -1,13 +1,8 @@
 /** @format */
 import { prisma } from "../../lib/prisma";
-import bcrypt from "bcrypt";
-import {
-    CreateStaffInput,
-    UpdateStaffInput,
-    ListStaffQuery,
-
-} from "./types";
+import { CreateStaffInput, UpdateStaffInput, ListStaffQuery } from "./types";
 import { Prisma } from "../../generated/prisma/client";
+import { hashPassword } from "../../utils/token";
 
 // ─── Shared staff select ─────────────────────────────────────────
 
@@ -118,7 +113,7 @@ export const staffService = {
             if (existingEmp) throw new Error("EMPLOYEE_ID_CONFLICT");
         }
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await hashPassword(password);
 
         // Map StaffRole → UserRole
         const userRoleMap: Record<string, any> = {

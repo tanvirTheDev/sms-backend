@@ -34,11 +34,12 @@ const SubjectGroupSchema = z.enum([
     "NONE",
 ]);
 
-
 // ─── Common Params ───────────────────────────────────────────────
 
 const schoolIdParams = z.object({ schoolId: z.string().cuid() });
-const studentIdParams = schoolIdParams.extend({ id: z.string().cuid() });
+const studentIdParams = schoolIdParams.extend({
+    id: z.string().cuid({ message: "studentI must be a valid cuid " }),
+});
 const studentPathParams = schoolIdParams.extend({
     studentId: z.string().cuid(),
 });
@@ -75,8 +76,7 @@ export const listStudentsSchema = z.object({
                 })
                 .pipe(z.boolean().optional()),
         })
-        .optional()
-        .default({}),
+        .optional(),
 });
 
 export const getStudentSchema = z.object({
@@ -100,7 +100,9 @@ export const createStudentSchema = z.object({
             .transform((v) => (v ? new Date(v) : undefined)),
         photo: z.string().url().optional(),
         address: z.string().max(500).optional(),
-        sectionId: z.string().cuid(),
+        sectionId: z
+            .string()
+            .cuid({ message: "sectionId must be a valid cuid" }),
         subjectGroup: SubjectGroupSchema.optional().default("NONE"),
         previousSchool: z.string().max(200).optional(),
         password: z.string().min(6).max(100),

@@ -90,6 +90,7 @@ export async function getStudent(req: Request, res: Response) {
 
 export async function createStudent(req: Request, res: Response) {
     try {
+        console.log("create studentId: ", req.body.studentId);
         const parsed = createStudentSchema.safeParse({
             params: req.params,
             body: req.body,
