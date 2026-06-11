@@ -247,7 +247,6 @@ export const authService = {
         const isMatch = await compare(password, passwordToCheck);
 
         if (!user || !isMatch) throw new Error("INVALID_CREDENTIALS");
-        if (!user.isVerified) throw new Error("PHONE_NOT_VERIFIED");
         if (!user.isActive) throw new Error("ACCOUNT_INACTIVE");
 
         const { plain, hashed } = generateRefreshToken();
@@ -291,7 +290,6 @@ export const authService = {
         }
 
         if (!stored.user.isActive) throw new Error("ACCOUNT_INACTIVE");
-        if (!stored.user.isVerified) throw new Error("PHONE_NOT_VERIFIED");
 
         // Rotate: delete old, issue new — prevents refresh token reuse
         await prisma.refreshToken.delete({ where: { id: stored.id } });
