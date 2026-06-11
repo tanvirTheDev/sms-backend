@@ -55,11 +55,7 @@ export const createSchoolSchema = z.object({
         eiin: z.string().trim().optional(),
         banbisCode: z.string().trim().optional(),
         recognitionNo: z.string().trim().optional(),
-        managementType: z.nativeEnum(ManagementType),
-        institutionType: z.nativeEnum(InstitutionType),
-        level: z.nativeEnum(InstitutionLevel),
-        medium: z.nativeEnum(MediumOfInstruction),
-        gender: z.nativeEnum(InstitutionGender),
+
         boardAffiliation: z.nativeEnum(BoardAffiliation).optional(),
         phone: z
             .string()
@@ -77,7 +73,12 @@ export const createSchoolSchema = z.object({
             .trim()
             .regex(/^\d{4}$/, "Post code must be 4 digits")
             .optional(),
-        locationType: z.nativeEnum(LocationType).optional(),
+        managementType: z.nativeEnum(ManagementType).default("NON_MPO"),
+        institutionType: z.nativeEnum(InstitutionType).default("SCHOOL"),
+        level: z.nativeEnum(InstitutionLevel).default("SECONDARY"),
+        medium: z.nativeEnum(MediumOfInstruction).default("BANGLA"),
+        gender: z.nativeEnum(InstitutionGender).default("CO_ED"),
+        locationType: z.nativeEnum(LocationType).default("RURAL"),
         establishedYear: z
             .number()
             .int()

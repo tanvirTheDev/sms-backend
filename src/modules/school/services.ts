@@ -2,6 +2,8 @@
 
 import { AttendanceStatus, PaymentStatus } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import crypto from "crypto";
+import { hashPassword } from "../../utils/token";
 import {
     CreateSchoolBody,
     UpdateSchoolBody,
@@ -102,13 +104,11 @@ export const schoolService = {
     },
 
     async create(body: CreateSchoolBody) {
-        // Check slug uniqueness
         const existing = await prisma.school.findUnique({
             where: { slug: body.slug },
         });
         if (existing) throw new Error("SLUG_CONFLICT");
 
-        // Check EIIN uniqueness if provided
         if (body.eiin) {
             const eiinExists = await prisma.school.findUnique({
                 where: { eiin: body.eiin },
@@ -116,7 +116,6 @@ export const schoolService = {
             if (eiinExists) throw new Error("EIIN_CONFLICT");
         }
 
-        // Check BANBEIS code uniqueness if provided
         if (body.banbisCode) {
             const banbisExists = await prisma.school.findUnique({
                 where: { banbisCode: body.banbisCode },
@@ -124,7 +123,35 @@ export const schoolService = {
             if (banbisExists) throw new Error("BANBIS_CODE_CONFLICT");
         }
 
-        return prisma.school.create({ data: body });
+        const phoneExists = await prisma.user.findUnique({
+            where: { phone: body.phone },
+        });
+        if (phoneExists) throw new Error("PHONE_CONFLICT");
+
+        const tempPassword = crypto.randomBytes(8).toString("hex"); // e.g. "a3f9c2b1e8d47f6a"
+        const passwordHash = await hashPassword(tempPassword);
+
+        const school = await prisma.$transaction(async (tx) => {
+            const school = await tx.school.create({ data: body });
+
+            await tx.user.create({
+                data: {
+                    schoolId: school.id,
+                    phone: body.phone,
+                    passwordHash,
+                    role: "SCHOOL_ADMIN",
+                },
+            });
+
+            return school;
+        });
+        return {
+            school,
+            adminCredentials: {
+                phone: body.phone,
+                tempPassword,
+            },
+        };
     },
 
     async update(id: string, body: UpdateSchoolBody) {
