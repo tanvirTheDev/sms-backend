@@ -1,6 +1,5 @@
 /** @format */
 
-import bcrypt from "bcrypt";
 import {
     CreateStudentInput,
     UpdateStudentInput,
@@ -8,6 +7,7 @@ import {
     ListStudentsQuery,
 } from "./types";
 import { prisma } from "../../lib/prisma";
+import { hashPassword } from "../../utils/token";
 // ══════════════════════════════════════════════════════════════
 // STUDENT SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -132,7 +132,7 @@ export const studentService = {
         });
         if (existing) throw new Error("STUDENT_ID_CONFLICT");
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await hashPassword(password);
 
         // Auto-detect phone number from guardian later; use a placeholder for now
         const student = await prisma.$transaction(async (tx) => {
