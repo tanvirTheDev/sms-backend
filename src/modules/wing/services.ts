@@ -23,14 +23,12 @@ export const wingService = {
             if (!campus) throw new Error("CAMPUS_NOT_FOUND");
         }
 
-        const existing = await prisma.schoolWing.findUnique({
+        const existing = await prisma.schoolWing.findFirst({
             where: {
-                schoolId_wing_campusId_shift: {
-                    schoolId,
-                    wing: body.wing,
-                    campusId: body.campusId ?? null,
-                    shift: body.shift ?? null,
-                },
+                schoolId,
+                wing: body.wing,
+                campusId: body.campusId ?? null,
+                shift: body.shift ?? null,
             },
         });
         if (existing) throw new Error("WING_CONFLICT");
