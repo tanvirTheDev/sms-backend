@@ -23,6 +23,7 @@ import classRouter from "../modules/class/routes";
 import studentRouter from "../modules/students/routes";
 import guardianRouter from "../modules/guardian/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
+import transferCertificateRouter from "../modules/transferCertificate/routes";
 
 // Staff
 import staffRouter from "../modules/staff/routes";
@@ -84,6 +85,11 @@ router.use("/schools/:schoolId/students", studentRouter);
 router.use("/schools/:schoolId/students/:studentId/guardians", guardianRouter);
 
 router.use("/schools/:schoolId/student-attendance", studentAttendanceRouter);
+
+router.use(
+    "/schools/:schoolId/students/:studentId/transfer-certificate",
+    transferCertificateRouter,
+);
 
 /* -------------------------------------------------------------------------- */
 /*                                   STAFF                                    */

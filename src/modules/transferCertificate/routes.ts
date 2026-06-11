@@ -9,7 +9,7 @@ import {
 const router = Router({ mergeParams: true });
 
 router
-    .route("/:studentId/transfer-certificate")
+    .route("/")
     .get(
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),

@@ -139,7 +139,7 @@ export const studentService = {
             const user = await tx.user.create({
                 data: {
                     schoolId,
-                    phone: `TEMP-${Date.now()}`, // should be replaced with actual phone
+                    phone: `TEMP-${Date.now()}`, //TODO: should be replaced with actual phone
                     passwordHash,
                     role: "STUDENT",
                 },
@@ -227,7 +227,7 @@ export const studentService = {
         });
         if (!student) throw new Error("STUDENT_NOT_FOUND");
 
-        // In production this would call a PDF generation service
+        //TODO: In production this would call a PDF generation service
         const cardUrl = `/cards/${id}-${Date.now()}.pdf`;
 
         const idCard = await prisma.studentIdCard.upsert({
