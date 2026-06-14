@@ -47,7 +47,7 @@ import expenseRouter from "../modules/expense/routes";
 import noticeRouter from "../modules/notice/routes";
 import circularRouter from "../modules/circular/routes";
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
 /* -------------------------------------------------------------------------- */
 /*                                   AUTH                                     */

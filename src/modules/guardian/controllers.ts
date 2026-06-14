@@ -64,6 +64,7 @@ export async function listGuardians(
     res: Response,
 ): Promise<void> {
     try {
+        console.log('[guardian] req.params:', req.params, '| originalUrl:', req.originalUrl);
         const parsed = listGuardiansSchema.safeParse({ params: req.params });
         if (!parsed.success) return validationError(res, parsed.error);
 
