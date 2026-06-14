@@ -157,7 +157,7 @@ export async function bulkPromote(req: Request, res: Response): Promise<void> {
         if (!parsed.success) return validationError(res, parsed.error);
 
         const { params, body } = parsed.data;
-        const { id: userId } = getUser(req);
+        const userId = req.user!.userId;
 
         const result = await promotionService.bulkPromote(
             params.schoolId,

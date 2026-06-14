@@ -52,7 +52,7 @@ const promotionRecordItemSchema = z
 
         status: PromotionStatusEnum,
 
-        toSectionId: z.string().cuid("Invalid toSectionId").optional(),
+        toSectionId: z.string().cuid("Invalid to Section Id").optional(),
 
         groupAssigned: SubjectGroupEnum.default("NONE"),
     })
@@ -85,7 +85,7 @@ export const bulkPromotionBodySchema = z
     .object({
         academicYearId: z.string().cuid("Invalid academicYearId"),
 
-        fromSectionId: z.string().cuid("Invalid fromSectionId"),
+        fromSectionId: z.string().cuid("Invalid fromSectionId ."),
 
         records: z
             .array(promotionRecordItemSchema)

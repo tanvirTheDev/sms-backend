@@ -3,7 +3,7 @@
 import { prisma } from "../../lib/prisma";
 import type {
     BulkPromotionBody,
-    PromotionRecordItem,
+    // PromotionRecordItem,
     UpdateGroupBody,
 } from "./schema";
 
@@ -15,6 +15,8 @@ export const PROMOTION_ERRORS = {
     SECTION_NOT_FOUND: "SECTION_NOT_FOUND",
     TO_SECTION_NOT_FOUND: "PROMOTION_TO_SECTION_NOT_FOUND",
     PROMOTION_NOT_FOUND: "PROMOTION_NOT_FOUND",
+    SAME_SECTION_PROMOTION: "PROMOTION_SAME_SECTION",
+    TO_SECTION_SAME_ACADEMIC_YEAR: "PROMOTION_TO_SECTION_SAME_ACADEMIC_YEAR",
 
     /**
      * A student already has a promotion record for this academic year.
@@ -239,22 +241,53 @@ export const promotionService = {
                     .map((r) => r.toSectionId!),
             ),
         ];
+
         if (toSectionIds.length > 0) {
             const validToSections = await prisma.section.findMany({
                 where: {
                     id: { in: toSectionIds },
                     class: { schoolWing: { schoolId } },
                 },
-                select: { id: true },
+                select: {
+                    id: true,
+                    class: { select: { academicYearId: true } },
+                },
             });
-            const validToSectionIds = new Set(validToSections.map((s) => s.id));
+
+            const validToSectionMap = new Map(
+                validToSections.map((s) => [s.id, s.class.academicYearId]),
+            );
+
             const invalidToSections = toSectionIds.filter(
-                (id) => !validToSectionIds.has(id),
+                (id) => !validToSectionMap.has(id),
             );
             if (invalidToSections.length > 0) {
                 throw Object.assign(
                     new Error(PROMOTION_ERRORS.TO_SECTION_WRONG_SCHOOL),
                     { invalidToSections },
+                );
+            }
+
+            // ── 4a. toSectionId must not equal fromSectionId ──────
+            const sameAsFromSection = toSectionIds.filter(
+                (id) => id === body.fromSectionId,
+            );
+            if (sameAsFromSection.length > 0) {
+                throw Object.assign(
+                    new Error(PROMOTION_ERRORS.SAME_SECTION_PROMOTION),
+                    { invalidToSections: sameAsFromSection },
+                );
+            }
+
+            // ── 4b. toSectionId must belong to a different academic
+            //        year than the source section ──────────────────
+            const sameAcademicYear = toSectionIds.filter(
+                (id) => validToSectionMap.get(id) === body.academicYearId,
+            );
+            if (sameAcademicYear.length > 0) {
+                throw Object.assign(
+                    new Error(PROMOTION_ERRORS.TO_SECTION_SAME_ACADEMIC_YEAR),
+                    { invalidToSections: sameAcademicYear },
                 );
             }
         }
