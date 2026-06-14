@@ -31,6 +31,7 @@ staffLeaveRouter.use(authenticate);
 
 /** All staff roles that can interact with leave */
 const ALL_STAFF = [
+    "SUPER_ADMIN",
     "SCHOOL_ADMIN",
     "PRINCIPAL",
     "TEACHER",

@@ -20,8 +20,8 @@ export const LEAVE_ERRORS = {
     NOT_PENDING: "LEAVE_NOT_PENDING",
 
     /**
-     * Thrown when a staff member tries to cancel a leave that belongs to
-     * another staff member (unless they are an admin).
+     * Thrown when a staff member tries to cancel or delete a leave that
+     * belongs to another staff member (unless they are an admin).
      */
     NOT_OWN_LEAVE: "LEAVE_NOT_OWN_LEAVE",
 
@@ -53,6 +53,10 @@ export const LEAVE_ERRORS = {
 
 const ONCE_PER_TENURE_TYPES = new Set(["MATERNITY", "PATERNITY", "HAJJ"]);
 
+// ─── Admin roles allowed to act on behalf of any staff member ───
+
+const ADMIN_ROLES = new Set(["SCHOOL_ADMIN", "PRINCIPAL", "SUPER_ADMIN"]);
+
 // ─── Helpers ────────────────────────────────────────────────────
 
 async function assertStaffBelongsToSchool(
@@ -80,6 +84,32 @@ async function assertLeaveExists(
     });
     if (!leave) throw new Error(LEAVE_ERRORS.LEAVE_NOT_FOUND);
     return leave;
+}
+
+/**
+ * Ensures the requester is either an admin role (SCHOOL_ADMIN / PRINCIPAL /
+ * SUPER_ADMIN) or the staff member who owns this leave record.
+ *
+ * Used by `cancel` and `delete` to prevent one staff member from
+ * cancelling/deleting another staff member's leave application.
+ *
+ * Throws LEAVE_ERRORS.NOT_OWN_LEAVE otherwise.
+ */
+async function assertOwnershipOrAdmin(
+    schoolId: string,
+    staffId: string,
+    requesterId: string,
+    requesterRole: string,
+): Promise<void> {
+    if (ADMIN_ROLES.has(requesterRole)) return;
+
+    const requesterStaff = await prisma.staff.findFirst({
+        where: { userId: requesterId, schoolId },
+        select: { id: true },
+    });
+    if (!requesterStaff || requesterStaff.id !== staffId) {
+        throw new Error(LEAVE_ERRORS.NOT_OWN_LEAVE);
+    }
 }
 
 // ─── Leave Select ───────────────────────────────────────────────
@@ -212,6 +242,10 @@ export const leaveService = {
      * Business rules:
      *  - Can only review a PENDING application.
      *  - `reviewedBy` is the userId of the reviewer (from JWT).
+     *
+     * Note: route-level `authorize(...REVIEWERS)` already restricts this
+     * action to SCHOOL_ADMIN / PRINCIPAL, so no additional ownership check
+     * is needed here.
      */
     async review(
         schoolId: string,
@@ -249,7 +283,7 @@ export const leaveService = {
      *  - Only PENDING leaves can be cancelled.
      *  - An already-cancelled leave cannot be cancelled again.
      *
-     * `requesterId`  — userId from JWT (the person making the request)
+     * `requesterId`   — userId from JWT (the person making the request)
      * `requesterRole` — role from JWT (to allow admins to cancel on behalf)
      */
     async cancel(
@@ -270,20 +304,12 @@ export const leaveService = {
             throw new Error(LEAVE_ERRORS.NOT_PENDING);
         }
 
-        // Non-admin staff can only cancel their own leave
-        const isAdmin = ["SCHOOL_ADMIN", "PRINCIPAL", "SUPER_ADMIN"].includes(
+        await assertOwnershipOrAdmin(
+            schoolId,
+            staffId,
+            requesterId,
             requesterRole,
         );
-        if (!isAdmin) {
-            // Find the staff record linked to the requesting user
-            const requesterStaff = await prisma.staff.findFirst({
-                where: { userId: requesterId, schoolId },
-                select: { id: true },
-            });
-            if (!requesterStaff || requesterStaff.id !== staffId) {
-                throw new Error(LEAVE_ERRORS.NOT_OWN_LEAVE);
-            }
-        }
 
         const data = await prisma.leaveApplication.update({
             where: { id: leaveId },
@@ -301,12 +327,32 @@ export const leaveService = {
 
     /**
      * Hard-delete a leave application.
-     * Only allowed when the leave is still PENDING.
+     *
+     * Business rules:
+     *  - Only the applicant (or an admin) can delete.
+     *  - Only allowed when the leave is still PENDING.
+     *
      * Useful for correcting mistakes before a reviewer sees the record.
+     *
+     * `requesterId`   — userId from JWT (the person making the request)
+     * `requesterRole` — role from JWT (to allow admins to delete on behalf)
      */
-    async delete(schoolId: string, staffId: string, leaveId: string) {
+    async delete(
+        schoolId: string,
+        staffId: string,
+        leaveId: string,
+        requesterId: string,
+        requesterRole: string,
+    ) {
         await assertStaffBelongsToSchool(schoolId, staffId);
         const leave = await assertLeaveExists(schoolId, staffId, leaveId);
+
+        await assertOwnershipOrAdmin(
+            schoolId,
+            staffId,
+            requesterId,
+            requesterRole,
+        );
 
         if (leave.status !== "PENDING") {
             throw new Error(LEAVE_ERRORS.CANNOT_DELETE_NON_PENDING);

@@ -23,7 +23,7 @@ router
     )
     .post(
         authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"), //TODO: upload file
         createServiceBookEntry,
     );
 

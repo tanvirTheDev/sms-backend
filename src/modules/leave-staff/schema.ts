@@ -85,13 +85,11 @@ export type LeaveCancelBody = z.infer<typeof leaveCancelBodySchema>;
 
 // ─── Query filters ──────────────────────────────────────────────
 
-export const leaveListQuerySchema = z
-    .object({
-        status: LeaveStatusEnum.optional(),
-        type: LeaveTypeEnum.optional(),
-        year: z.coerce.number().int().min(2000).max(2100).optional(),
-    })
-    .optional();
+export const leaveListQuerySchema = z.object({
+    status: LeaveStatusEnum.optional(),
+    type: LeaveTypeEnum.optional(),
+    year: z.coerce.number().int().min(2000).max(2100).optional(),
+});
 
 // ─── Full Schemas ────────────────────────────────────────────────
 

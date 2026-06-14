@@ -210,8 +210,9 @@ export async function cancelLeave(req: Request, res: Response): Promise<void> {
 
 /**
  * DELETE /schools/:schoolId/staff/:staffId/leaves/:id
- * Hard-delete — only allowed when the leave is still PENDING.
- * Roles: SCHOOL_ADMIN | PRINCIPAL | the staff member themselves
+ * Hard-delete — only allowed when the leave is still PENDING, and only
+ * by the staff member who owns the leave (or an admin).
+ * Roles: SCHOOL_ADMIN | PRINCIPAL | the staff member themselves (enforced in service)
  */
 export async function deleteLeave(req: Request, res: Response): Promise<void> {
     try {
@@ -219,7 +220,15 @@ export async function deleteLeave(req: Request, res: Response): Promise<void> {
         if (!parsed.success) return validationError(res, parsed.error);
 
         const { params } = parsed.data;
-        await leaveService.delete(params.schoolId, params.staffId, params.id);
+        const { id: requesterId, role: requesterRole } = getUser(req);
+
+        await leaveService.delete(
+            params.schoolId,
+            params.staffId,
+            params.id,
+            requesterId,
+            requesterRole,
+        );
         res.status(200).json({
             success: true,
             message: "Leave application deleted",
@@ -234,19 +243,32 @@ export async function deleteLeave(req: Request, res: Response): Promise<void> {
  * School-wide view — all leave applications across all staff.
  * Roles: SCHOOL_ADMIN | PRINCIPAL
  */
+function normalizeQuery(query: Request["query"]): Record<string, string> {
+    const result: Record<string, string> = {};
+    for (const [key, value] of Object.entries(query)) {
+        if (typeof value === "string") {
+            result[key] = value;
+        } else if (Array.isArray(value)) {
+            result[key] = String(value[0]);
+        }
+        // ignore ParsedQs / nested objects — not expected for this schema
+    }
+    return result;
+}
+
 export async function listAllLeaves(
     req: Request,
     res: Response,
 ): Promise<void> {
     try {
-        const query = listLeavesSchema.shape.query.safeParse(req.query);
+        const query = listLeavesSchema.shape.query.safeParse(
+            normalizeQuery(req.query),
+        );
         if (!query.success) return validationError(res, query.error);
 
-        const schoolId = req.params.schoolId;
-        const data = await leaveService.listAllForSchool(
-            schoolId,
-            query.data ?? {},
-        );
+        const schoolId = req.params.schoolId as string;
+        const data = await leaveService.listAllForSchool(schoolId, query.data);
+
         res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
