@@ -131,9 +131,18 @@ router.use("/schools/:schoolId/circulars", circularRouter);
 /*                               LIBRARY                                      */
 /* -------------------------------------------------------------------------- */
 
-router.use("/api/v1/schools/:schoolId/library/books", libraryBookRouter);
-router.use("/api/v1/schools/:schoolId/library/issues", libraryIssueRouter);
+router.use("/schools/:schoolId/library/books", libraryBookRouter);
+router.use("/schools/:schoolId/library/issues", libraryIssueRouter);
 
+/* -------------------------------------------------------------------------- */
+/*                               TRANSPORT                                      */
+/* -------------------------------------------------------------------------- */
+// router.use("/schools/:schoolId/transport/vehicles", vehicleRouter);
+// router.use("/schools/:schoolId/transport/routes", transportRouteRouter);
+// router.use(
+//     "/schools/:schoolId/transport/assignments",
+//     transportAssignmentRouter,
+// );
 /* -------------------------------------------------------------------------- */
 /*                                   TODOs                                    */
 /* -------------------------------------------------------------------------- */
