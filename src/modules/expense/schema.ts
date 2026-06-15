@@ -101,8 +101,7 @@ export const listExpensesSchema = z.object({
             fromDate: optionalDateString,
             toDate: optionalDateString,
         })
-        .optional()
-        .default({}),
+        .optional(),
 });
 
 export const getExpenseSchema = z.object({
@@ -134,6 +133,5 @@ export const expenseSummarySchema = z.object({
             fromDate: optionalDateString,
             toDate: optionalDateString,
         })
-        .optional()
-        .default({}),
+        .optional(),
 });

@@ -10,7 +10,6 @@ import {
     getExpenseSummary,
 } from "./controllers";
 
-// Replace with your actual middleware
 import { authenticate, authorize } from "../../middlewares/index";
 
 // ══════════════════════════════════════════════════════════════
@@ -20,7 +19,6 @@ import { authenticate, authorize } from "../../middlewares/index";
 
 const expenseRouter = Router({ mergeParams: true });
 
-// GET  /schools/:schoolId/expenses/summary   ← must be before /:id
 expenseRouter.get(
     "/summary",
     authenticate,
@@ -39,7 +37,7 @@ expenseRouter
     )
     .post(
         authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"),
+        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"), //TODO: file upload
         createExpense,
     );
 
