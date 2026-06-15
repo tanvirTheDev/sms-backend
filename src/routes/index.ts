@@ -50,7 +50,7 @@ import {
     libraryIssueRouter,
 } from "../modules/library/routes";
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
 /* -------------------------------------------------------------------------- */
 /*                                   AUTH                                     */
