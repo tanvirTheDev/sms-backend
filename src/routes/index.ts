@@ -27,7 +27,6 @@ import transferCertificateRouter from "../modules/transferCertificate/routes";
 
 // Staff
 import staffRouter from "../modules/staff/routes";
-//TODO:
 import serviceBookRouter from "../modules/serviceBook/routes";
 
 import staffAttendanceRouter from "../modules/staff-attendance/routes";
@@ -46,6 +45,10 @@ import expenseRouter from "../modules/expense/routes";
 // Communication
 import noticeRouter from "../modules/notice/routes";
 import circularRouter from "../modules/circular/routes";
+import {
+    libraryBookRouter,
+    libraryIssueRouter,
+} from "../modules/library/routes";
 
 const router = Router();
 
@@ -125,11 +128,16 @@ router.use("/schools/:schoolId/notices", noticeRouter);
 router.use("/schools/:schoolId/circulars", circularRouter);
 
 /* -------------------------------------------------------------------------- */
+/*                               LIBRARY                                      */
+/* -------------------------------------------------------------------------- */
+
+router.use("/api/v1/schools/:schoolId/library/books", libraryBookRouter);
+router.use("/api/v1/schools/:schoolId/library/issues", libraryIssueRouter);
+
+/* -------------------------------------------------------------------------- */
 /*                                   TODOs                                    */
 /* -------------------------------------------------------------------------- */
 
-// TODO: Service Book
-// TODO: Transfer Certificate (TC)
 // TODO: Exams
 // TODO: Board Exams
 // TODO: Transport
