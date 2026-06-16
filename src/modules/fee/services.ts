@@ -1,6 +1,7 @@
 /** @format */
 import { PaymentStatus, Prisma } from "../../generated/prisma/browser";
 import { prisma } from "../../lib/prisma";
+import { GetMyFeesInput } from "./schema";
 import {
     CreateFeeStructureInput,
     UpdateFeeStructureInput,
@@ -615,4 +616,88 @@ export const feeCollectionService = {
             })),
         };
     },
+};
+
+// ── My Fees (student / parent self-service) ───────────────────
+
+export const getMyFeesService = async (
+    input: GetMyFeesInput,
+    requesterId: string, // the logged-in user's id
+    requesterRole: string,
+) => {
+    const { schoolId } = input.params;
+    const { studentId, academicYearId, status, billingYear } = input.query;
+
+    // Ownership check for PARENT / STUDENT roles
+    if (requesterRole === "PARENT" || requesterRole === "STUDENT") {
+        const student = await prisma.student.findFirst({
+            where: {
+                id: studentId,
+                schoolId,
+                // parent must own this student; student must be themselves
+                ...(requesterRole === "PARENT"
+                    ? { parentUserId: requesterId }
+                    : { userId: requesterId }),
+            },
+        });
+        if (!student) {
+            throw new Error("STUDENT_NOT_FOUND");
+        }
+    }
+
+    const collections = await prisma.feeCollection.findMany({
+        where: {
+            schoolId,
+            studentId,
+            ...(academicYearId && { academicYearId }),
+            ...(status && { status }),
+            ...(billingYear && { billingYear }),
+        },
+        select: {
+            id: true,
+            feeType: true,
+            billingMonth: true,
+            billingYear: true,
+            amount: true,
+            discount: true,
+            paidAmount: true,
+            status: true,
+            receiptNo: true,
+            paidAt: true,
+            feeStructure: { select: { name: true, dueDay: true } },
+            academicYear: { select: { id: true, name: true } },
+        },
+        orderBy: [{ billingYear: "desc" }, { billingMonth: "desc" }],
+    });
+
+    const summary = collections.reduce(
+        (acc, c) => {
+            const due =
+                Number(c.amount) - Number(c.discount) - Number(c.paidAmount);
+            acc.totalBilled += Number(c.amount);
+            acc.totalPaid += Number(c.paidAmount);
+            acc.totalDue += due > 0 ? due : 0;
+            return acc;
+        },
+        { totalBilled: 0, totalPaid: 0, totalDue: 0 },
+    );
+
+    // Attach computed dueDate and dueAmount per record
+    const fees = collections.map((c) => ({
+        ...c,
+        dueAmount: Math.max(
+            0,
+            Number(c.amount) - Number(c.discount) - Number(c.paidAmount),
+        ),
+        dueDate:
+            c.billingMonth && c.feeStructure?.dueDay
+                ? new Date(
+                      c.billingYear,
+                      c.billingMonth - 1,
+                      c.feeStructure.dueDay,
+                  )
+                : null,
+    }));
+
+    return { summary, fees };
 };

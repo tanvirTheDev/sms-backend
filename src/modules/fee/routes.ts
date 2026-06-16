@@ -13,6 +13,7 @@ import {
     updateFeeCollection,
     getDueReport,
     getFeeSummary,
+    getMyFees,
 } from "./controllers";
 import { authenticate, authorize } from "../../middlewares";
 
@@ -89,6 +90,13 @@ feeCollectionRouter.get(
     authenticate,
     authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "ACCOUNTANT"),
     getFeeSummary,
+);
+
+feeCollectionRouter.get(
+    "/my-fees",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT", "PARENT", "STUDENT"),
+    getMyFees,
 );
 
 // ── CRUD ──────────────────────────────────────────────────────

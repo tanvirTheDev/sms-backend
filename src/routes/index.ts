@@ -49,6 +49,11 @@ import {
     libraryBookRouter,
     libraryIssueRouter,
 } from "../modules/library/routes";
+import {
+    transportAssignmentRouter,
+    transportRouteRouter,
+    vehicleRouter,
+} from "../modules/transport/routes";
 
 const router = Router({ mergeParams: true });
 
@@ -137,12 +142,12 @@ router.use("/schools/:schoolId/library/issues", libraryIssueRouter);
 /* -------------------------------------------------------------------------- */
 /*                               TRANSPORT                                      */
 /* -------------------------------------------------------------------------- */
-// router.use("/schools/:schoolId/transport/vehicles", vehicleRouter);
-// router.use("/schools/:schoolId/transport/routes", transportRouteRouter);
-// router.use(
-//     "/schools/:schoolId/transport/assignments",
-//     transportAssignmentRouter,
-// );
+router.use("/schools/:schoolId/transport/vehicles", vehicleRouter);
+router.use("/schools/:schoolId/transport/routes", transportRouteRouter);
+router.use(
+    "/schools/:schoolId/transport/assignments",
+    transportAssignmentRouter,
+);
 /* -------------------------------------------------------------------------- */
 /*                                   TODOs                                    */
 /* -------------------------------------------------------------------------- */

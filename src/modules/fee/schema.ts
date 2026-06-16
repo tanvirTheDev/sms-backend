@@ -1,6 +1,7 @@
 /** @format */
 
 import { z } from "zod";
+import { PaymentStatus } from "../../generated/prisma/enums";
 
 // ─── Enum Schemas ────────────────────────────────────────────────
 
@@ -157,8 +158,7 @@ export const listFeeCollectionsSchema = z.object({
             billingYear: yearQuery,
             academicYearId: z.string().cuid().optional(),
         })
-        .optional()
-        .default({}),
+        .optional(),
 });
 
 export const getFeeCollectionSchema = z.object({
@@ -265,3 +265,22 @@ export const feeSummarySchema = z.object({
         .optional()
         .default({}),
 });
+
+const schoolParamsSchema = z.object({
+    schoolId: z.string().cuid("Invalid schoolId"),
+});
+
+// MY FEES (student/parent self-service)
+// GET /schools/:schoolId/fee-collections/my-fees
+export const getMyFeesSchema = z.object({
+    params: schoolParamsSchema,
+    query: z.object({
+        studentId: z.string().cuid("Invalid studentId"),
+        academicYearId: z.string().cuid("Invalid academicYearId").optional(),
+        status: z.nativeEnum(PaymentStatus).optional(),
+        billingYear: z.coerce.number().int().min(2000).optional(),
+    }),
+    body: z.object({}).optional(),
+});
+
+export type GetMyFeesInput = z.infer<typeof getMyFeesSchema>;

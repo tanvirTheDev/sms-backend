@@ -233,3 +233,27 @@ model TransportAssignment {
 
   @@index([academicYearId])
 }
+
+enum PaymentSessionStatus {
+ PENDING 
+ COMPLETED 
+ FAILED 
+ CANCELLED
+}
+
+ model PaymentSession {
+  id               String    @id @default(cuid())
+  schoolId         String
+  studentId        String
+  feeCollectionId  String    // which fee is being paid
+  tranId           String    @unique  // your generated tran_id sent to SSLComm
+  amount           Decimal
+  status           PaymentSessionStatus  
+  valId            String?   // val_id SSLCommerz sends back (for validation)
+  bankTranId       String?   // bank_tran_id from IPN (actual bank ref)
+  cardBrand        String?   // BKASH / NAGAD / VISA etc — from IPN
+  gatewayResponse  Json?     // raw IPN payload for audit
+  ipnVerified      Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  completedAt      DateTime?
+}

@@ -1,7 +1,11 @@
 /** @format */
 
 import { Request, Response } from "express";
-import { feeStructureService, feeCollectionService } from "./services";
+import {
+    feeStructureService,
+    feeCollectionService,
+    getMyFeesService,
+} from "./services";
 import {
     listFeeStructuresSchema,
     getFeeStructureSchema,
@@ -14,6 +18,7 @@ import {
     updateFeeCollectionSchema,
     dueReportSchema,
     feeSummarySchema,
+    getMyFeesSchema,
 } from "./schema";
 
 // ─── Error Handler ──────────────────────────────────────────────
@@ -165,6 +170,31 @@ export async function deleteFeeStructure(req: Request, res: Response) {
 // ══════════════════════════════════════════════════════════════
 // FEE COLLECTION CONTROLLERS
 // ══════════════════════════════════════════════════════════════
+
+export const getMyFees = async (req: Request, res: Response) => {
+    try {
+        const parsed = getMyFeesSchema.safeParse({
+            params: req.params,
+            query: req.query,
+            body: req.body,
+        });
+
+        if (!parsed.success) {
+            res.status(400).json({
+                success: false,
+                message: "Validation failed",
+                errors: parsed.error.flatten().fieldErrors,
+            });
+            return;
+        }
+
+        const user = (req as any).user;
+        const data = await getMyFeesService(parsed.data, user.id, user.role);
+        res.status(200).json({ success: true, data });
+    } catch (err) {
+        handleError(res, err);
+    }
+};
 
 export async function listFeeCollections(req: Request, res: Response) {
     try {
