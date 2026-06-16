@@ -1,39 +1,130 @@
 /** @format */
 
-import { Router } from 'express'
-import { authenticate, authorize } from '../../middlewares'
+import { Router } from "express";
+import { authenticate, authorize } from "../../middlewares";
 import {
-  listExamSchedules, getExamSchedule, createExamSchedule,
-  updateExamSchedule, deleteExamSchedule, publishExamSchedule,
-  listExamResults, bulkUpsertResults, getStudentResults,
-} from './controllers'
+    listExamSchedules,
+    createExamSchedule,
+    updateExamSchedule,
+    deleteExamSchedule,
+    publishExamSchedule,
+    listExamResults,
+    bulkUpsertResults,
+    publishExamResults,
+    getStudentResultCard,
+} from "./controllers";
 
-/**
- * Exam schedule routes — mounted at /schools/:schoolId/exam-schedules
- * Result routes      — mounted at /schools/:schoolId/exam-schedules/:examScheduleId/results
- * Student results    — mounted at /schools/:schoolId/students/:studentId/results
- */
+// ══════════════════════════════════════════════════════════════
+// EXAM SCHEDULE ROUTER
+// Mounted at: /api/v1/schools/:schoolId/exams
+// ══════════════════════════════════════════════════════════════
 
-// ── Exam Schedules ─────────────────────────────────────────────
+export const examRouter = Router({ mergeParams: true });
 
-export const examScheduleRouter = Router({ mergeParams: true })
+// GET  /schools/:schoolId/exams
+examRouter.get(
+    "/",
+    authenticate,
+    authorize(
+        "SUPER_ADMIN",
+        "SCHOOL_ADMIN",
+        "PRINCIPAL",
+        "TEACHER",
+        "OFFICE_STAFF",
+        "STUDENT",
+        "PARENT",
+        "GUARDIAN",
+    ),
+    listExamSchedules,
+);
 
-examScheduleRouter.get('/', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'OFFICE_STAFF', 'STUDENT', 'PARENT', 'GUARDIAN'), listExamSchedules)
-examScheduleRouter.get('/:id', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'OFFICE_STAFF'), getExamSchedule)
-examScheduleRouter.post('/', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'), createExamSchedule)
-examScheduleRouter.patch('/:id', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'), updateExamSchedule)
-examScheduleRouter.delete('/:id', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'), deleteExamSchedule)
-examScheduleRouter.patch('/:id/publish', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'), publishExamSchedule)
+// POST /schools/:schoolId/exams
+examRouter.post(
+    "/",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+    createExamSchedule,
+);
 
-// ── Exam Results ───────────────────────────────────────────────
+// PATCH  /schools/:schoolId/exams/:id
+examRouter.patch(
+    "/:id",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+    updateExamSchedule,
+);
 
-export const examResultRouter = Router({ mergeParams: true })
+// DELETE /schools/:schoolId/exams/:id
+examRouter.delete(
+    "/:id",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+    deleteExamSchedule,
+);
 
-examResultRouter.get('/', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'OFFICE_STAFF', 'STUDENT', 'PARENT', 'GUARDIAN'), listExamResults)
-examResultRouter.post('/bulk', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER'), bulkUpsertResults)
+// PATCH /schools/:schoolId/exams/:examId/publish
+examRouter.patch(
+    "/:examId/publish",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+    publishExamSchedule,
+);
 
-// ── Student Results ────────────────────────────────────────────
+// ── Results (nested under exam) ────────────────────────────────
 
-export const studentResultRouter = Router({ mergeParams: true })
+// GET  /schools/:schoolId/exams/:examId/results
+examRouter.get(
+    "/:examId/results",
+    authenticate,
+    authorize(
+        "SUPER_ADMIN",
+        "SCHOOL_ADMIN",
+        "PRINCIPAL",
+        "TEACHER",
+        "OFFICE_STAFF",
+        "STUDENT",
+        "PARENT",
+        "GUARDIAN",
+    ),
+    listExamResults,
+);
 
-studentResultRouter.get('/', authenticate, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER', 'OFFICE_STAFF', 'STUDENT', 'PARENT', 'GUARDIAN'), getStudentResults)
+// POST /schools/:schoolId/exams/:examId/results
+examRouter.post(
+    "/:examId/results",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "TEACHER"),
+    bulkUpsertResults,
+);
+
+// PATCH /schools/:schoolId/exams/:examId/results/publish
+examRouter.patch(
+    "/:examId/results/publish",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+    publishExamResults,
+);
+
+// ══════════════════════════════════════════════════════════════
+// STUDENT RESULT CARD ROUTER
+// Mounted at: /api/v1/schools/:schoolId/students/:studentId
+// ══════════════════════════════════════════════════════════════
+
+export const studentResultCardRouter = Router({ mergeParams: true });
+
+// GET /schools/:schoolId/students/:studentId/result-card
+studentResultCardRouter.get(
+    "/",
+    authenticate,
+    authorize(
+        "SUPER_ADMIN",
+        "SCHOOL_ADMIN",
+        "PRINCIPAL",
+        "TEACHER",
+        "OFFICE_STAFF",
+        "STUDENT",
+        "PARENT",
+        "GUARDIAN",
+    ),
+    getStudentResultCard,
+);

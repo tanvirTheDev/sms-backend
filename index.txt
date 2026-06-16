@@ -1,3 +1,6 @@
 1. student login ...
 2. online fee collection -- done code- 
 3. marks 
+4. when subject create class 
+5. result  part
+6. exam-redo

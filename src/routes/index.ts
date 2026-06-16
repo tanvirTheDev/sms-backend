@@ -54,11 +54,7 @@ import {
     transportRouteRouter,
     vehicleRouter,
 } from "../modules/transport/routes";
-import {
-    examScheduleRouter,
-    examResultRouter,
-    studentResultRouter,
-} from "../modules/exam/routes";
+import { examRouter, studentResultCardRouter } from "../modules/exam/routes";
 
 const router = Router({ mergeParams: true });
 
@@ -160,9 +156,19 @@ router.use(
 /* -------------------------------------------------------------------------- */
 /*                                   EXAMS                                    */
 /* -------------------------------------------------------------------------- */
-router.use("/schools/:schoolId/exam-schedules", examScheduleRouter);
-router.use("/schools/:schoolId/exam-schedules/:examScheduleId/results", examResultRouter);
-router.use("/schools/:schoolId/students/:studentId/results", studentResultRouter);
+
+router.use("/schools/:schoolId/exams", examRouter);
+router.use("/schools/:schoolId/students/:studentId", studentResultCardRouter);
+
+// router.use("/schools/:schoolId/exam-schedules", examScheduleRouter);
+// router.use(
+//     "/schools/:schoolId/exam-schedules/:examScheduleId/results",
+//     examResultRouter,
+// );
+// router.use(
+//     "/schools/:schoolId/students/:studentId/results",
+//     studentResultRouter,
+// );
 
 // TODO: Board Exams
 // TODO: Gallery

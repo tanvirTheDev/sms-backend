@@ -23,8 +23,8 @@ const sectionResourceParamsSchema = sectionParamsSchema.extend({
 // ─── Class Body ────────────────────────────────────────────────
 
 const classBodySchema = z.object({
-    schoolWingId: z.string().min(1, "schoolWingId is required"),
-    academicYearId: z.string().min(1, "academicYearId is required"),
+    schoolWingId: z.string().cuid("Invalid schoolWingId"),
+    academicYearId: z.string().cuid("Invalid academicYearId"),
     name: z
         .string()
         .min(1, "Class name is required")
