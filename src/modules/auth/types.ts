@@ -19,6 +19,7 @@ export interface UserProfileResponse {
     email: string | null;
     role: UserRole;
     schoolId: string | null;
+    staffId: string | null;
     isActive: boolean;
     isVerified: boolean;
 }
