@@ -54,6 +54,11 @@ import {
     transportRouteRouter,
     vehicleRouter,
 } from "../modules/transport/routes";
+import {
+    examScheduleRouter,
+    examResultRouter,
+    studentResultRouter,
+} from "../modules/exam/routes";
 
 const router = Router({ mergeParams: true });
 
@@ -152,9 +157,14 @@ router.use(
 /*                                   TODOs                                    */
 /* -------------------------------------------------------------------------- */
 
-// TODO: Exams
+/* -------------------------------------------------------------------------- */
+/*                                   EXAMS                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/schools/:schoolId/exam-schedules", examScheduleRouter);
+router.use("/schools/:schoolId/exam-schedules/:examScheduleId/results", examResultRouter);
+router.use("/schools/:schoolId/students/:studentId/results", studentResultRouter);
+
 // TODO: Board Exams
-// TODO: Transport
 // TODO: Gallery
 // TODO: SaaS Features
 
