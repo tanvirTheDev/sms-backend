@@ -69,13 +69,18 @@ function generateOtp(): string {
     return num.toString();
 }
 
-function buildProfile(user: any): UserProfileResponse {
+async function buildProfile(user: any): Promise<UserProfileResponse> {
+    const staff = await prisma.staff.findFirst({
+        where: { userId: user.id },
+        select: { id: true },
+    });
     return {
         id: user.id,
         phone: user.phone,
         email: user.email ?? null,
         role: user.role,
         schoolId: user.schoolId ?? null,
+        staffId: staff?.id ?? null,
         isActive: user.isActive,
         isVerified: user.isVerified,
     };
@@ -261,8 +266,8 @@ export const authService = {
 
         return {
             accessToken: generateAccessToken(buildPayload(user)),
-            refreshToken: plain, // plain token sent to client
-            user: buildProfile(user),
+            refreshToken: plain,
+            user: await buildProfile(user),
         };
     },
 
@@ -307,7 +312,7 @@ export const authService = {
         return {
             accessToken: generateAccessToken(buildPayload(stored.user)),
             refreshToken: newPlain,
-            user: buildProfile(stored.user),
+            user: await buildProfile(stored.user),
         };
     },
 
@@ -542,6 +547,7 @@ export const authService = {
         if (!user) throw new Error("USER_NOT_FOUND");
         return buildProfile(user);
     },
+
 
     // ═══════════════════════════════════════════════════════════
     // EXPOSED UTILITIES
