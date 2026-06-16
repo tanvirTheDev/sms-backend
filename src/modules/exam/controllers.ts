@@ -65,17 +65,24 @@ export async function publishExamSchedule(req: Request, res: Response) {
 
 export async function listExamResults(req: Request, res: Response) {
   try {
-    const { schoolId, examScheduleId } = req.params
+    const { schoolId, examId } = req.params
     const { sectionId, subjectId, studentId } = req.query as any
-    const data = await examService.listResults(schoolId, examScheduleId, { sectionId, subjectId, studentId })
+    const data = await examService.listResults(schoolId, examId, { sectionId, subjectId, studentId })
     res.json({ success: true, data })
   } catch (err) { handleError(res, err) }
 }
 
 export async function bulkUpsertResults(req: Request, res: Response) {
   try {
-    const { schoolId, examScheduleId } = req.params
-    const data = await examService.bulkUpsertResults(schoolId, examScheduleId, req.body)
+    const { schoolId, examId } = req.params
+    const data = await examService.bulkUpsertResults(schoolId, examId, req.body)
+    res.json({ success: true, data })
+  } catch (err) { handleError(res, err) }
+}
+
+export async function publishExamResults(req: Request, res: Response) {
+  try {
+    const data = await examService.publishSchedule(req.params.schoolId, req.params.examId, req.body.isPublished ?? true)
     res.json({ success: true, data })
   } catch (err) { handleError(res, err) }
 }
@@ -88,3 +95,5 @@ export async function getStudentResults(req: Request, res: Response) {
     res.json({ success: true, data })
   } catch (err) { handleError(res, err) }
 }
+
+export const getStudentResultCard = getStudentResults
