@@ -1,8 +1,9 @@
 model User {
   id           String   @id @default(cuid())
   schoolId     String?
-  phone        String   @unique
+  phone        String?   @unique
   email        String?  @unique
+  loginId      String? 
   passwordHash String
   role         UserRole
   isActive     Boolean  @default(true)
@@ -13,13 +14,14 @@ model User {
   school        School?        @relation(fields: [schoolId], references: [id])
   refreshTokens RefreshToken[]
   staff         Staff?
-  student       Student?
+  student       Student[]
   parent        Parent?
 
   promotionRecords PromotionRecord[] @relation("PromotionApprovedBy")
   otpTokens OtpToken[]
 
   @@index([schoolId])
+  @@unique([loginId, schoolId])
 }
 
 // ─── OTP ───────────────────────────────────────────────────────
@@ -148,7 +150,8 @@ model LeaveApplication {
 model Student {
   id             String       @id @default(cuid())
   schoolId       String
-  userId         String       @unique
+  // userId         String       @unique
+  userId         String 
   studentId      String
   name           String
   nameBn         String?
@@ -188,6 +191,7 @@ model Student {
 
   @@unique([schoolId, studentId])
   @@index([schoolId, sectionId])
+  @@unique([userId, schoolId]) 
 }
 
 model StudentGuardian {

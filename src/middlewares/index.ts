@@ -3,6 +3,7 @@
 import { Request, Response, NextFunction } from "express";
 import { authService } from "../modules/auth/service";
 import { UserRole } from "../generated/prisma/enums";
+import { prisma } from "../lib/prisma";
 
 // ─── Authenticate ──────────────────────────────────────────────
 
@@ -68,6 +69,7 @@ export function authorize(...roles: UserRole[]) {
 }
 
 // ─── Authorize School Access ───────────────────────────────────
+
 export function authorizeSchool(
     req: Request,
     res: Response,
@@ -86,7 +88,6 @@ export function authorizeSchool(
 
     const schoolId = req.params.schoolId;
 
-    // schoolId must be present on any route using this middleware
     if (!schoolId) {
         res.status(400).json({
             success: false,
@@ -95,7 +96,6 @@ export function authorizeSchool(
         return;
     }
 
-    // User must belong to the school in the route param
     if (req.user.schoolId !== schoolId) {
         res.status(403).json({ success: false, message: "Forbidden" });
         return;
@@ -103,34 +103,52 @@ export function authorizeSchool(
 
     next();
 }
-// TODO:
-// export function validate(schema: ZodSchema) {
-//     return (req: Request, res: Response, next: NextFunction): void => {
-//         const result = schema.safeParse({
-//             body: req.body,
-//             query: req.query,
-//             params: req.params,
-//         });
 
-//         if (!result.success) {
-//             const errors = (result.error as ZodError).errors.map((e) => ({
-//                 field: e.path.slice(1).join("."), // strip "body"/"query"/"params" prefix
-//                 message: e.message,
-//             }));
+// ─── Resolve Student ───────────────────────────────────────────
+// Use on student-facing routes after authenticate + authorize("STUDENT")
+// Attaches the active Student enrollment row to req.student
+// Every downstream handler uses req.student.id instead of userId directly
+export async function resolveStudent(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> {
+    if (!req.user) {
+        res.status(401).json({ success: false, message: "Unauthorized" });
+        return;
+    }
 
-//             res.status(400).json({
-//                 success: false,
-//                 message: "Validation error",
-//                 errors,
-//             });
-//             return;
-//         }
+    if (!req.user.schoolId) {
+        res.status(403).json({
+            success: false,
+            message: "No school associated with this account",
+        });
+        return;
+    }
 
-//         // Attach parsed+coerced data back onto req
-//         if (result.data.body) req.body = result.data.body;
-//         if (result.data.query) req.query = result.data.query;
-//         if (result.data.params) req.params = result.data.params;
+    try {
+        const student = await prisma.student.findFirst({
+            where: {
+                userId: req.user.userId,
+                schoolId: req.user.schoolId, // now narrowed to string
+                isActive: true,
+            },
+        });
 
-//         next();
-//     };
-// }
+        if (!student) {
+            res.status(403).json({
+                success: false,
+                message: "No active enrollment found for this student",
+            });
+            return;
+        }
+
+        req.student = student;
+        next();
+    } catch {
+        res.status(500).json({
+            success: false,
+            message: "Failed to resolve student enrollment",
+        });
+    }
+}

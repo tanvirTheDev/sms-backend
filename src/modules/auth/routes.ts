@@ -13,6 +13,7 @@ import {
     getMeController,
     resendOTPController,
     logoutAllController,
+    studentLogin,
 } from "./controller";
 import { authenticate, requireVerified } from "../../middlewares";
 
@@ -38,5 +39,7 @@ router.post(
     changePasswordController,
 );
 router.get("/me", authenticate, requireVerified, getMeController);
+
+router.post("/student-login", studentLogin);
 
 export default router;

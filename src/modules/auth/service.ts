@@ -5,6 +5,7 @@ import { sign, verify, SignOptions } from "jsonwebtoken";
 import { randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "../../lib/prisma";
 import { JwtPayload, LoginResponse, UserProfileResponse } from "./types";
+import { UserRole } from "../../generated/prisma/enums";
 
 // ─── Environment ────────────────────────────────────────────────
 // All secrets must be present at boot — fail fast rather than
@@ -271,6 +272,69 @@ export const authService = {
         };
     },
 
+    // ═══════════════════════════════════════════════════════════
+    // LOGIN Student
+    // ═══════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════════
+    // LOGIN STUDENT
+    // ═══════════════════════════════════════════════════════════
+    async loginStudent(
+        loginId: string,
+        schoolId: string,
+        password: string,
+    ): Promise<LoginResponse> {
+        const user = await prisma.user.findUnique({
+            where: {
+                loginId_schoolId: { loginId, schoolId },
+            },
+        });
+
+        // timing-safe: always run bcrypt even when user not found
+        const dummyHash =
+            "$2a$12$aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        const passwordToCheck = user ? user.passwordHash : dummyHash;
+        const isMatch = await compare(password, passwordToCheck);
+
+        if (!user || !isMatch) throw new Error("INVALID_CREDENTIALS");
+        if (user.role !== UserRole.STUDENT)
+            throw new Error("INVALID_CREDENTIALS");
+        if (!user.isActive) throw new Error("ACCOUNT_INACTIVE");
+
+        // confirm active enrollment exists
+        const student = await prisma.student.findFirst({
+            where: {
+                userId: user.id,
+                schoolId: user.schoolId!,
+                isActive: true,
+            },
+            select: {
+                id: true,
+                studentId: true,
+                name: true,
+                nameBn: true,
+                sectionId: true,
+                subjectGroup: true,
+            },
+        });
+
+        if (!student) throw new Error("NO_ACTIVE_ENROLLMENT");
+
+        const { plain, hashed } = generateRefreshToken();
+
+        await prisma.refreshToken.create({
+            data: {
+                userId: user.id,
+                token: hashed,
+                expiresAt: refreshExpiresAt(),
+            },
+        });
+
+        return {
+            accessToken: generateAccessToken(buildPayload(user)),
+            refreshToken: plain,
+            user: await buildProfile(user),
+        };
+    },
     // ═══════════════════════════════════════════════════════════
     // REFRESH
     // ═══════════════════════════════════════════════════════════
@@ -547,7 +611,6 @@ export const authService = {
         if (!user) throw new Error("USER_NOT_FOUND");
         return buildProfile(user);
     },
-
 
     // ═══════════════════════════════════════════════════════════
     // EXPOSED UTILITIES

@@ -8,6 +8,7 @@ import {
 } from "./types";
 import { prisma } from "../../lib/prisma";
 import { hashPassword } from "../../utils/token";
+import { UserRole } from "../../generated/prisma/enums";
 // ══════════════════════════════════════════════════════════════
 // STUDENT SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -141,7 +142,9 @@ export const studentService = {
                     schoolId,
                     phone: `TEMP-${Date.now()}`, //TODO: should be replaced with actual phone
                     passwordHash,
-                    role: "STUDENT",
+                    loginId: studentId, // e.g. "2024-001"
+                    role: UserRole.STUDENT,
+                    isActive: true,
                 },
             });
 

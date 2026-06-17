@@ -269,3 +269,36 @@ export async function logoutAllController(
         });
     }
 }
+
+// src/modules/auth/controller.ts
+
+export const studentLogin = async (req: Request, res: Response) => {
+    try {
+        const { loginId, schoolId, password } = req.body;
+
+        if (!loginId || !schoolId || !password) {
+            res.status(400).json({
+                success: false,
+                message: "loginId, schoolId and password are required",
+            });
+            return;
+        }
+
+        const result = await authService.loginStudent(
+            loginId,
+            schoolId,
+            password,
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Login successful",
+            data: result,
+        });
+    } catch (error: any) {
+        res.status(401).json({
+            success: false,
+            message: error.message ?? "Login failed",
+        });
+    }
+};
