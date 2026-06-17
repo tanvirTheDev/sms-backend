@@ -68,3 +68,10 @@ export const getSessionSchema = z.object({
         tranId: z.string().min(1, "tranId is required"),
     }),
 });
+
+export const listSessionsQuerySchema = z.object({
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().positive().default(20),
+    studentId: z.string().optional(),
+    status: z.string().optional(),
+});

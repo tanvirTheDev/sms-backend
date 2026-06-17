@@ -16,6 +16,7 @@ import {
     bulkUpsertResultsSchema,
     publishExamResultsSchema,
     getStudentResultCardSchema,
+    getExamScheduleSchema,
 } from "./schema";
 
 // ─── Error Handler ──────────────────────────────────────────────
@@ -115,6 +116,21 @@ export async function createExamSchedule(req: Request, res: Response) {
     }
 }
 
+export async function getExamSchedule(req: Request, res: Response) {
+    try {
+        const parsed = getExamScheduleSchema.safeParse({ params: req.params });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { params } = parsed.data;
+        const data = await examScheduleService.getById(
+            params.schoolId,
+            params.id,
+        );
+        res.status(200).json({ success: true, data });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
 export async function updateExamSchedule(req: Request, res: Response) {
     try {
         const parsed = updateExamScheduleSchema.safeParse({

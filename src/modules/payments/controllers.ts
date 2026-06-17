@@ -7,8 +7,10 @@ import {
     ipnSchema,
     paymentCallbackSchema,
     getSessionSchema,
+    listSessionsQuerySchema,
 } from "./schema";
 import { SSLCommerzIPNPayload } from "./types";
+import { schoolIdParamSchema } from "../school/schema";
 
 // ─── Frontend redirect base URL ──────────────────────────────────
 // In production, redirect browser to your frontend app after payment.
@@ -89,7 +91,7 @@ export async function initiatePaymentController(req: Request, res: Response) {
                 tranId: result.tranId,
                 amount: result.amount,
                 gatewayUrl: result.gatewayUrl,
-                // Client must redirect the user to gatewayUrl
+                //TODO: Client must redirect the user to gatewayUrl
             },
         });
     } catch (err) {
@@ -248,23 +250,23 @@ export async function getSessionStatusController(req: Request, res: Response) {
 
 export async function listSessionsController(req: Request, res: Response) {
     try {
-        const schoolId = req.params.schoolId;
-        if (!schoolId) {
-            res.status(400).json({
-                success: false,
-                message: "schoolId is required",
-            });
-            return;
+        const parsedSchoolId = schoolIdParamSchema.safeParse({
+            params: req.params,
+        });
+
+        if (!parsedSchoolId.success) {
+            return validationError(res, parsedSchoolId.error);
         }
 
-        const query = {
-            page: req.query.page ? parseInt(req.query.page as string, 10) : 1,
-            limit: req.query.limit
-                ? parseInt(req.query.limit as string, 10)
-                : 20,
-            studentId: req.query.studentId as string | undefined,
-            status: req.query.status as string | undefined,
-        };
+        const schoolId = parsedSchoolId.data.params.schoolId;
+
+        const parsedQuery = listSessionsQuerySchema.safeParse(req.query);
+
+        if (!parsedQuery.success) {
+            return validationError(res, parsedQuery.error);
+        }
+
+        const query = parsedQuery.data;
 
         const result = await paymentService.listSessions(schoolId, query);
         res.status(200).json({ success: true, ...result });

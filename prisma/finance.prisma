@@ -245,6 +245,7 @@ enum PaymentSessionStatus {
   id               String    @id @default(cuid())
   schoolId         String
   studentId        String
+  initiatedBy      String
   feeCollectionId  String    // which fee is being paid
   tranId           String    @unique  // your generated tran_id sent to SSLComm
   amount           Decimal

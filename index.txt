@@ -2,5 +2,5 @@
 1. student login ...
 2. online fee collection -- done code- 
 3. marks 
-5. result  part
-6. exam-redo
+5. result  part   --- done 
+6. exam-redo ---- done 

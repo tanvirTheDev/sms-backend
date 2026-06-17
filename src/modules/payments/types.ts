@@ -10,7 +10,7 @@ export type PaymentSessionStatus =
 
 export interface InitiatePaymentInput {
     feeCollectionId: string;
-    studentId: string;
+    studentId?: string;
 }
 
 export interface PaymentSessionResponse {

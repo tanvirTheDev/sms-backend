@@ -143,6 +143,7 @@ export const paymentService = {
             data: {
                 schoolId,
                 studentId: resolvedStudentId,
+                initiatedBy: userId,
                 feeCollectionId,
                 tranId,
                 amount: outstanding,
