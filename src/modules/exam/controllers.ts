@@ -5,7 +5,6 @@ import {
     examScheduleService,
     examResultService,
     resultCardService,
-    getExamScheduleService,
 } from "./services";
 import {
     listExamSchedulesSchema,
@@ -17,8 +16,6 @@ import {
     bulkUpsertResultsSchema,
     publishExamResultsSchema,
     getStudentResultCardSchema,
-    examParamsSchema,
-    getExamScheduleSchema,
 } from "./schema";
 
 // ─── Error Handler ──────────────────────────────────────────────
@@ -118,30 +115,6 @@ export async function createExamSchedule(req: Request, res: Response) {
     }
 }
 
-export const getExamSchedule = async (req: Request, res: Response) => {
-    try {
-        const parsed = getExamScheduleSchema.safeParse({
-            params: req.params,
-            query: req.query,
-            body: req.body,
-        });
-
-        if (!parsed.success) {
-            res.status(400).json({
-                success: false,
-                message: "Validation failed",
-                errors: parsed.error.flatten().fieldErrors,
-            });
-            return;
-        }
-
-        const { schoolId, id } = parsed.data.params;
-        const data = await getExamScheduleService(schoolId, id);
-        res.status(200).json({ success: true, data });
-    } catch (error) {
-        handleError(res, error);
-    }
-};
 export async function updateExamSchedule(req: Request, res: Response) {
     try {
         const parsed = updateExamScheduleSchema.safeParse({
