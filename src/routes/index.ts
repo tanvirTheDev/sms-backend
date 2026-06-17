@@ -54,6 +54,10 @@ import {
     transportRouteRouter,
     vehicleRouter,
 } from "../modules/transport/routes";
+import {
+    publicPaymentRouter,
+    schoolPaymentRouter,
+} from "../modules/payments/routes";
 import { examRouter, studentResultCardRouter } from "../modules/exam/routes";
 
 const router = Router({ mergeParams: true });
@@ -159,6 +163,12 @@ router.use(
 
 router.use("/schools/:schoolId/exams", examRouter);
 router.use("/schools/:schoolId/students/:studentId", studentResultCardRouter);
+
+/* -------------------------------------------------------------------------- */
+/*                                   PAYMENTS                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/payments", publicPaymentRouter);
+router.use("/schools/:schoolId/payments", schoolPaymentRouter);
 
 // router.use("/schools/:schoolId/exam-schedules", examScheduleRouter);
 // router.use(

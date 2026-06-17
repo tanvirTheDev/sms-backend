@@ -12,6 +12,7 @@ import {
     bulkUpsertResults,
     publishExamResults,
     getStudentResultCard,
+    getExamSchedule,
 } from "./controllers";
 
 // ══════════════════════════════════════════════════════════════
@@ -44,6 +45,13 @@ examRouter.post(
     authenticate,
     authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
     createExamSchedule,
+);
+
+examRouter.get(
+    "/:id",
+    authenticate,
+    // authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "STUDENT", "PRINCIPAL", "PARENT"),
+    getExamSchedule,
 );
 
 // PATCH  /schools/:schoolId/exams/:id

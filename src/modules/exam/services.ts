@@ -1,191 +1,437 @@
 /** @format */
+import { Prisma } from "../../generated/prisma/client";
+import { prisma } from "../../lib/prisma";
+import { calculateGrade } from "./grading";
+import {
+    CreateExamScheduleInput,
+    UpdateExamScheduleInput,
+    PublishExamScheduleInput,
+    ListExamSchedulesQuery,
+    BulkUpsertResultsInput,
+    ListExamResultsQuery,
+    PublishExamResultsInput,
+    ResultCardQuery,
+} from "./types";
 
-import { prisma } from '../../lib/prisma'
-import type {
-  CreateExamScheduleInput,
-  UpdateExamScheduleInput,
-  ListExamSchedulesQuery,
-  BulkUpsertResultsInput,
-  ListResultsQuery,
-} from './types'
+// ─── Shared selects ──────────────────────────────────────────────
 
-// BD GPA-5 grading
-function calcGrade(marks: number): { grade: string; gpa: number } {
-  if (marks >= 80) return { grade: 'A+', gpa: 5.0 }
-  if (marks >= 70) return { grade: 'A', gpa: 4.0 }
-  if (marks >= 60) return { grade: 'A-', gpa: 3.5 }
-  if (marks >= 50) return { grade: 'B', gpa: 3.0 }
-  if (marks >= 40) return { grade: 'C', gpa: 2.0 }
-  if (marks >= 33) return { grade: 'D', gpa: 1.0 }
-  return { grade: 'F', gpa: 0.0 }
-}
+const scheduleSelect = {
+    id: true,
+    schoolId: true,
+    academicYearId: true,
+    classId: true,
+    examType: true,
+    name: true,
+    startDate: true,
+    endDate: true,
+    resultPublishedAt: true,
+    isPublished: true,
+    createdAt: true,
+} as const;
 
-export const examService = {
-  // ── Schedules ──────────────────────────────────────────────
+const resultSelect = {
+    id: true,
+    examScheduleId: true,
+    studentId: true,
+    sectionId: true,
+    subjectId: true,
+    theoryMarks: true,
+    practicalMarks: true,
+    marksObtained: true,
+    grade: true,
+    gpa: true,
+    isAbsent: true,
+    isPracticalAbsent: true,
+    teacherComment: true,
+    createdAt: true,
+    updatedAt: true,
+} as const;
 
-  async listSchedules(schoolId: string, query: ListExamSchedulesQuery) {
-    const where: any = { schoolId }
-    if (query.classId) where.classId = query.classId
-    if (query.academicYearId) where.academicYearId = query.academicYearId
-    if (query.examType) where.examType = query.examType
-    if (query.isPublished !== undefined) where.isPublished = query.isPublished
+// ══════════════════════════════════════════════════════════════
+// EXAM SCHEDULE SERVICE
+// ══════════════════════════════════════════════════════════════
 
-    const schedules = await prisma.examSchedule.findMany({
-      where,
-      select: {
-        id: true, schoolId: true, academicYearId: true, classId: true,
-        examType: true, name: true, startDate: true, endDate: true,
-        resultPublishedAt: true, isPublished: true, createdAt: true,
-        class: { select: { id: true, name: true } },
-        academicYear: { select: { id: true, name: true, year: true } },
-        _count: { select: { results: true } },
-      },
-      orderBy: [{ startDate: 'desc' }],
-    })
-    return schedules
-  },
+export const examScheduleService = {
+    async list(schoolId: string, query: ListExamSchedulesQuery) {
+        const where: Prisma.ExamScheduleWhereInput = { schoolId };
 
-  async getSchedule(schoolId: string, id: string) {
-    const schedule = await prisma.examSchedule.findFirst({
-      where: { id, schoolId },
-      include: {
-        class: { select: { id: true, name: true } },
-        academicYear: { select: { id: true, name: true, year: true } },
-      },
-    })
-    if (!schedule) throw new Error('EXAM_SCHEDULE_NOT_FOUND')
-    return schedule
-  },
+        if (query.academicYearId) where.academicYearId = query.academicYearId;
+        if (query.classId) where.classId = query.classId;
+        if (query.examType) where.examType = query.examType;
 
-  async createSchedule(schoolId: string, input: CreateExamScheduleInput) {
-    const existing = await prisma.examSchedule.findUnique({
-      where: { academicYearId_classId_examType: { academicYearId: input.academicYearId, classId: input.classId, examType: input.examType } },
-    })
-    if (existing) throw new Error('EXAM_SCHEDULE_CONFLICT')
+        return prisma.examSchedule.findMany({
+            where,
+            select: {
+                ...scheduleSelect,
+                class: { select: { id: true, name: true } },
+                academicYear: { select: { id: true, name: true, year: true } },
+            },
+            orderBy: [{ startDate: "desc" }],
+        });
+    },
 
-    return prisma.examSchedule.create({
-      data: {
-        schoolId,
-        academicYearId: input.academicYearId,
-        classId: input.classId,
-        examType: input.examType,
-        name: input.name,
-        startDate: new Date(input.startDate),
-        endDate: new Date(input.endDate),
-        resultPublishedAt: input.resultPublishedAt ? new Date(input.resultPublishedAt) : undefined,
-        isPublished: input.isPublished ?? false,
-      },
-      include: {
-        class: { select: { id: true, name: true } },
-        academicYear: { select: { id: true, name: true, year: true } },
-      },
-    })
-  },
+    async getById(schoolId: string, id: string) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id, schoolId },
+            select: {
+                ...scheduleSelect,
+                class: { select: { id: true, name: true } },
+                academicYear: { select: { id: true, name: true, year: true } },
+                _count: { select: { results: true } },
+            },
+        });
 
-  async updateSchedule(schoolId: string, id: string, input: UpdateExamScheduleInput) {
-    const schedule = await prisma.examSchedule.findFirst({ where: { id, schoolId } })
-    if (!schedule) throw new Error('EXAM_SCHEDULE_NOT_FOUND')
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+        return schedule;
+    },
 
-    return prisma.examSchedule.update({
-      where: { id },
-      data: {
-        ...(input.name && { name: input.name }),
-        ...(input.startDate && { startDate: new Date(input.startDate) }),
-        ...(input.endDate && { endDate: new Date(input.endDate) }),
-        ...(input.resultPublishedAt !== undefined && { resultPublishedAt: input.resultPublishedAt ? new Date(input.resultPublishedAt) : null }),
-        ...(input.isPublished !== undefined && { isPublished: input.isPublished }),
-      },
-      include: {
-        class: { select: { id: true, name: true } },
-        academicYear: { select: { id: true, name: true, year: true } },
-      },
-    })
-  },
+    async create(schoolId: string, input: CreateExamScheduleInput) {
+        // Validate academic year belongs to school
+        const academicYear = await prisma.academicYear.findFirst({
+            where: { id: input.academicYearId, schoolId },
+        });
+        if (!academicYear) throw new Error("ACADEMIC_YEAR_NOT_FOUND");
 
-  async deleteSchedule(schoolId: string, id: string) {
-    const schedule = await prisma.examSchedule.findFirst({ where: { id, schoolId } })
-    if (!schedule) throw new Error('EXAM_SCHEDULE_NOT_FOUND')
-    await prisma.examSchedule.delete({ where: { id } })
-  },
+        // Validate class belongs to school
+        const cls = await prisma.class.findFirst({
+            where: { id: input.classId, schoolWing: { schoolId } },
+        });
+        if (!cls) throw new Error("CLASS_NOT_FOUND");
 
-  async publishSchedule(schoolId: string, id: string, isPublished: boolean) {
-    const schedule = await prisma.examSchedule.findFirst({ where: { id, schoolId } })
-    if (!schedule) throw new Error('EXAM_SCHEDULE_NOT_FOUND')
-    return prisma.examSchedule.update({
-      where: { id },
-      data: { isPublished, resultPublishedAt: isPublished ? (schedule.resultPublishedAt ?? new Date()) : schedule.resultPublishedAt },
-    })
-  },
+        // Unique: one examType per class per academic year
+        const existing = await prisma.examSchedule.findUnique({
+            where: {
+                academicYearId_classId_examType: {
+                    academicYearId: input.academicYearId,
+                    classId: input.classId,
+                    examType: input.examType,
+                },
+            },
+        });
+        if (existing) throw new Error("EXAM_SCHEDULE_CONFLICT");
 
-  // ── Results ────────────────────────────────────────────────
+        return prisma.examSchedule.create({
+            data: { schoolId, ...input },
+            select: scheduleSelect,
+        });
+    },
 
-  async listResults(schoolId: string, examScheduleId: string, query: ListResultsQuery) {
-    const schedule = await prisma.examSchedule.findFirst({ where: { id: examScheduleId, schoolId } })
-    if (!schedule) throw new Error('EXAM_SCHEDULE_NOT_FOUND')
+    async update(schoolId: string, id: string, input: UpdateExamScheduleInput) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id, schoolId },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
-    const where: any = { examScheduleId }
-    if (query.sectionId) where.sectionId = query.sectionId
-    if (query.subjectId) where.subjectId = query.subjectId
-    if (query.studentId) where.studentId = query.studentId
+        // Cannot edit core fields once results have been published
+        if (
+            schedule.isPublished &&
+            (input.startDate || input.endDate || input.examType)
+        ) {
+            throw new Error("EXAM_SCHEDULE_PUBLISHED");
+        }
 
-    return prisma.examResult.findMany({
-      where,
-      select: {
-        id: true, examScheduleId: true, studentId: true, sectionId: true, subjectId: true,
-        theoryMarks: true, practicalMarks: true, marksObtained: true,
-        grade: true, gpa: true, isAbsent: true, isPracticalAbsent: true, teacherComment: true,
-        student: { select: { id: true, name: true, studentId: true } },
-        subject: { select: { id: true, name: true, code: true } },
-        section: { select: { id: true, name: true } },
-      },
-      orderBy: [{ subject: { name: 'asc' } }, { student: { name: 'asc' } }],
-    })
-  },
+        // If examType is changing, check the new combination is unique
+        if (input.examType && input.examType !== schedule.examType) {
+            const conflict = await prisma.examSchedule.findUnique({
+                where: {
+                    academicYearId_classId_examType: {
+                        academicYearId: schedule.academicYearId,
+                        classId: schedule.classId,
+                        examType: input.examType,
+                    },
+                },
+            });
+            if (conflict) throw new Error("EXAM_SCHEDULE_CONFLICT");
+        }
 
-  async bulkUpsertResults(schoolId: string, examScheduleId: string, input: BulkUpsertResultsInput) {
-    const schedule = await prisma.examSchedule.findFirst({ where: { id: examScheduleId, schoolId } })
-    if (!schedule) throw new Error('EXAM_SCHEDULE_NOT_FOUND')
+        return prisma.examSchedule.update({
+            where: { id },
+            data: input,
+            select: scheduleSelect,
+        });
+    },
 
-    const ops = input.results.map((r) => {
-      const derived = r.isAbsent ? { grade: 'F', gpa: 0 } : calcGrade(Number(r.marksObtained))
-      return prisma.examResult.upsert({
-        where: { examScheduleId_studentId_subjectId: { examScheduleId, studentId: r.studentId, subjectId: r.subjectId } },
-        create: {
-          examScheduleId, studentId: r.studentId, sectionId: r.sectionId, subjectId: r.subjectId,
-          theoryMarks: r.theoryMarks, practicalMarks: r.practicalMarks,
-          marksObtained: r.marksObtained,
-          grade: r.grade ?? derived.grade, gpa: r.gpa ?? derived.gpa,
-          isAbsent: r.isAbsent ?? false, isPracticalAbsent: r.isPracticalAbsent ?? false,
-          teacherComment: r.teacherComment,
+    async delete(schoolId: string, id: string) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id, schoolId },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+
+        const resultCount = await prisma.examResult.count({
+            where: { examScheduleId: id },
+        });
+        if (resultCount > 0) throw new Error("EXAM_SCHEDULE_HAS_RESULTS");
+
+        await prisma.examSchedule.delete({ where: { id } });
+    },
+
+    async publish(
+        schoolId: string,
+        examId: string,
+        input: PublishExamScheduleInput,
+    ) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id: examId, schoolId },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+
+        return prisma.examSchedule.update({
+            where: { id: examId },
+            data: { isPublished: input.isPublished },
+            select: scheduleSelect,
+        });
+    },
+};
+
+export const getExamScheduleService = async (schoolId: string, id: string) => {
+    const examSchedule = await prisma.examSchedule.findFirst({
+        where: { id, class: { schoolWing: { schoolId } } },
+        include: {
+            academicYear: { select: { id: true, name: true } },
+            class: { select: { id: true, name: true } },
         },
-        update: {
-          theoryMarks: r.theoryMarks, practicalMarks: r.practicalMarks,
-          marksObtained: r.marksObtained,
-          grade: r.grade ?? derived.grade, gpa: r.gpa ?? derived.gpa,
-          isAbsent: r.isAbsent ?? false, isPracticalAbsent: r.isPracticalAbsent ?? false,
-          teacherComment: r.teacherComment,
-        },
-      })
-    })
+    });
+    // const examSchedule = await prisma.examSchedule.findFirst({
+    //     where: { id: id, schoolId },
+    // });
+    if (!examSchedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+    return examSchedule;
+};
+// ══════════════════════════════════════════════════════════════
+// EXAM RESULT SERVICE
+// ══════════════════════════════════════════════════════════════
 
-    return prisma.$transaction(ops)
-  },
+export const examResultService = {
+    async list(schoolId: string, examId: string, query: ListExamResultsQuery) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id: examId, schoolId },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
-  async getStudentResults(schoolId: string, studentId: string, query: { examScheduleId?: string; academicYearId?: string }) {
-    const student = await prisma.student.findFirst({ where: { id: studentId, schoolId } })
-    if (!student) throw new Error('STUDENT_NOT_FOUND')
+        const where: Prisma.ExamResultWhereInput = { examScheduleId: examId };
 
-    const where: any = { studentId }
-    if (query.examScheduleId) where.examScheduleId = query.examScheduleId
-    if (query.academicYearId) where.examSchedule = { academicYearId: query.academicYearId }
+        if (query.sectionId) where.sectionId = query.sectionId;
+        if (query.subjectGroup) {
+            where.student = { subjectGroup: query.subjectGroup };
+        }
 
-    return prisma.examResult.findMany({
-      where,
-      include: {
-        examSchedule: { select: { id: true, name: true, examType: true, startDate: true } },
-        subject: { select: { id: true, name: true, code: true } },
-      },
-      orderBy: [{ examSchedule: { startDate: 'desc' } }, { subject: { name: 'asc' } }],
-    })
-  },
-}
+        const results = await prisma.examResult.findMany({
+            where,
+            select: {
+                ...resultSelect,
+                student: { select: { id: true, name: true, studentId: true } },
+                subject: { select: { id: true, name: true, nameBn: true } },
+            },
+            orderBy: [{ studentId: "asc" }, { subjectId: "asc" }],
+        });
+
+        return results.map((r) => ({
+            ...r,
+            theoryMarks: r.theoryMarks !== null ? Number(r.theoryMarks) : null,
+            practicalMarks:
+                r.practicalMarks !== null ? Number(r.practicalMarks) : null,
+            marksObtained: Number(r.marksObtained),
+            gpa: r.gpa !== null ? Number(r.gpa) : null,
+        }));
+    },
+
+    async bulkUpsert(
+        schoolId: string,
+        examId: string,
+        input: BulkUpsertResultsInput,
+    ) {
+        const { sectionId, results } = input;
+
+        // Validate exam schedule belongs to school
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id: examId, schoolId },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+
+        if (schedule.isPublished) {
+            throw new Error("EXAM_RESULTS_ALREADY_PUBLISHED");
+        }
+
+        // Validate section belongs to the same school and class as the schedule
+        const section = await prisma.section.findFirst({
+            where: { id: sectionId, classId: schedule.classId },
+        });
+        if (!section) throw new Error("SECTION_NOT_FOUND");
+
+        // Validate every studentId belongs to this section
+        const studentIds = [...new Set(results.map((r) => r.studentId))];
+        const validStudents = await prisma.student.findMany({
+            where: { id: { in: studentIds }, sectionId, schoolId },
+            select: { id: true },
+        });
+        const validStudentIds = new Set(validStudents.map((s) => s.id));
+        const invalidStudentIds = studentIds.filter(
+            (id) => !validStudentIds.has(id),
+        );
+        if (invalidStudentIds.length > 0) {
+            throw new Error(
+                `STUDENT_NOT_IN_SECTION: ${invalidStudentIds.join(", ")}`,
+            );
+        }
+
+        // Validate every subjectId belongs to this school
+        const subjectIds = [...new Set(results.map((r) => r.subjectId))];
+        const validSubjects = await prisma.subject.findMany({
+            where: { id: { in: subjectIds }, schoolId },
+            select: { id: true, fullMarks: true, passMarks: true },
+        });
+        const subjectMap = new Map(validSubjects.map((s) => [s.id, s]));
+        const invalidSubjectIds = subjectIds.filter(
+            (id) => !subjectMap.has(id),
+        );
+        if (invalidSubjectIds.length > 0) {
+            throw new Error(
+                `SUBJECT_NOT_FOUND: ${invalidSubjectIds.join(", ")}`,
+            );
+        }
+
+        // Compute grade + gpa per result and upsert
+        const upserts = results.map((r) => {
+            const subject = subjectMap.get(r.subjectId)!;
+            const { grade, gpa } = calculateGrade(
+                r.marksObtained,
+                subject.fullMarks,
+                subject.passMarks,
+                r.isAbsent ?? false,
+            );
+
+            return prisma.examResult.upsert({
+                where: {
+                    examScheduleId_studentId_subjectId: {
+                        examScheduleId: examId,
+                        studentId: r.studentId,
+                        subjectId: r.subjectId,
+                    },
+                },
+                update: {
+                    sectionId,
+                    theoryMarks: r.theoryMarks ?? null,
+                    practicalMarks: r.practicalMarks ?? null,
+                    marksObtained: r.marksObtained,
+                    grade,
+                    gpa,
+                    isAbsent: r.isAbsent ?? false,
+                    isPracticalAbsent: r.isPracticalAbsent ?? false,
+                    teacherComment: r.teacherComment,
+                },
+                create: {
+                    examScheduleId: examId,
+                    studentId: r.studentId,
+                    sectionId,
+                    subjectId: r.subjectId,
+                    theoryMarks: r.theoryMarks ?? null,
+                    practicalMarks: r.practicalMarks ?? null,
+                    marksObtained: r.marksObtained,
+                    grade,
+                    gpa,
+                    isAbsent: r.isAbsent ?? false,
+                    isPracticalAbsent: r.isPracticalAbsent ?? false,
+                    teacherComment: r.teacherComment,
+                },
+            });
+        });
+
+        await prisma.$transaction(upserts);
+
+        return { upserted: results.length };
+    },
+
+    async publish(
+        schoolId: string,
+        examId: string,
+        input: PublishExamResultsInput,
+    ) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id: examId, schoolId },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+
+        const resultCount = await prisma.examResult.count({
+            where: { examScheduleId: examId },
+        });
+        if (resultCount === 0) throw new Error("NO_RESULTS_TO_PUBLISH");
+
+        return prisma.examSchedule.update({
+            where: { id: examId },
+            data: {
+                isPublished: input.isPublished,
+                resultPublishedAt: input.isPublished ? new Date() : null,
+            },
+            select: scheduleSelect,
+        });
+    },
+};
+
+// ══════════════════════════════════════════════════════════════
+// STUDENT RESULT CARD SERVICE
+// ══════════════════════════════════════════════════════════════
+
+export const resultCardService = {
+    async get(schoolId: string, studentId: string, query: ResultCardQuery) {
+        const student = await prisma.student.findFirst({
+            where: { id: studentId, schoolId },
+        });
+        if (!student) throw new Error("STUDENT_NOT_FOUND");
+
+        const where: Prisma.ExamResultWhereInput = {
+            studentId,
+            // Only published exam results are visible on the result card
+            examSchedule: {
+                isPublished: true,
+                ...(query.academicYearId && {
+                    academicYearId: query.academicYearId,
+                }),
+            },
+        };
+
+        const results = await prisma.examResult.findMany({
+            where,
+            select: {
+                theoryMarks: true,
+                practicalMarks: true,
+                marksObtained: true,
+                grade: true,
+                gpa: true,
+                isAbsent: true,
+                isPracticalAbsent: true,
+                teacherComment: true,
+                examSchedule: {
+                    select: {
+                        id: true,
+                        name: true,
+                        examType: true,
+                        startDate: true,
+                        resultPublishedAt: true,
+                    },
+                },
+                subject: {
+                    select: {
+                        id: true,
+                        name: true,
+                        nameBn: true,
+                        fullMarks: true,
+                        passMarks: true,
+                    },
+                },
+            },
+            orderBy: [
+                { examSchedule: { startDate: "desc" } },
+                { subject: { name: "asc" } },
+            ],
+        });
+
+        return results.map((r) => ({
+            ...r,
+            theoryMarks: r.theoryMarks !== null ? Number(r.theoryMarks) : null,
+            practicalMarks:
+                r.practicalMarks !== null ? Number(r.practicalMarks) : null,
+            marksObtained: Number(r.marksObtained),
+            gpa: r.gpa !== null ? Number(r.gpa) : null,
+        }));
+    },
+};
