@@ -24,14 +24,7 @@ export const initiatePaymentSchema = z.object({
         // Required when feeStructure.isRecurring = true (enforced in service).
         billingMonth: z.number().int().min(1).max(12).optional(),
         // Always required — identifies which year this payment belongs to.
-        billingYear: z
-            .number({
-                message: "billingYear is required",
-                error: "billingYear must be a number",
-            })
-            .int()
-            .min(2000)
-            .max(2100),
+        billingYear: z.number().int().min(2000).max(2100),
     }),
 });
 
