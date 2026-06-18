@@ -1,4 +1,6 @@
 /** @format */
+import { z } from "zod";
+import { listSchoolSearchSchema } from "./schema";
 
 import {
     InstitutionType,
@@ -67,4 +69,16 @@ export interface SchoolDashboardStats {
         examType: string;
     }[];
     activeNotices: number;
+}
+
+export type ListSchoolSearchQuery = z.infer<
+    typeof listSchoolSearchSchema
+>["query"];
+
+export interface SchoolSearchResult {
+    id: string;
+    name: string;
+    nameBn: string | null;
+    district: string;
+    logoUrl: string | null;
 }

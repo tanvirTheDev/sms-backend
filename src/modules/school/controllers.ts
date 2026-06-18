@@ -2,6 +2,8 @@
 
 import { Request, Response } from "express";
 import { schoolService } from "./services";
+import { listSchoolSearchSchema } from "./schema";
+
 import {
     listSchoolsSchema,
     getSchoolSchema,
@@ -143,5 +145,29 @@ export async function getSchoolDashboard(req: Request, res: Response) {
         res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
+    }
+}
+
+export async function listSchoolSearch(req: Request, res: Response) {
+    try {
+        const parsed = listSchoolSearchSchema.safeParse({ query: req.query });
+        if (!parsed.success) {
+            res.status(400).json({
+                success: false,
+                message: "Validation failed",
+                errors: parsed.error.flatten(),
+            });
+            return;
+        }
+
+        const { query } = parsed.data;
+        const result = await schoolService.search(query);
+        res.status(200).json({ success: true, ...result });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
     }
 }

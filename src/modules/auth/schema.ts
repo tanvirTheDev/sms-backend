@@ -141,6 +141,14 @@ export const resendOtpSchema = z.object({
     }),
 });
 
+export const studentLoginSchema = z.object({
+    body: z.object({
+        loginId: z.string().min(1, "loginId is required").trim(),
+        schoolId: z.string().cuid("Invalid schoolId"),
+        password: z.string().min(1, "password is required"),
+    }),
+});
+
 export type ResendOtpInput = z.infer<typeof resendOtpSchema>["body"];
 // ─── Inferred Types ────────────────────────────────────────────
 

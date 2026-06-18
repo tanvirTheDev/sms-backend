@@ -101,6 +101,30 @@ export const schoolIdParamSchema = z.object({
     }),
 });
 
+// ─── School Search (public — for student login school picker) ───
+
+export const listSchoolSearchSchema = z.object({
+    query: z.object({
+        q: z
+            .string()
+            .trim()
+            .min(2, "Search query must be at least 2 characters")
+            .max(100, "Search query is too long")
+            .optional(),
+        district: z.string().trim().max(50).optional(),
+        page: z
+            .string()
+            .optional()
+            .transform((v) => (v ? parseInt(v, 10) : 1))
+            .pipe(z.number().int().min(1)),
+        limit: z
+            .string()
+            .optional()
+            .transform((v) => (v ? parseInt(v, 10) : 20))
+            .pipe(z.number().int().min(1).max(50)), // capped at 50 — public endpoint
+    }),
+});
+
 // ─── Types ─────────────────────────────────────────────────────
 
 export type ListSchoolsQuery = z.infer<typeof listSchoolsSchema>["query"];

@@ -8,8 +8,14 @@ import {
     updateSchool,
     deactivateSchool,
     getSchoolDashboard,
+    listSchoolSearch,
 } from "./controllers";
-import { authenticate, authorize, authorizeSchool } from "../../middlewares";
+import {
+    authenticate,
+    authorize,
+    authorizeSchool,
+    searchRateLimiter,
+} from "../../middlewares";
 import { UserRole } from "../../generated/prisma/enums";
 
 const router = Router({ mergeParams: true });
@@ -22,7 +28,7 @@ const { SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL, TEACHER, OFFICE_STAFF } =
 // ══════════════════════════════════════════════════════════════
 
 router.get("/", authenticate, authorize(SUPER_ADMIN), listSchools);
-
+router.get("/search", searchRateLimiter, listSchoolSearch);
 router.post("/", authenticate, authorize(SUPER_ADMIN), createSchool);
 
 router.get("/:id", authenticate, getSchool);

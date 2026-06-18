@@ -5,6 +5,8 @@ import { authService } from "../modules/auth/service";
 import { UserRole } from "../generated/prisma/enums";
 import { prisma } from "../lib/prisma";
 
+import rateLimit from "express-rate-limit";
+
 // ─── Authenticate ──────────────────────────────────────────────
 
 export function authenticate(
@@ -152,3 +154,14 @@ export async function resolveStudent(
         });
     }
 }
+
+export const searchRateLimiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    max: 30, // 30 requests per IP per minute
+    message: {
+        success: false,
+        message: "Too many search requests. Please try again shortly.",
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+});

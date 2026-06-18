@@ -9,7 +9,9 @@ import {
     UpdateSchoolBody,
     ListSchoolsQuery,
     SchoolDashboardStats,
+    ListSchoolSearchQuery,
 } from "./types";
+import { Prisma } from "../../generated/prisma/client";
 // import { AttendanceStatus, PaymentStatus } from "../../generated/prisma";
 
 // ─── School ────────────────────────────────────────────────────
@@ -293,6 +295,62 @@ export const schoolService = {
             totalFeeDue: Number(feeDue._sum.amount ?? 0),
             upcomingExams,
             activeNotices,
+        };
+    },
+
+    async search(query: ListSchoolSearchQuery) {
+        const { q, district, page = 1, limit = 20 } = query;
+        const skip = (page - 1) * limit;
+
+        // Require at least a query or district — never allow listing
+        // every school in the country with an empty search
+        if (!q && !district) {
+            return {
+                data: [],
+                meta: { total: 0, page, limit, totalPages: 0 },
+            };
+        }
+
+        const where: Prisma.SchoolWhereInput = {
+            isActive: true, // never surface deactivated schools in public search
+        };
+
+        if (q) {
+            where.OR = [
+                { name: { contains: q, mode: "insensitive" } },
+                { nameBn: { contains: q, mode: "insensitive" } },
+            ];
+        }
+
+        if (district) {
+            where.district = { contains: district, mode: "insensitive" };
+        }
+
+        const [schools, total] = await Promise.all([
+            prisma.school.findMany({
+                where,
+                skip,
+                take: limit,
+                select: {
+                    id: true,
+                    name: true,
+                    nameBn: true,
+                    district: true,
+                    logoUrl: true,
+                },
+                orderBy: { name: "asc" },
+            }),
+            prisma.school.count({ where }),
+        ]);
+
+        return {
+            data: schools,
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit),
+            },
         };
     },
 };

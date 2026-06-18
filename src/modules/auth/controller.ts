@@ -2,6 +2,7 @@
 
 import { Request, Response } from "express";
 import { authService } from "./service";
+import { studentLoginSchema } from "./schema";
 import {
     registerSchema,
     verifyPhoneSchema,
@@ -270,21 +271,20 @@ export async function logoutAllController(
     }
 }
 
-// src/modules/auth/controller.ts
-
 export const studentLogin = async (req: Request, res: Response) => {
     try {
-        const { loginId, schoolId, password } = req.body;
+        const parsed = studentLoginSchema.safeParse({ body: req.body });
 
-        //TODO: validate body
-
-        if (!loginId || !schoolId || !password) {
+        if (!parsed.success) {
             res.status(400).json({
                 success: false,
-                message: "loginId, schoolId and password are required",
+                message: "Validation failed",
+                errors: parsed.error.flatten(),
             });
             return;
         }
+
+        const { loginId, schoolId, password } = parsed.data.body;
 
         const result = await authService.loginStudent(
             loginId,

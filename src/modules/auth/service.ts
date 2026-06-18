@@ -6,6 +6,7 @@ import { randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "../../lib/prisma";
 import { JwtPayload, LoginResponse, UserProfileResponse } from "./types";
 import { UserRole } from "../../generated/prisma/enums";
+import sendOtpSms from "../../utils/sendOTP";
 
 // ─── Environment ────────────────────────────────────────────────
 // All secrets must be present at boot — fail fast rather than
@@ -175,11 +176,14 @@ export const authService = {
             });
         });
 
-        // 4. Send SMS — never log OTP in production
-        if (process.env.NODE_ENV !== "production") {
-            console.log(`[DEV OTP] ${phone} → ${code}`);
-        }
-        // await smsService.send(phone, `Your verification code: ${otp}. Valid for ${OTP_EXPIRES_MINUTES} minutes.`);
+        //  Send SMS — never log OTP in production
+        // if (process.env.NODE_ENV !== "production") {
+        //     console.log(`[DEV OTP] ${phone} → ${code}`);
+        // }
+        await sendOtpSms(
+            phone,
+            `Your verification code: ${code}. Valid for ${OTP_EXPIRES_MINUTES} minutes.`,
+        );
 
         return { message: "OTP sent to your phone", phone };
     },
@@ -272,9 +276,6 @@ export const authService = {
         };
     },
 
-    // ═══════════════════════════════════════════════════════════
-    // LOGIN Student
-    // ═══════════════════════════════════════════════════════════
     // ═══════════════════════════════════════════════════════════
     // LOGIN STUDENT
     // ═══════════════════════════════════════════════════════════
