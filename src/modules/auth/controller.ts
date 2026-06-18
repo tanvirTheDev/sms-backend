@@ -276,6 +276,8 @@ export const studentLogin = async (req: Request, res: Response) => {
     try {
         const { loginId, schoolId, password } = req.body;
 
+        //TODO: validate body
+
         if (!loginId || !schoolId || !password) {
             res.status(400).json({
                 success: false,

@@ -4,15 +4,14 @@ import { GradingSystem, CalendarDayType } from "../../generated/prisma/enums";
 
 // ─── Academic Year ─────────────────────────────────────────────
 
-export interface CreateAcademicYearBody {
-    name: string; // e.g. "2025"
-    year: number; // e.g. 2025
-    gradingSystem?: GradingSystem;
-    startDate: string; // ISO date string
-    endDate: string;
-    isCurrent?: boolean;
-}
-
+export type CreateAcademicYearBody = {
+    name: string;
+    year: number;
+    gradingSystem: "GPA_5" | "GPA_4" | "COMPETENCY";
+    startDate: Date;
+    endDate: Date;
+    isCurrent: boolean;
+};
 export type UpdateAcademicYearBody = Partial<CreateAcademicYearBody>;
 
 export interface AcademicYearResponse {

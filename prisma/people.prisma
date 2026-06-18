@@ -1,13 +1,13 @@
 model User {
   id           String   @id @default(cuid())
   schoolId     String?
-  phone        String?   @unique
+  phone        String?  @unique
   email        String?  @unique
-  loginId      String? 
+  loginId      String?
   passwordHash String
   role         UserRole
   isActive     Boolean  @default(true)
-  isVerified   Boolean  @default(false) 
+  isVerified   Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -18,19 +18,19 @@ model User {
   parent        Parent?
 
   promotionRecords PromotionRecord[] @relation("PromotionApprovedBy")
-  otpTokens OtpToken[]
+  otpTokens        OtpToken[]
 
-  @@index([schoolId])
   @@unique([loginId, schoolId])
+  @@index([schoolId])
 }
 
 // ─── OTP ───────────────────────────────────────────────────────
 
 enum OtpPurpose {
-  PHONE_VERIFICATION  // verify phone on registration
-  PASSWORD_RESET      // forgot password flow
-  LOGIN               // OTP-based login (no password)
-  EMAIL_VERIFICATION  // verify email when added/changed
+  PHONE_VERIFICATION // verify phone on registration
+  PASSWORD_RESET // forgot password flow
+  LOGIN // OTP-based login (no password)
+  EMAIL_VERIFICATION // verify email when added/changed
 }
 
 model OtpToken {
@@ -38,10 +38,10 @@ model OtpToken {
   userId    String?
   phone     String?
   email     String?
-  code      String     // 6-digit hashed OTP — never store plain text
+  code      String // 6-digit hashed OTP — never store plain text
   purpose   OtpPurpose
   attempts  Int        @default(0)
-  usedAt    DateTime?  // null = unused, non-null = consumed
+  usedAt    DateTime? // null = unused, non-null = consumed
   expiresAt DateTime
   createdAt DateTime   @default(now())
 
@@ -51,6 +51,7 @@ model OtpToken {
   @@index([email, purpose])
   @@index([userId, purpose])
 }
+
 model RefreshToken {
   id        String   @id @default(cuid())
   userId    String
@@ -151,7 +152,7 @@ model Student {
   id             String       @id @default(cuid())
   schoolId       String
   // userId         String       @unique
-  userId         String 
+  userId         String
   studentId      String
   name           String
   nameBn         String?
@@ -188,10 +189,11 @@ model Student {
   boardExamEntries    BoardExamEntry[]
   idCard              StudentIdCard?
   smsLogs             SmsLog[]
+  paymentSessions     PaymentSession[]
 
   @@unique([schoolId, studentId])
+  @@unique([userId, schoolId])
   @@index([schoolId, sectionId])
-  @@unique([userId, schoolId]) 
 }
 
 model StudentGuardian {

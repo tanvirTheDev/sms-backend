@@ -12,7 +12,7 @@ enum GalleryAlbumType {
 model School {
   id               String              @id @default(cuid())
   name             String
-  nameBn           String?             // বাংলা নাম
+  nameBn           String? // বাংলা নাম
   slug             String              @unique
   eiin             String?             @unique
   banbisCode       String?             @unique
@@ -31,7 +31,7 @@ model School {
   district         String
   upazila          String
   unionParishad    String?
-  ward             String?             // for city corp / paurashava
+  ward             String? // for city corp / paurashava
   postCode         String?
   locationType     LocationType        @default(RURAL)
   logoUrl          String?
@@ -59,6 +59,7 @@ model School {
   expenses         Expense[]
   campuses         Campus[]
   galleryAlbums    GalleryAlbum[]
+  paymentSessions  PaymentSession[]
 }
 
 model Campus {
@@ -97,7 +98,7 @@ model SchoolWing {
 model AcademicYear {
   id            String        @id @default(cuid())
   schoolId      String
-  name          String        // e.g. "2025"
+  name          String // e.g. "2025"
   year          Int
   gradingSystem GradingSystem @default(GPA_5)
   startDate     DateTime
@@ -142,7 +143,7 @@ model GalleryAlbum {
   type           GalleryAlbumType @default(GENERAL)
   coverImage     String?
   isPublished    Boolean          @default(false)
-  createdBy      String           // userId
+  createdBy      String // userId
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -159,7 +160,7 @@ model GalleryPhoto {
   url        String
   caption    String?
   orderIndex Int      @default(0)
-  uploadedBy String   // userId
+  uploadedBy String // userId
   createdAt  DateTime @default(now())
 
   album GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)

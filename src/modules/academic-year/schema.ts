@@ -27,21 +27,20 @@ export const getAcademicYearSchema = z.object({
     params: schoolIdParam.merge(resourceIdParam),
 });
 
+// schema.ts — academicYearBody actually transforms to Date
 const academicYearBody = z.object({
-    name: z.string().trim().min(1, "Name is required"),
-    year: z
-        .number({ message: "Year is required" })
-        .int()
-        .min(2000, "Year must be 2000 or later")
-        .max(currentYear + 2, `Year cannot be more than ${currentYear + 2}`),
-    gradingSystem: z.nativeEnum(GradingSystem).optional(),
-    startDate: z.coerce
+    name: z.string(),
+    year: z.number(),
+    gradingSystem: z.enum(["GPA_5", "GPA_4", "COMPETENCY"]),
+    startDate: z
+        .string()
         .date()
-        .refine((d) => !isNaN(d.getTime()), { message: "Invalid start date" }),
-    endDate: z.coerce
+        .transform((v) => new Date(v)), // → Date
+    endDate: z
+        .string()
         .date()
-        .refine((d) => !isNaN(d.getTime()), { message: "Invalid end date" }),
-    isCurrent: z.boolean().optional().default(false),
+        .transform((v) => new Date(v)), // → Date
+    isCurrent: z.boolean(),
 });
 
 export const createAcademicYearSchema = z.object({

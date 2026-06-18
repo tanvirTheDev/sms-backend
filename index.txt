@@ -1,6 +1,6 @@
 06-16-26
-1. student login ...
-2. online fee collection -- done code- 
+1. student login ... done 
+2. online fee collection --  code- 
 3. marks 
 5. result  part   --- done 
 6. exam-redo ---- done 

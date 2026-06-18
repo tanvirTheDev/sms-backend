@@ -1,6 +1,7 @@
 /** @format */
 
 import { prisma } from "../../lib/prisma";
+// import { CreateAcademicYearBody } from "./schema";
 import {
     CreateAcademicYearBody,
     UpdateAcademicYearBody,

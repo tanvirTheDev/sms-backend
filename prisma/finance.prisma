@@ -52,7 +52,8 @@ model FeeCollection {
   student      Student      @relation(fields: [studentId], references: [id])
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
 
-  feeStructure FeeStructure? @relation(fields: [feeStructureId], references: [id])
+  feeStructure    FeeStructure?    @relation(fields: [feeStructureId], references: [id])
+  paymentSessions PaymentSession[]
 
   @@index([schoolId, studentId])
   @@index([schoolId, status])
@@ -235,26 +236,41 @@ model TransportAssignment {
 }
 
 enum PaymentSessionStatus {
- PENDING 
- COMPLETED 
- FAILED 
- CANCELLED
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
 }
 
- model PaymentSession {
-  id               String    @id @default(cuid())
-  schoolId         String
-  studentId        String
-  initiatedBy      String
-  feeCollectionId  String    // which fee is being paid
-  tranId           String    @unique  // your generated tran_id sent to SSLComm
-  amount           Decimal
-  status           PaymentSessionStatus  
-  valId            String?   // val_id SSLCommerz sends back (for validation)
-  bankTranId       String?   // bank_tran_id from IPN (actual bank ref)
-  cardBrand        String?   // BKASH / NAGAD / VISA etc — from IPN
-  gatewayResponse  Json?     // raw IPN payload for audit
-  ipnVerified      Boolean   @default(false)
-  createdAt        DateTime  @default(now())
-  completedAt      DateTime?
+model PaymentSession {
+  id              String               @id @default(cuid())
+  schoolId        String
+  studentId       String
+  initiatedBy     String
+  feeCollectionId String // which fee is being paid
+  tranId          String               @unique // your generated tran_id sent to SSLComm
+  amount          Decimal
+  status          PaymentSessionStatus
+
+  currency    String   @default("BDT") // ← ADD
+  storeAmount Decimal? // ← ADD
+  cardType    String? // ← ADD
+
+  valId           String? // val_id SSLCommerz sends back (for validation)
+  bankTranId      String? // bank_tran_id from IPN (actual bank ref)
+  cardBrand       String? // BKASH / NAGAD / VISA etc — from IPN
+  gatewayResponse Json? // raw IPN payload for audit
+  ipnVerified     Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+
+  // ← ADD all three relations below
+  school        School        @relation(fields: [schoolId], references: [id])
+  student       Student       @relation(fields: [studentId], references: [id])
+  feeCollection FeeCollection @relation(fields: [feeCollectionId], references: [id])
+
+  // ← ADD recommended indexes
+  @@index([schoolId])
+  @@index([studentId])
+  @@index([feeCollectionId])
 }
