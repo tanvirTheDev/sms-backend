@@ -1,70 +1,17 @@
 /** @format */
 
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import { paymentService } from "./services";
 import {
     initiatePaymentSchema,
     ipnSchema,
     paymentCallbackSchema,
-    getSessionSchema,
-    listSessionsQuerySchema,
+    getSessionStatusSchema,
+    listSessionsSchema,
 } from "./schema";
-import { SSLCommerzIPNPayload } from "./types";
-import { schoolIdParamSchema } from "../school/schema";
+import { validationError, handleError } from "../../utils/response";
 
-// ─── Frontend redirect base URL ──────────────────────────────────
-// In production, redirect browser to your frontend app after payment.
-
-const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:3000";
-
-// ─── Error Handler ──────────────────────────────────────────────
-
-function handleError(res: Response, err: any) {
-    const NOT_FOUND_ERRORS = new Set([
-        "FEE_COLLECTION_NOT_FOUND",
-        "SESSION_NOT_FOUND",
-    ]);
-    const BAD_REQUEST_ERRORS = new Set([
-        "FEE_ALREADY_PAID",
-        "FEE_WAIVED",
-        "PAYMENT_SESSION_ALREADY_PENDING",
-    ]);
-    const SERVICE_ERRORS = new Set(["GATEWAY_ERROR"]);
-
-    if (NOT_FOUND_ERRORS.has(err.message)) {
-        res.status(404).json({ success: false, message: err.message });
-        return;
-    }
-    if (BAD_REQUEST_ERRORS.has(err.message)) {
-        res.status(400).json({ success: false, message: err.message });
-        return;
-    }
-    if (SERVICE_ERRORS.has(err.message)) {
-        res.status(502).json({
-            success: false,
-            message: "Payment gateway unavailable. Please try again.",
-        });
-        return;
-    }
-
-    console.error("[Payments]", err);
-    res.status(500).json({ success: false, message: "Internal server error" });
-}
-
-// ─── Validation Helper ──────────────────────────────────────────
-
-function validationError(res: Response, error: any) {
-    res.status(400).json({
-        success: false,
-        message: "Validation failed",
-        errors: error.flatten(),
-    });
-}
-
-// ══════════════════════════════════════════════════════════════
-// INITIATE PAYMENT
-// POST /schools/:schoolId/payments/initiate
-// ══════════════════════════════════════════════════════════════
+// ── POST /schools/:schoolId/payments/initiate ─────────────────
 
 export async function initiatePaymentController(req: Request, res: Response) {
     try {
@@ -85,13 +32,13 @@ export async function initiatePaymentController(req: Request, res: Response) {
 
         res.status(200).json({
             success: true,
-            message: "Payment session initiated",
+            message: "PAYMENT_SESSION_INITIATED",
             data: {
                 sessionId: result.sessionId,
                 tranId: result.tranId,
                 amount: result.amount,
+                // Client must redirect the user to this URL
                 gatewayUrl: result.gatewayUrl,
-                //TODO: Client must redirect the user to gatewayUrl
             },
         });
     } catch (err) {
@@ -99,176 +46,104 @@ export async function initiatePaymentController(req: Request, res: Response) {
     }
 }
 
-// ══════════════════════════════════════════════════════════════
-// IPN — server-to-server notification from SSLCommerz
-// POST /api/v1/payments/ipn
-// ══════════════════════════════════════════════════════════════
-// CRITICAL: This must ALWAYS return HTTP 200.
-// SSLCommerz retries IPN indefinitely if it receives a non-200.
+// ── POST /api/v1/payments/ipn ─────────────────────────────────
+// SSLCommerz calls this server-to-server.
+// Always return HTTP 200 — a non-200 triggers their retry loop.
 
 export async function ipnController(req: Request, res: Response) {
-    // Validate the minimum required fields
-    const parsed = ipnSchema.safeParse({ body: req.body });
-
-    if (!parsed.success) {
-        // Still return 200 — we don't want SSLCommerz retrying
-        console.error("[IPN] Invalid payload:", req.body);
-        res.status(200).json({ received: true });
-        return;
-    }
-
     try {
-        await paymentService.handleIPN(
-            parsed.data.body as SSLCommerzIPNPayload,
-        );
-    } catch (err) {
-        // Log but never return non-200 to SSLCommerz
-        console.error("[IPN] Handler error:", err);
-    }
+        const parsed = ipnSchema.safeParse({ body: req.body });
+        if (!parsed.success) {
+            res.status(200).json({ success: false, message: "INVALID_IPN" });
+            return;
+        }
 
-    // Always 200 — this is critical
-    res.status(200).json({ received: true });
+        const result = await paymentService.handleIpn(
+            parsed.data.body as Record<string, string>,
+        );
+
+        res.status(200).json({ success: true, data: result });
+    } catch (err) {
+        // Log internally — never return non-200 to SSLCommerz
+        console.error("[IPN error]", err);
+        res.status(200).json({ success: false });
+    }
 }
 
-// ══════════════════════════════════════════════════════════════
-// SUCCESS REDIRECT
-// GET /api/v1/payments/success?tran_id=TXN-xxx
-// ══════════════════════════════════════════════════════════════
+// ── GET /api/v1/payments/success ──────────────────────────────
+// Browser redirect from SSLCommerz after successful payment.
+// IPN arrives separately — this just sends the user to the frontend.
 
 export async function paymentSuccessController(req: Request, res: Response) {
     try {
         const parsed = paymentCallbackSchema.safeParse({ query: req.query });
         if (!parsed.success) {
-            res.redirect(
-                `${FRONTEND_URL}/payment/error?reason=invalid_request`,
-            );
+            res.redirect(`${process.env.FRONTEND_URL}/payment/failed`);
             return;
         }
-
         const { tran_id } = parsed.data.query;
-        const result = await paymentService.handleSuccess(tran_id);
-
-        if (result.status === "COMPLETED") {
-            // IPN already arrived and DB is updated
-            res.redirect(
-                `${FRONTEND_URL}/payment/success?tran_id=${tran_id}&fee_id=${result.feeCollectionId}`,
-            );
-        } else {
-            // IPN hasn't arrived yet — frontend should poll GET /payments/session/:tranId
-            res.redirect(
-                `${FRONTEND_URL}/payment/processing?tran_id=${tran_id}`,
-            );
-        }
-    } catch (err: any) {
-        console.error("[Success Redirect]", err);
-        res.redirect(`${FRONTEND_URL}/payment/error?reason=unknown`);
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-// FAIL REDIRECT
-// GET /api/v1/payments/fail?tran_id=TXN-xxx
-// ══════════════════════════════════════════════════════════════
-
-export async function paymentFailController(req: Request, res: Response) {
-    try {
-        const parsed = paymentCallbackSchema.safeParse({ query: req.query });
-        if (!parsed.success) {
-            res.redirect(
-                `${FRONTEND_URL}/payment/error?reason=invalid_request`,
-            );
-            return;
-        }
-
-        const { tran_id } = parsed.data.query;
-        await paymentService.handleFail(tran_id);
-
-        res.redirect(`${FRONTEND_URL}/payment/failed?tran_id=${tran_id}`);
-    } catch (err) {
-        console.error("[Fail Redirect]", err);
-        res.redirect(`${FRONTEND_URL}/payment/error?reason=unknown`);
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-// CANCEL REDIRECT
-// GET /api/v1/payments/cancel?tran_id=TXN-xxx
-// ══════════════════════════════════════════════════════════════
-
-export async function paymentCancelController(req: Request, res: Response) {
-    try {
-        const parsed = paymentCallbackSchema.safeParse({ query: req.query });
-        if (!parsed.success) {
-            res.redirect(
-                `${FRONTEND_URL}/payment/error?reason=invalid_request`,
-            );
-            return;
-        }
-
-        const { tran_id } = parsed.data.query;
-        await paymentService.handleCancel(tran_id);
-
-        res.redirect(`${FRONTEND_URL}/payment/cancelled?tran_id=${tran_id}`);
-    } catch (err) {
-        console.error("[Cancel Redirect]", err);
-        res.redirect(`${FRONTEND_URL}/payment/error?reason=unknown`);
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-// GET SESSION STATUS — for frontend polling after success redirect
-// GET /schools/:schoolId/payments/session/:tranId
-// ══════════════════════════════════════════════════════════════
-
-export async function getSessionStatusController(req: Request, res: Response) {
-    try {
-        const parsed = getSessionSchema.safeParse({ params: req.params });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params } = parsed.data;
-        const data = await paymentService.getSessionStatus(
-            params.schoolId,
-            params.tranId,
+        res.redirect(
+            `${process.env.FRONTEND_URL}/payment/success?tran_id=${tran_id}`,
         );
-        res.status(200).json({ success: true, data });
-    } catch (err: any) {
-        if (err.message === "SESSION_NOT_FOUND") {
-            res.status(404).json({
-                success: false,
-                message: "SESSION_NOT_FOUND",
-            });
-            return;
-        }
+    } catch (err) {
         handleError(res, err);
     }
 }
 
-// ══════════════════════════════════════════════════════════════
-// LIST PAYMENT SESSIONS — admin view
-// GET /schools/:schoolId/payments/sessions
-// ══════════════════════════════════════════════════════════════
+// ── GET /api/v1/payments/fail ─────────────────────────────────
+
+export async function paymentFailController(req: Request, res: Response) {
+    const parsed = paymentCallbackSchema.safeParse({ query: req.query });
+    const tran_id = parsed.success ? parsed.data.query.tran_id : "";
+    res.redirect(
+        `${process.env.FRONTEND_URL}/payment/failed?tran_id=${tran_id}`,
+    );
+}
+
+// ── GET /api/v1/payments/cancel ───────────────────────────────
+
+export async function paymentCancelController(req: Request, res: Response) {
+    const parsed = paymentCallbackSchema.safeParse({ query: req.query });
+    const tran_id = parsed.success ? parsed.data.query.tran_id : "";
+    res.redirect(
+        `${process.env.FRONTEND_URL}/payment/cancelled?tran_id=${tran_id}`,
+    );
+}
+
+// ── GET /schools/:schoolId/payments/session/:tranId ───────────
+// Frontend polls this after the browser redirect, waiting for IPN
+// to flip the status from PENDING → COMPLETED.
+
+export async function getSessionStatusController(req: Request, res: Response) {
+    try {
+        const parsed = getSessionStatusSchema.safeParse({ params: req.params });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { schoolId, tranId } = parsed.data.params;
+        const session = await paymentService.getSessionStatus(schoolId, tranId);
+
+        res.status(200).json({ success: true, data: session });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+// ── GET /schools/:schoolId/payments/sessions ──────────────────
 
 export async function listSessionsController(req: Request, res: Response) {
     try {
-        const parsedSchoolId = schoolIdParamSchema.safeParse({
+        const parsed = listSessionsSchema.safeParse({
             params: req.params,
+            query: req.query,
         });
+        if (!parsed.success) return validationError(res, parsed.error);
 
-        if (!parsedSchoolId.success) {
-            return validationError(res, parsedSchoolId.error);
-        }
+        const { schoolId } = parsed.data.params;
+        const result = await paymentService.listSessions(
+            schoolId,
+            parsed.data.query,
+        );
 
-        const schoolId = parsedSchoolId.data.params.schoolId;
-
-        const parsedQuery = listSessionsQuerySchema.safeParse(req.query);
-
-        if (!parsedQuery.success) {
-            return validationError(res, parsedQuery.error);
-        }
-
-        const query = parsedQuery.data;
-
-        const result = await paymentService.listSessions(schoolId, query);
         res.status(200).json({ success: true, ...result });
     } catch (err) {
         handleError(res, err);
