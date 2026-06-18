@@ -73,7 +73,14 @@ export const paymentService = {
         // STUDENT role omits it — we look it up from their JWT userId.
         let resolvedStudentId: string;
 
+        // ── 1. Resolve studentId ──────────────────────────────
         if (inputStudentId) {
+            // Validate the explicitly passed studentId actually exists in this school
+            const studentExists = await prisma.student.findFirst({
+                where: { id: inputStudentId, schoolId },
+                select: { id: true },
+            });
+            if (!studentExists) throw new AppError("STUDENT_NOT_FOUND", 404);
             resolvedStudentId = inputStudentId;
         } else {
             const student = await prisma.student.findFirst({
@@ -83,7 +90,6 @@ export const paymentService = {
             if (!student) throw new AppError("STUDENT_NOT_FOUND", 404);
             resolvedStudentId = student.id;
         }
-
         // ── 2. Load FeeStructure ──────────────────────────────
         const feeStructure = await prisma.feeStructure.findFirst({
             where: { id: feeStructureId, schoolId },
@@ -153,13 +159,13 @@ export const paymentService = {
 
         if (outstanding <= 0) throw new AppError("FEE_ALREADY_PAID", 409);
 
-        // ── 6. Guard duplicate PENDING session ────────────────
-        const existingPending = await prisma.paymentSession.findFirst({
-            where: { feeCollectionId: feeCollection.id, status: "PENDING" },
-        });
-        if (existingPending) {
-            throw new AppError("PAYMENT_SESSION_ALREADY_PENDING", 409);
-        }
+        //TODO: ── 6. Guard duplicate PENDING session ────────────────
+        // const existingPending = await prisma.paymentSession.findFirst({
+        //     where: { feeCollectionId: feeCollection.id, status: "PENDING" },
+        // });
+        // if (existingPending) {
+        //     throw new AppError("PAYMENT_SESSION_ALREADY_PENDING", 409);
+        // }
 
         // ── 7. Load student + school info for SSLCommerz ──────
         const studentInfo = await prisma.student.findUnique({

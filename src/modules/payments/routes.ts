@@ -12,7 +12,6 @@ import {
 } from "./controllers";
 import { authenticate, authorize } from "../../middlewares";
 
-
 // ══════════════════════════════════════════════════════════════
 // PUBLIC ROUTER — no auth (browser redirects + SSLCommerz IPN)
 // Mounted at: /api/v1/payments
@@ -24,9 +23,9 @@ export const publicPaymentRouter = Router();
 publicPaymentRouter.post("/ipn", ipnController);
 
 // Browser redirects from SSLCommerz — no auth (user may not have token in URL)
-publicPaymentRouter.get("/success", paymentSuccessController);
-publicPaymentRouter.get("/fail", paymentFailController);
-publicPaymentRouter.get("/cancel", paymentCancelController);
+publicPaymentRouter.post("/success", paymentSuccessController);
+publicPaymentRouter.post("/fail", paymentFailController);
+publicPaymentRouter.post("/cancel", paymentCancelController);
 
 // ══════════════════════════════════════════════════════════════
 // SCHOOL-SCOPED ROUTER — auth required
