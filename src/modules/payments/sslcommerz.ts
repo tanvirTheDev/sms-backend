@@ -4,10 +4,12 @@
  * Thin wrapper around the SSLCommerz API.
  * All HTTP calls to SSLCommerz live here — nothing else in the
  * codebase should import from sslcommerz-lts directly.
- * Swap this file to switch payment gateways.
+ * Swap this file to switch payment gateways. sslcommerz-lts
  */
 
+// import SSLCommerzPayment from "sslcommerz-lts";
 import SSLCommerzPayment from "sslcommerz-lts";
+
 import {
     SSLCommerzInitPayload,
     SSLCommerzInitResponse,
