@@ -1,10 +1,8 @@
 06-16-26
-1. student login ... done 
 2. online fee collection --  code- 
-3. marks 
-5. result  part   --- done 
-6. exam-redo ---- done 
-7. send sms --
+3. marks - mcq add - separete pass .... 
+8. settings part  -- 
+9
 
 
 

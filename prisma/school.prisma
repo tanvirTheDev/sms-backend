@@ -60,6 +60,8 @@ model School {
   campuses         Campus[]
   galleryAlbums    GalleryAlbum[]
   paymentSessions  PaymentSession[]
+  schoolSettings   SchoolSettings?
+  schoolCounters   SchoolCounter[]
 }
 
 model Campus {
