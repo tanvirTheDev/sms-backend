@@ -7,15 +7,115 @@ import { prisma } from "../lib/prisma";
 
 import rateLimit from "express-rate-limit";
 
+// ─── Maintenance mode (cached) ──────────────────────────────────
+// Module-level cache refreshed at most once every 60s, so we don't
+// hit SystemSettings on every single request. Fails open on DB
+// errors — a transient DB hiccup should never lock the whole
+// platform out via a false-positive maintenance block.
+
+interface MaintenanceState {
+    maintenanceMode: boolean;
+    maintenanceAllowAdmin: boolean;
+    maintenanceMessage: string | null;
+}
+
+const MAINTENANCE_CACHE_TTL_MS = 60 * 1000;
+const DEFAULT_MAINTENANCE_STATE: MaintenanceState = {
+    maintenanceMode: false,
+    maintenanceAllowAdmin: true,
+    maintenanceMessage: null,
+};
+
+let maintenanceCache: MaintenanceState | null = null;
+let maintenanceCacheExpiresAt = 0;
+
+async function getMaintenanceState(): Promise<MaintenanceState> {
+    const now = Date.now();
+    if (maintenanceCache && now < maintenanceCacheExpiresAt) {
+        return maintenanceCache;
+    }
+
+    try {
+        const settings = await prisma.systemSettings.findUnique({
+            where: { id: "SYSTEM" },
+            select: {
+                maintenanceMode: true,
+                maintenanceAllowAdmin: true,
+                maintenanceMessage: true,
+            },
+        });
+
+        maintenanceCache = {
+            maintenanceMode: settings?.maintenanceMode ?? false,
+            maintenanceAllowAdmin: settings?.maintenanceAllowAdmin ?? true,
+            maintenanceMessage: settings?.maintenanceMessage ?? null,
+        };
+        maintenanceCacheExpiresAt = now + MAINTENANCE_CACHE_TTL_MS;
+    } catch (err) {
+        // DB unreachable — keep serving the last known state if we
+        // have one. If we've never successfully fetched it, fail
+        // open (maintenance off) rather than locking everyone out.
+        console.error("[maintenance] failed to refresh state:", err);
+        if (!maintenanceCache) {
+            maintenanceCache = { ...DEFAULT_MAINTENANCE_STATE };
+        }
+        // Don't extend expiry on failure — retry on the next request
+        // instead of waiting out the full 60s with stale failed state.
+    }
+
+    return maintenanceCache;
+}
+
+// Exposed for ops/debugging — lets a super-admin endpoint force an
+// immediate refresh right after toggling maintenanceMode, instead
+// of waiting up to 60s for the cache to expire naturally.
+export function invalidateMaintenanceCache(): void {
+    maintenanceCacheExpiresAt = 0;
+}
+
 // ─── Authenticate ──────────────────────────────────────────────
 
-export function authenticate(
+export async function authenticate(
     req: Request,
     res: Response,
     next: NextFunction,
-): void {
+): Promise<void> {
     const authHeader = req.headers.authorization;
 
+    // Try to resolve the user first (without failing the request yet)
+    // so the maintenance check below can know whether this caller is
+    // an admin entitled to bypass the lockout.
+    let user: ReturnType<typeof authService.verifyAccessToken> | null = null;
+    let tokenWasInvalid = false;
+
+    if (authHeader?.startsWith("Bearer ")) {
+        const token = authHeader.split(" ")[1];
+        try {
+            user = authService.verifyAccessToken(token);
+        } catch {
+            tokenWasInvalid = true;
+        }
+    }
+
+    // ── 1. Maintenance mode ─────────────────────────────────────
+    const maintenance = await getMaintenanceState();
+    if (maintenance.maintenanceMode) {
+        const isExemptAdmin =
+            maintenance.maintenanceAllowAdmin &&
+            user?.role === UserRole.SUPER_ADMIN;
+
+        if (!isExemptAdmin) {
+            res.status(503).json({
+                success: false,
+                message:
+                    maintenance.maintenanceMessage ??
+                    "System under maintenance",
+            });
+            return;
+        }
+    }
+
+    // ── Normal auth flow (unchanged) ──────────────────────────────
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
         res.status(401).json({
             success: false,
@@ -24,17 +124,16 @@ export function authenticate(
         return;
     }
 
-    const token = authHeader.split(" ")[1];
-
-    try {
-        req.user = authService.verifyAccessToken(token);
-        next();
-    } catch {
+    if (tokenWasInvalid || !user) {
         res.status(401).json({
             success: false,
             message: "Invalid or expired token",
         });
+        return;
     }
+
+    req.user = user;
+    next();
 }
 
 // ─── Require Verified Phone ────────────────────────────────────
@@ -82,7 +181,6 @@ export function authorizeSchool(
         return;
     }
 
-    // SUPER_ADMIN bypasses school check
     if (req.user.role === UserRole.SUPER_ADMIN) {
         next();
         return;
@@ -107,9 +205,7 @@ export function authorizeSchool(
 }
 
 // ─── Resolve Student ───────────────────────────────────────────
-// Use on student-facing routes after authenticate + authorize("STUDENT")
-// Attaches the active Student enrollment row to req.student
-// Every downstream handler uses req.student.id instead of userId directly
+
 export async function resolveStudent(
     req: Request,
     res: Response,
@@ -132,7 +228,7 @@ export async function resolveStudent(
         const student = await prisma.student.findFirst({
             where: {
                 userId: req.user.userId,
-                schoolId: req.user.schoolId, // now narrowed to string
+                schoolId: req.user.schoolId,
                 isActive: true,
             },
         });
@@ -156,8 +252,8 @@ export async function resolveStudent(
 }
 
 export const searchRateLimiter = rateLimit({
-    windowMs: 60 * 1000, // 1 minute
-    max: 30, // 30 requests per IP per minute
+    windowMs: 60 * 1000,
+    max: 30,
     message: {
         success: false,
         message: "Too many search requests. Please try again shortly.",

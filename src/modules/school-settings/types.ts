@@ -7,7 +7,7 @@ import type {
     ResultPublishMode,
     StudentIdFormat,
     CounterType,
-} from "../../generated/prisma";
+} from "../../generated/prisma/enums";
 
 export interface SchoolSettingsResponse {
     id: string;

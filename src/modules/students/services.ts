@@ -242,6 +242,13 @@ export const studentService = {
         if (!student) throw new Error("STUDENT_NOT_FOUND");
 
         //TODO: In production this would call a PDF generation service
+
+        // When generating any PDF:
+        // const settings = await getSchoolSettings(schoolId);
+        // renderPdf({
+        //   footerText: settings.footerText ?? school.name,
+        //   brandColor: settings.primaryColor ?? '#000000',
+        // });
         const cardUrl = `/cards/${id}-${Date.now()}.pdf`;
 
         const idCard = await prisma.studentIdCard.upsert({
