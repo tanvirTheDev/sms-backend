@@ -24,9 +24,13 @@ enum ResultPublishMode {
 }
 
 enum StudentIdFormat {
-  YEAR_SEQ // 2025001
-  SCHOOL_YEAR_SEQ // SCH2025001
-  CUSTOM_PREFIX // {prefix}{year}{seq}
+  YEAR_SEQ
+  SHORT_YEAR_SEQ
+  EIIN_YEAR_SEQ
+  PREFIX_YEAR_SEQ
+  PREFIX_SEQ
+  SEQ_ONLY
+  CUSTOM // school provides studentId directly — used only for bulk-import/legacy migration tools, never for the normal enrollment endpoint
 }
 
 // ─── SCHOOL SETTINGS ───────────────────────────────────────────

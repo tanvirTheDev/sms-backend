@@ -428,7 +428,10 @@ export const ModelName = {
   AcademicYear: 'AcademicYear',
   SchoolCalendar: 'SchoolCalendar',
   GalleryAlbum: 'GalleryAlbum',
-  GalleryPhoto: 'GalleryPhoto'
+  GalleryPhoto: 'GalleryPhoto',
+  SchoolSettings: 'SchoolSettings',
+  SystemSettings: 'SystemSettings',
+  SchoolCounter: 'SchoolCounter'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -444,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "class" | "section" | "subject" | "classSubject" | "routine" | "examSchedule" | "examResult" | "boardExamConfig" | "boardExamEntry" | "notice" | "circular" | "smsLog" | "subscription" | "billingRecord" | "feeStructure" | "feeCollection" | "expense" | "salaryRecord" | "libraryBook" | "libraryIssue" | "vehicle" | "transportRoute" | "transportAssignment" | "paymentSession" | "user" | "otpToken" | "refreshToken" | "staff" | "serviceBookEntry" | "staffAttendance" | "leaveApplication" | "student" | "studentGuardian" | "parent" | "studentIdCard" | "transferCertificate" | "promotionRecord" | "studentAttendance" | "school" | "campus" | "schoolWing" | "academicYear" | "schoolCalendar" | "galleryAlbum" | "galleryPhoto"
+    modelProps: "class" | "section" | "subject" | "classSubject" | "routine" | "examSchedule" | "examResult" | "boardExamConfig" | "boardExamEntry" | "notice" | "circular" | "smsLog" | "subscription" | "billingRecord" | "feeStructure" | "feeCollection" | "expense" | "salaryRecord" | "libraryBook" | "libraryIssue" | "vehicle" | "transportRoute" | "transportAssignment" | "paymentSession" | "user" | "otpToken" | "refreshToken" | "staff" | "serviceBookEntry" | "staffAttendance" | "leaveApplication" | "student" | "studentGuardian" | "parent" | "studentIdCard" | "transferCertificate" | "promotionRecord" | "studentAttendance" | "school" | "campus" | "schoolWing" | "academicYear" | "schoolCalendar" | "galleryAlbum" | "galleryPhoto" | "schoolSettings" | "systemSettings" | "schoolCounter"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3778,6 +3781,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SchoolSettings: {
+      payload: Prisma.$SchoolSettingsPayload<ExtArgs>
+      fields: Prisma.SchoolSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchoolSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchoolSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.SchoolSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchoolSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.SchoolSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.SchoolSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.SchoolSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchoolSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.SchoolSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>
+        }
+        update: {
+          args: Prisma.SchoolSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.SchoolSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchoolSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchoolSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.SchoolSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.SchoolSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchoolSettings>
+        }
+        groupBy: {
+          args: Prisma.SchoolSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchoolSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchoolSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchoolSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    SystemSettings: {
+      payload: Prisma.$SystemSettingsPayload<ExtArgs>
+      fields: Prisma.SystemSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SystemSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SystemSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.SystemSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SystemSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.SystemSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.SystemSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.SystemSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SystemSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.SystemSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
+        }
+        update: {
+          args: Prisma.SystemSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.SystemSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SystemSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SystemSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.SystemSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.SystemSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSystemSettings>
+        }
+        groupBy: {
+          args: Prisma.SystemSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SystemSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    SchoolCounter: {
+      payload: Prisma.$SchoolCounterPayload<ExtArgs>
+      fields: Prisma.SchoolCounterFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchoolCounterFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchoolCounterFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>
+        }
+        findFirst: {
+          args: Prisma.SchoolCounterFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchoolCounterFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>
+        }
+        findMany: {
+          args: Prisma.SchoolCounterFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>[]
+        }
+        create: {
+          args: Prisma.SchoolCounterCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>
+        }
+        createMany: {
+          args: Prisma.SchoolCounterCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchoolCounterCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>[]
+        }
+        delete: {
+          args: Prisma.SchoolCounterDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>
+        }
+        update: {
+          args: Prisma.SchoolCounterUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>
+        }
+        deleteMany: {
+          args: Prisma.SchoolCounterDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchoolCounterUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchoolCounterUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>[]
+        }
+        upsert: {
+          args: Prisma.SchoolCounterUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolCounterPayload>
+        }
+        aggregate: {
+          args: Prisma.SchoolCounterAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchoolCounter>
+        }
+        groupBy: {
+          args: Prisma.SchoolCounterGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchoolCounterGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchoolCounterCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchoolCounterCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4575,6 +4800,94 @@ export const GalleryPhotoScalarFieldEnum = {
 export type GalleryPhotoScalarFieldEnum = (typeof GalleryPhotoScalarFieldEnum)[keyof typeof GalleryPhotoScalarFieldEnum]
 
 
+export const SchoolSettingsScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  weekStart: 'weekStart',
+  workingDaysPerWeek: 'workingDaysPerWeek',
+  classPeriodsPerDay: 'classPeriodsPerDay',
+  periodDurationMinutes: 'periodDurationMinutes',
+  attendanceMode: 'attendanceMode',
+  lateThresholdMinutes: 'lateThresholdMinutes',
+  minAttendancePercent: 'minAttendancePercent',
+  smsOnAbsence: 'smsOnAbsence',
+  studentIdFormat: 'studentIdFormat',
+  studentIdPrefix: 'studentIdPrefix',
+  receiptNumberFormat: 'receiptNumberFormat',
+  receiptPrefix: 'receiptPrefix',
+  lateFeeEnabled: 'lateFeeEnabled',
+  lateFeeAmount: 'lateFeeAmount',
+  lateFeeAfterDay: 'lateFeeAfterDay',
+  waivingRequiresAdmin: 'waivingRequiresAdmin',
+  resultPublishMode: 'resultPublishMode',
+  showGpaOnResult: 'showGpaOnResult',
+  showPositionOnResult: 'showPositionOnResult',
+  libraryEnabled: 'libraryEnabled',
+  maxBooksPerStudent: 'maxBooksPerStudent',
+  maxIssueDays: 'maxIssueDays',
+  libraryFinePerDay: 'libraryFinePerDay',
+  transportEnabled: 'transportEnabled',
+  parentPortalEnabled: 'parentPortalEnabled',
+  studentPortalEnabled: 'studentPortalEnabled',
+  showFeeInPortal: 'showFeeInPortal',
+  showResultInPortal: 'showResultInPortal',
+  showAttendanceInPortal: 'showAttendanceInPortal',
+  showNoticeInPortal: 'showNoticeInPortal',
+  notifyFeeReminder: 'notifyFeeReminder',
+  feeReminderDaysBefore: 'feeReminderDaysBefore',
+  notifyExamSchedule: 'notifyExamSchedule',
+  notifyResultPublished: 'notifyResultPublished',
+  notifyAbsence: 'notifyAbsence',
+  primaryColor: 'primaryColor',
+  footerText: 'footerText',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchoolSettingsScalarFieldEnum = (typeof SchoolSettingsScalarFieldEnum)[keyof typeof SchoolSettingsScalarFieldEnum]
+
+
+export const SystemSettingsScalarFieldEnum = {
+  id: 'id',
+  trialDays: 'trialDays',
+  trialSmsQuota: 'trialSmsQuota',
+  autoExpireTrials: 'autoExpireTrials',
+  basicPlanMonthlyPrice: 'basicPlanMonthlyPrice',
+  standardPlanMonthlyPrice: 'standardPlanMonthlyPrice',
+  premiumPlanMonthlyPrice: 'premiumPlanMonthlyPrice',
+  basicPlanSmsQuota: 'basicPlanSmsQuota',
+  standardPlanSmsQuota: 'standardPlanSmsQuota',
+  premiumPlanSmsQuota: 'premiumPlanSmsQuota',
+  platformSmsProvider: 'platformSmsProvider',
+  platformSmsSenderId: 'platformSmsSenderId',
+  maxUploadSizeMb: 'maxUploadSizeMb',
+  allowedFileTypes: 'allowedFileTypes',
+  storageProvider: 'storageProvider',
+  cdnBaseUrl: 'cdnBaseUrl',
+  maintenanceMode: 'maintenanceMode',
+  maintenanceMessage: 'maintenanceMessage',
+  maintenanceAllowAdmin: 'maintenanceAllowAdmin',
+  platformName: 'platformName',
+  platformUrl: 'platformUrl',
+  supportEmail: 'supportEmail',
+  supportPhone: 'supportPhone',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SystemSettingsScalarFieldEnum = (typeof SystemSettingsScalarFieldEnum)[keyof typeof SystemSettingsScalarFieldEnum]
+
+
+export const SchoolCounterScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  counterType: 'counterType',
+  lastValue: 'lastValue',
+  prefix: 'prefix',
+  year: 'year'
+} as const
+
+export type SchoolCounterScalarFieldEnum = (typeof SchoolCounterScalarFieldEnum)[keyof typeof SchoolCounterScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5232,6 +5545,90 @@ export type ListEnumGalleryAlbumTypeFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'WeekStart'
+ */
+export type EnumWeekStartFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WeekStart'>
+    
+
+
+/**
+ * Reference to a field of type 'WeekStart[]'
+ */
+export type ListEnumWeekStartFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WeekStart[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AttendanceMode'
+ */
+export type EnumAttendanceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMode'>
+    
+
+
+/**
+ * Reference to a field of type 'AttendanceMode[]'
+ */
+export type ListEnumAttendanceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StudentIdFormat'
+ */
+export type EnumStudentIdFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StudentIdFormat'>
+    
+
+
+/**
+ * Reference to a field of type 'StudentIdFormat[]'
+ */
+export type ListEnumStudentIdFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StudentIdFormat[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReceiptNumberFormat'
+ */
+export type EnumReceiptNumberFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReceiptNumberFormat'>
+    
+
+
+/**
+ * Reference to a field of type 'ReceiptNumberFormat[]'
+ */
+export type ListEnumReceiptNumberFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReceiptNumberFormat[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ResultPublishMode'
+ */
+export type EnumResultPublishModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResultPublishMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ResultPublishMode[]'
+ */
+export type ListEnumResultPublishModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResultPublishMode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CounterType'
+ */
+export type EnumCounterTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CounterType'>
+    
+
+
+/**
+ * Reference to a field of type 'CounterType[]'
+ */
+export type ListEnumCounterTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CounterType[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -5399,6 +5796,9 @@ export type GlobalOmitConfig = {
   schoolCalendar?: Prisma.SchoolCalendarOmit
   galleryAlbum?: Prisma.GalleryAlbumOmit
   galleryPhoto?: Prisma.GalleryPhotoOmit
+  schoolSettings?: Prisma.SchoolSettingsOmit
+  systemSettings?: Prisma.SystemSettingsOmit
+  schoolCounter?: Prisma.SchoolCounterOmit
 }
 
 /* Types for Logging */

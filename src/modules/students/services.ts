@@ -9,6 +9,8 @@ import {
 import { prisma } from "../../lib/prisma";
 import { hashPassword } from "../../utils/token";
 import { UserRole } from "../../generated/prisma/enums";
+import { generateNextStudentId } from "../../lib/idGenerator";
+import { AppError } from "../../utils/AppError";
 // ══════════════════════════════════════════════════════════════
 // STUDENT SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -114,47 +116,56 @@ export const studentService = {
     async create(schoolId: string, input: CreateStudentInput) {
         const { password, ...rest } = input;
 
-        // Verify section belongs to school
+        // Verify section belongs to school — and grab the academic year
+        // in the same query, since we need it for studentId generation.
         const section = await prisma.section.findFirst({
             where: {
                 id: rest.sectionId,
                 class: { schoolWing: { schoolId } },
             },
+            select: {
+                id: true,
+                class: {
+                    select: {
+                        academicYear: {
+                            select: { year: true },
+                        },
+                    },
+                },
+            },
         });
-        if (!section) throw new Error("SECTION_NOT_FOUND");
+        if (!section) throw new AppError("SECTION_NOT_FOUND", 404);
 
-        // Generate studentId if not provided
-        const studentId =
-            rest.studentId ?? `STU-${Date.now().toString(36).toUpperCase()}`;
-
-        // Check uniqueness
-        const existing = await prisma.student.findUnique({
-            where: { schoolId_studentId: { schoolId, studentId } },
+        const school = await prisma.school.findUnique({
+            where: { id: schoolId },
+            select: { eiin: true },
         });
-        if (existing) throw new Error("STUDENT_ID_CONFLICT");
+        if (!school) throw new AppError("SCHOOL_NOT_FOUND", 404);
+
+        // ── Generate studentId ──────────────────────────────────
+        const studentId = await generateNextStudentId(
+            schoolId,
+            school.eiin,
+            section.class.academicYear.year, // ← the missing 3rd arg
+        );
 
         const passwordHash = await hashPassword(password);
 
-        // Auto-detect phone number from guardian later; use a placeholder for now
         const student = await prisma.$transaction(async (tx) => {
             const user = await tx.user.create({
                 data: {
                     schoolId,
-                    phone: `TEMP-${Date.now()}`, //TODO: should be replaced with actual phone
+                    phone: null,
                     passwordHash,
-                    loginId: studentId, // e.g. "2024-001"
+                    loginId: studentId,
                     role: UserRole.STUDENT,
                     isActive: true,
+                    isVerified: true,
                 },
             });
 
             return tx.student.create({
-                data: {
-                    schoolId,
-                    userId: user.id,
-                    studentId,
-                    ...rest,
-                },
+                data: { schoolId, userId: user.id, studentId, ...rest },
                 select: {
                     id: true,
                     schoolId: true,

@@ -95,7 +95,10 @@ export const ModelName = {
   AcademicYear: 'AcademicYear',
   SchoolCalendar: 'SchoolCalendar',
   GalleryAlbum: 'GalleryAlbum',
-  GalleryPhoto: 'GalleryPhoto'
+  GalleryPhoto: 'GalleryPhoto',
+  SchoolSettings: 'SchoolSettings',
+  SystemSettings: 'SystemSettings',
+  SchoolCounter: 'SchoolCounter'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -870,6 +873,94 @@ export const GalleryPhotoScalarFieldEnum = {
 } as const
 
 export type GalleryPhotoScalarFieldEnum = (typeof GalleryPhotoScalarFieldEnum)[keyof typeof GalleryPhotoScalarFieldEnum]
+
+
+export const SchoolSettingsScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  weekStart: 'weekStart',
+  workingDaysPerWeek: 'workingDaysPerWeek',
+  classPeriodsPerDay: 'classPeriodsPerDay',
+  periodDurationMinutes: 'periodDurationMinutes',
+  attendanceMode: 'attendanceMode',
+  lateThresholdMinutes: 'lateThresholdMinutes',
+  minAttendancePercent: 'minAttendancePercent',
+  smsOnAbsence: 'smsOnAbsence',
+  studentIdFormat: 'studentIdFormat',
+  studentIdPrefix: 'studentIdPrefix',
+  receiptNumberFormat: 'receiptNumberFormat',
+  receiptPrefix: 'receiptPrefix',
+  lateFeeEnabled: 'lateFeeEnabled',
+  lateFeeAmount: 'lateFeeAmount',
+  lateFeeAfterDay: 'lateFeeAfterDay',
+  waivingRequiresAdmin: 'waivingRequiresAdmin',
+  resultPublishMode: 'resultPublishMode',
+  showGpaOnResult: 'showGpaOnResult',
+  showPositionOnResult: 'showPositionOnResult',
+  libraryEnabled: 'libraryEnabled',
+  maxBooksPerStudent: 'maxBooksPerStudent',
+  maxIssueDays: 'maxIssueDays',
+  libraryFinePerDay: 'libraryFinePerDay',
+  transportEnabled: 'transportEnabled',
+  parentPortalEnabled: 'parentPortalEnabled',
+  studentPortalEnabled: 'studentPortalEnabled',
+  showFeeInPortal: 'showFeeInPortal',
+  showResultInPortal: 'showResultInPortal',
+  showAttendanceInPortal: 'showAttendanceInPortal',
+  showNoticeInPortal: 'showNoticeInPortal',
+  notifyFeeReminder: 'notifyFeeReminder',
+  feeReminderDaysBefore: 'feeReminderDaysBefore',
+  notifyExamSchedule: 'notifyExamSchedule',
+  notifyResultPublished: 'notifyResultPublished',
+  notifyAbsence: 'notifyAbsence',
+  primaryColor: 'primaryColor',
+  footerText: 'footerText',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchoolSettingsScalarFieldEnum = (typeof SchoolSettingsScalarFieldEnum)[keyof typeof SchoolSettingsScalarFieldEnum]
+
+
+export const SystemSettingsScalarFieldEnum = {
+  id: 'id',
+  trialDays: 'trialDays',
+  trialSmsQuota: 'trialSmsQuota',
+  autoExpireTrials: 'autoExpireTrials',
+  basicPlanMonthlyPrice: 'basicPlanMonthlyPrice',
+  standardPlanMonthlyPrice: 'standardPlanMonthlyPrice',
+  premiumPlanMonthlyPrice: 'premiumPlanMonthlyPrice',
+  basicPlanSmsQuota: 'basicPlanSmsQuota',
+  standardPlanSmsQuota: 'standardPlanSmsQuota',
+  premiumPlanSmsQuota: 'premiumPlanSmsQuota',
+  platformSmsProvider: 'platformSmsProvider',
+  platformSmsSenderId: 'platformSmsSenderId',
+  maxUploadSizeMb: 'maxUploadSizeMb',
+  allowedFileTypes: 'allowedFileTypes',
+  storageProvider: 'storageProvider',
+  cdnBaseUrl: 'cdnBaseUrl',
+  maintenanceMode: 'maintenanceMode',
+  maintenanceMessage: 'maintenanceMessage',
+  maintenanceAllowAdmin: 'maintenanceAllowAdmin',
+  platformName: 'platformName',
+  platformUrl: 'platformUrl',
+  supportEmail: 'supportEmail',
+  supportPhone: 'supportPhone',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SystemSettingsScalarFieldEnum = (typeof SystemSettingsScalarFieldEnum)[keyof typeof SystemSettingsScalarFieldEnum]
+
+
+export const SchoolCounterScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  counterType: 'counterType',
+  lastValue: 'lastValue',
+  prefix: 'prefix',
+  year: 'year'
+} as const
+
+export type SchoolCounterScalarFieldEnum = (typeof SchoolCounterScalarFieldEnum)[keyof typeof SchoolCounterScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -242,3 +242,18 @@ export type GalleryAlbum = Prisma.GalleryAlbumModel
  * 
  */
 export type GalleryPhoto = Prisma.GalleryPhotoModel
+/**
+ * Model SchoolSettings
+ * 
+ */
+export type SchoolSettings = Prisma.SchoolSettingsModel
+/**
+ * Model SystemSettings
+ * 
+ */
+export type SystemSettings = Prisma.SystemSettingsModel
+/**
+ * Model SchoolCounter
+ * 
+ */
+export type SchoolCounter = Prisma.SchoolCounterModel
