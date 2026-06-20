@@ -19,6 +19,9 @@ import {
     getExamScheduleSchema,
 } from "./schema";
 
+import { getEligibilitySchema } from "./schema";
+// import { validationError, handleError } from "../../utils/response";
+
 // ─── Error Handler ──────────────────────────────────────────────
 
 function handleError(res: Response, err: any) {
@@ -196,6 +199,29 @@ export async function publishExamSchedule(req: Request, res: Response) {
     }
 }
 
+export async function getExamEligibilityController(
+    req: Request,
+    res: Response,
+) {
+    try {
+        const parsed = getEligibilitySchema.safeParse({ params: req.params });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const { schoolId, examId } = parsed.data.params;
+        const result = await examResultService.checkEligibility(
+            schoolId,
+            examId,
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "ELIGIBILITY_CHECKED",
+            data: result,
+        });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
 // ══════════════════════════════════════════════════════════════
 // EXAM RESULT CONTROLLERS
 // ══════════════════════════════════════════════════════════════

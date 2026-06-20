@@ -215,6 +215,13 @@ export const getStudentResultCardSchema = z.object({
     body: z.object({}).optional(),
 });
 
+export const getEligibilitySchema = z.object({
+    params: z.object({
+        schoolId: z.string().cuid("Invalid schoolId"),
+        examId: z.string().cuid("Invalid examId"),
+    }),
+});
+
 // ══════════════════════════════════════════════════════════════
 // INFERRED TYPES
 // ══════════════════════════════════════════════════════════════

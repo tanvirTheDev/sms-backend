@@ -1,5 +1,6 @@
 /** @format */
 import { Prisma } from "../../generated/prisma/client";
+import { getStudentAttendancePercent } from "../../lib/attendencePercentage";
 import { prisma } from "../../lib/prisma";
 import { calculateGrade } from "./grading";
 import {
@@ -47,6 +48,49 @@ const resultSelect = {
     updatedAt: true,
 } as const;
 
+// ─── Attendance eligibility helpers ───────────────────────────────
+// "শর্ট অ্যাটেন্ডেন্স" — BD schools commonly bar a student from sitting
+// an exam if their attendance falls below the school-configured
+// threshold (SchoolSettings.minAttendancePercent, default 75).
+
+interface EligibilityResult {
+    studentId: string;
+    studentName: string;
+    attendancePercent: number;
+    eligible: boolean;
+}
+
+async function getMinAttendancePercent(schoolId: string): Promise<number> {
+    const settings = await prisma.schoolSettings.findUnique({
+        where: { schoolId },
+        select: { minAttendancePercent: true },
+    });
+    // Falls back to the Prisma schema default if no settings row exists yet
+    return settings?.minAttendancePercent ?? 75;
+}
+
+async function evaluateEligibility(
+    students: { id: string; name: string; sectionId: string }[],
+    academicYearId: string,
+    minPercent: number,
+): Promise<EligibilityResult[]> {
+    return Promise.all(
+        students.map(async (s) => {
+            const attendancePercent = await getStudentAttendancePercent(
+                s.id,
+                s.sectionId,
+                academicYearId,
+            );
+            return {
+                studentId: s.id,
+                studentName: s.name,
+                attendancePercent,
+                eligible: attendancePercent >= minPercent,
+            };
+        }),
+    );
+}
+
 // ══════════════════════════════════════════════════════════════
 // EXAM SCHEDULE SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -86,19 +130,16 @@ export const examScheduleService = {
     },
 
     async create(schoolId: string, input: CreateExamScheduleInput) {
-        // Validate academic year belongs to school
         const academicYear = await prisma.academicYear.findFirst({
             where: { id: input.academicYearId, schoolId },
         });
         if (!academicYear) throw new Error("ACADEMIC_YEAR_NOT_FOUND");
 
-        // Validate class belongs to school
         const cls = await prisma.class.findFirst({
             where: { id: input.classId, schoolWing: { schoolId } },
         });
         if (!cls) throw new Error("CLASS_NOT_FOUND");
 
-        // Unique: one examType per class per academic year
         const existing = await prisma.examSchedule.findUnique({
             where: {
                 academicYearId_classId_examType: {
@@ -122,7 +163,6 @@ export const examScheduleService = {
         });
         if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
-        // Cannot edit core fields once results have been published
         if (
             schedule.isPublished &&
             (input.startDate || input.endDate || input.examType)
@@ -130,7 +170,6 @@ export const examScheduleService = {
             throw new Error("EXAM_SCHEDULE_PUBLISHED");
         }
 
-        // If examType is changing, check the new combination is unique
         if (input.examType && input.examType !== schedule.examType) {
             const conflict = await prisma.examSchedule.findUnique({
                 where: {
@@ -191,12 +230,10 @@ export const getExamScheduleService = async (schoolId: string, id: string) => {
             class: { select: { id: true, name: true } },
         },
     });
-    // const examSchedule = await prisma.examSchedule.findFirst({
-    //     where: { id: id, schoolId },
-    // });
     if (!examSchedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
     return examSchedule;
 };
+
 // ══════════════════════════════════════════════════════════════
 // EXAM RESULT SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -242,7 +279,6 @@ export const examResultService = {
     ) {
         const { sectionId, results } = input;
 
-        // Validate exam schedule belongs to school
         const schedule = await prisma.examSchedule.findFirst({
             where: { id: examId, schoolId },
         });
@@ -252,17 +288,15 @@ export const examResultService = {
             throw new Error("EXAM_RESULTS_ALREADY_PUBLISHED");
         }
 
-        // Validate section belongs to the same school and class as the schedule
         const section = await prisma.section.findFirst({
             where: { id: sectionId, classId: schedule.classId },
         });
         if (!section) throw new Error("SECTION_NOT_FOUND");
 
-        // Validate every studentId belongs to this section
         const studentIds = [...new Set(results.map((r) => r.studentId))];
         const validStudents = await prisma.student.findMany({
             where: { id: { in: studentIds }, sectionId, schoolId },
-            select: { id: true },
+            select: { id: true, name: true },
         });
         const validStudentIds = new Set(validStudents.map((s) => s.id));
         const invalidStudentIds = studentIds.filter(
@@ -274,7 +308,6 @@ export const examResultService = {
             );
         }
 
-        // Validate every subjectId belongs to this school
         const subjectIds = [...new Set(results.map((r) => r.subjectId))];
         const validSubjects = await prisma.subject.findMany({
             where: { id: { in: subjectIds }, schoolId },
@@ -290,8 +323,28 @@ export const examResultService = {
             );
         }
 
-        // Compute grade + gpa per result and upsert
-        const upserts = results.map((r) => {
+        // ── Attendance eligibility — "shortage of attendance" ──────
+        // Students below SchoolSettings.minAttendancePercent are
+        // excluded from this submission rather than failing the whole
+        // batch — one absent student shouldn't block grading for the
+        // rest of the class. The blocked list is returned so the
+        // frontend can surface it; a principal/admin can resubmit just
+        // that student's result separately if they grant an exception.
+        const minPercent = await getMinAttendancePercent(schoolId);
+        const eligibility = await evaluateEligibility(
+            validStudents.map((s) => ({ ...s, sectionId })),
+            schedule.academicYearId,
+            minPercent,
+        );
+        const ineligibleIds = new Set(
+            eligibility.filter((e) => !e.eligible).map((e) => e.studentId),
+        );
+
+        const eligibleResults = results.filter(
+            (r) => !ineligibleIds.has(r.studentId),
+        );
+
+        const upserts = eligibleResults.map((r) => {
             const subject = subjectMap.get(r.subjectId)!;
             const { grade, gpa } = calculateGrade(
                 r.marksObtained,
@@ -336,9 +389,65 @@ export const examResultService = {
             });
         });
 
-        await prisma.$transaction(upserts);
+        if (upserts.length > 0) {
+            await prisma.$transaction(upserts);
+        }
 
-        return { upserted: results.length };
+        return {
+            upserted: eligibleResults.length,
+            blocked: eligibility
+                .filter((e) => !e.eligible)
+                .map((e) => ({
+                    studentId: e.studentId,
+                    studentName: e.studentName,
+                    attendancePercent: e.attendancePercent,
+                    minRequired: minPercent,
+                    reason: "ATTENDANCE_SHORTAGE",
+                })),
+        };
+    },
+
+    // ── Eligibility check — backs GET /exams/:examId/eligibility ────
+    // Evaluates every active student in the exam's class, not just
+    // students already submitted in a batch — useful for showing
+    // teachers who's blocked before they even start entering marks.
+    async checkEligibility(schoolId: string, examId: string) {
+        
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id: examId, schoolId },
+            select: { id: true, classId: true, academicYearId: true },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+
+        const students = await prisma.student.findMany({
+            where: {
+                section: { classId: schedule.classId },
+                schoolId,
+                isActive: true,
+            },
+            select: { id: true, name: true, studentId: true, sectionId: true },
+        });
+
+        const minPercent = await getMinAttendancePercent(schoolId);
+        const evaluations = await evaluateEligibility(
+            students,
+            schedule.academicYearId,
+            minPercent,
+        );
+
+        const rollMap = new Map(students.map((s) => [s.id, s.studentId]));
+
+        return {
+            examId,
+            minAttendancePercent: minPercent,
+            totalStudents: evaluations.length,
+            eligibleCount: evaluations.filter((e) => e.eligible).length,
+            ineligibleCount: evaluations.filter((e) => !e.eligible).length,
+            students: evaluations.map((e) => ({
+                ...e,
+                studentRoll: rollMap.get(e.studentId),
+            })),
+        };
     },
 
     async publish(
@@ -380,7 +489,6 @@ export const resultCardService = {
 
         const where: Prisma.ExamResultWhereInput = {
             studentId,
-            // Only published exam results are visible on the result card
             examSchedule: {
                 isPublished: true,
                 ...(query.academicYearId && {

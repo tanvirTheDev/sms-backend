@@ -7,10 +7,10 @@
 
 // setting parts 
 1. student creation          - done 
-2. Receipt Number Generation -
-3. Late Fee                  -
-4. Fee Waiver Restriction    -
-5. Min-present-for-exam      - 
+2. Receipt Number Generation - done 
+3. Late Fee                  - done 
+4. Fee Waiver Restriction    - done 
+5. Min-present-for-exam      -   
 6. Late Arrival Threshold    - 
 7. Attendance Mode           -
 8. SMS on Absence            -

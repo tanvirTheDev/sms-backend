@@ -1,6 +1,11 @@
 /** @format */
 import { PaymentStatus, Prisma } from "../../generated/prisma/browser";
+import { generateNextReceiptNumber } from "../../lib/idGenerator";
 import { prisma } from "../../lib/prisma";
+import {
+    getNextCounterValue,
+    getSchoolSettings,
+} from "../school-settings/service";
 import { GetMyFeesInput } from "./schema";
 import {
     CreateFeeStructureInput,
@@ -15,11 +20,20 @@ import {
 
 // ─── Receipt number generator ────────────────────────────────────
 
-function generateReceiptNo(): string {
-    const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
-    return `RCP-${timestamp}-${random}`;
-}
+// function generateReceiptNo(): string {
+//     const timestamp = Date.now().toString(36).toUpperCase();
+//     const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+//     return `RCP-${timestamp}-${random}`;
+// }
+
+// // Before saving FeeCollection, generate receiptNo:
+// const seq = await getNextCounterValue(schoolId, "RECEIPT_NUMBER");
+// const receiptNo = generateReceiptNo({
+//     format: settings.receiptNumberFormat,
+//     prefix: settings.receiptPrefix,
+//     seq,
+// });
+// Then: prisma.feeCollection.create({ data: { ...data, receiptNo } })
 
 // ─── Shared selects ──────────────────────────────────────────────
 
@@ -190,6 +204,31 @@ export const feeStructureService = {
 // FEE COLLECTION SERVICE
 // ══════════════════════════════════════════════════════════════
 
+function deriveStatus(
+    amount: number,
+    discount: number,
+    paidAmount: number,
+    explicitStatus?: PaymentStatus,
+): PaymentStatus {
+    if (explicitStatus) return explicitStatus;
+
+    const effectiveAmount = amount - discount;
+    if (paidAmount <= 0) return PaymentStatus.UNPAID;
+    if (paidAmount >= effectiveAmount) return PaymentStatus.PAID;
+    return PaymentStatus.PARTIAL;
+}
+/** Coerce Prisma Decimal fields to JS numbers for JSON response. */
+function coerceDecimals<
+    T extends { amount: unknown; discount: unknown; paidAmount: unknown },
+>(record: T) {
+    return {
+        ...record,
+        amount: Number(record.amount),
+        discount: Number(record.discount),
+        paidAmount: Number(record.paidAmount),
+    };
+}
+
 export const feeCollectionService = {
     async list(schoolId: string, query: ListFeeCollectionsQuery) {
         const {
@@ -300,60 +339,268 @@ export const feeCollectionService = {
         collectedBy: string,
         input: CreateFeeCollectionInput,
     ) {
-        // Validate student belongs to school
+        // ── 1. Validate student belongs to school ──────────────────
         const student = await prisma.student.findFirst({
             where: { id: input.studentId, schoolId },
+            select: { id: true },
         });
         if (!student) throw new Error("STUDENT_NOT_FOUND");
 
-        // Validate academic year
+        // ── 2. Validate academic year belongs to school ────────────
         const academicYear = await prisma.academicYear.findFirst({
             where: { id: input.academicYearId, schoolId },
+            select: { id: true },
         });
         if (!academicYear) throw new Error("ACADEMIC_YEAR_NOT_FOUND");
 
-        // Validate feeStructure if provided
+        // ── 3. Validate feeStructure if provided ───────────────────
         if (input.feeStructureId) {
             const fs = await prisma.feeStructure.findFirst({
                 where: { id: input.feeStructureId, schoolId },
+                select: { id: true },
             });
             if (!fs) throw new Error("FEE_STRUCTURE_NOT_FOUND");
         }
 
-        // Derive status from amounts
-        const paidAmount = input.paidAmount ?? 0;
-        const discount = input.discount ?? 0;
-        const effectiveAmount = input.amount - discount;
+        // ── 4. Load settings (needed for late fee + receipt format) ─
+        const settings = await getSchoolSettings(schoolId);
 
-        let status: PaymentStatus = input.status ?? "UNPAID";
-        if (!input.status) {
-            if (paidAmount <= 0) status = "UNPAID";
-            else if (paidAmount >= effectiveAmount) status = "PAID";
-            else status = "PARTIAL";
+        // ── 5. Compute core amounts ────────────────────────────────
+        const amount = Number(input.amount);
+        const discount = Number(input.discount ?? 0);
+        const paidAmount = Number(input.paidAmount ?? 0);
+
+        // Guard: discount must not exceed amount
+        if (discount > amount) throw new Error("DISCOUNT_EXCEEDS_AMOUNT");
+
+        // Guard: paidAmount must not exceed effective amount
+        const effectiveAmount = amount - discount;
+        if (paidAmount > effectiveAmount)
+            throw new Error("PAID_AMOUNT_EXCEEDS_DUE");
+
+        const status = deriveStatus(
+            amount,
+            discount,
+            paidAmount,
+            input.status as PaymentStatus | undefined,
+        );
+        const paidAt =
+            status === PaymentStatus.PAID || status === PaymentStatus.PARTIAL
+                ? new Date()
+                : null;
+
+        // ── 6. Check late fee ──────────────────────────────────────
+        // Conditions (all must be true):
+        //  a. TUITION fee type only — not admission/exam/board/etc.
+        //  b. lateFeeEnabled is true in school settings.
+        //  c. lateFeeAfterDay is configured.
+        //  d. lateFeeAmount is set and > 0.
+        //  e. Today's date is past lateFeeAfterDay.
+        //  f. Student is actually paying now (paidAmount > 0) —
+        //     no point creating a fine on an UNPAID demand notice.
+        const todayDate = new Date().getDate();
+
+        const shouldChargeLate =
+            input.feeType === "TUITION" &&
+            settings.lateFeeEnabled === true &&
+            settings.lateFeeAfterDay !== null &&
+            settings.lateFeeAfterDay !== undefined &&
+            settings.lateFeeAmount !== null &&
+            settings.lateFeeAmount !== undefined &&
+            Number(settings.lateFeeAmount) > 0 &&
+            paidAmount > 0 &&
+            todayDate > settings.lateFeeAfterDay;
+
+        // ── 7. Run in transaction ──────────────────────────────────
+        return await prisma.$transaction(async (tx) => {
+            // Receipt for main fee — generated only when money changes hands
+            const receiptNo =
+                paidAmount > 0
+                    ? await generateNextReceiptNumber(schoolId)
+                    : null;
+
+            // Main fee record
+            const collection = await tx.feeCollection.create({
+                data: {
+                    schoolId,
+                    studentId: input.studentId,
+                    academicYearId: input.academicYearId,
+                    feeStructureId: input.feeStructureId ?? null,
+                    feeType: input.feeType,
+                    billingMonth: input.billingMonth ?? null,
+                    billingYear: input.billingYear,
+                    amount,
+                    discount,
+                    waiverReason: input.waiverReason ?? null,
+                    paidAmount,
+                    status,
+                    paymentMethod: input.paymentMethod ?? null,
+                    transactionId: input.transactionId ?? null,
+                    receiptNo,
+                    paidAt,
+                    collectedBy,
+                },
+                select: feeCollectionSelect,
+            });
+
+            // Late fee — separate FINE record so it is auditable
+            let lateFeeCollection = null;
+
+            if (shouldChargeLate) {
+                const lateFeeAmount = Number(settings.lateFeeAmount);
+                const lateReceiptNo = await generateNextReceiptNumber(schoolId);
+                const banglaToday = todayDate.toLocaleString("bn-BD");
+                const banglaMonth = input.billingMonth
+                    ? new Date(0, input.billingMonth - 1).toLocaleString(
+                          "bn-BD",
+                          { month: "long" },
+                      )
+                    : "";
+
+                lateFeeCollection = await tx.feeCollection.create({
+                    data: {
+                        schoolId,
+                        studentId: input.studentId,
+                        academicYearId: input.academicYearId,
+                        feeStructureId: null,
+                        feeType: "FINE",
+                        billingMonth: input.billingMonth ?? null,
+                        billingYear: input.billingYear,
+                        amount: lateFeeAmount,
+                        discount: 0,
+                        // Human-readable reason in Bengali for the receipt
+                        waiverReason: `বিলম্ব ফি — ${banglaMonth} মাসের ${banglaToday} তারিখে পরিশোধ`,
+                        paidAmount: lateFeeAmount, // always fully paid at counter
+                        status: PaymentStatus.PAID,
+                        paymentMethod: input.paymentMethod ?? null,
+                        transactionId: null,
+                        receiptNo: lateReceiptNo,
+                        paidAt: new Date(),
+                        collectedBy,
+                    },
+                    select: feeCollectionSelect,
+                });
+            }
+
+            return {
+                collection: coerceDecimals(collection),
+                lateFeeCollection: lateFeeCollection
+                    ? coerceDecimals(lateFeeCollection)
+                    : null,
+                lateFeeCharged: shouldChargeLate,
+            };
+        });
+    },
+
+    // ════════════════════════════════════════════════════════════════
+    // UPDATE
+    // ════════════════════════════════════════════════════════════════
+
+    async update(
+        schoolId: string,
+        id: string,
+        collectedBy: string,
+        requesterRole: string, // from req.user.role — needed for waiver guard
+        input: UpdateFeeCollectionInput,
+    ) {
+        // ── 1. Fetch existing record ───────────────────────────────
+        const existing = await prisma.feeCollection.findFirst({
+            where: { id, schoolId },
+        });
+        if (!existing) throw new Error("FEE_COLLECTION_NOT_FOUND");
+
+        // ── 2. Block updates on already-WAIVED records ─────────────
+        // A waived fee is a closed record. The only allowed update is
+        // correcting the waiverReason note — amounts are frozen.
+        if (existing.status === PaymentStatus.WAIVED) {
+            const onlyUpdatingNote =
+                Object.keys(input).length === 1 &&
+                input.waiverReason !== undefined;
+            if (!onlyUpdatingNote) throw new Error("FEE_COLLECTION_WAIVED");
         }
 
+        // ── 3. Waiver / discount restriction ──────────────────────
+        // If applying a discount OR setting status to WAIVED, check
+        // whether school requires admin-level role for waivers.
+        // This is a business rule — checked in service, not route middleware,
+        // because the route cannot inspect the body before auth.
+        const isApplyingWaiver =
+            (input.discount !== undefined && Number(input.discount) > 0) ||
+            input.status === "WAIVED";
+
+        if (isApplyingWaiver) {
+            const settings = await getSchoolSettings(schoolId);
+
+            if (settings.waivingRequiresAdmin) {
+                const WAIVER_ROLES = [
+                    "SCHOOL_ADMIN",
+                    "PRINCIPAL",
+                    "SUPER_ADMIN",
+                ];
+                if (!WAIVER_ROLES.includes(requesterRole)) {
+                    throw new Error("WAIVER_REQUIRES_ADMIN");
+                }
+            }
+        }
+
+        // ── 4. Resolve final amounts ───────────────────────────────
+        // Use incoming value if provided, otherwise keep existing value.
+        const amount = Number(existing.amount); // amount is never updated — immutable after creation
+        const discount =
+            input.discount !== undefined
+                ? Number(input.discount)
+                : Number(existing.discount);
+        const paidAmount =
+            input.paidAmount !== undefined
+                ? Number(input.paidAmount)
+                : Number(existing.paidAmount);
+
+        // ── 5. Validate amounts ────────────────────────────────────
+        if (discount > amount) throw new Error("DISCOUNT_EXCEEDS_AMOUNT");
+
+        const effectiveAmount = amount - discount;
+        if (paidAmount > effectiveAmount)
+            throw new Error("PAID_AMOUNT_EXCEEDS_DUE");
+
+        // ── 6. Derive new status ───────────────────────────────────
+        const newStatus = deriveStatus(
+            amount,
+            discount,
+            paidAmount,
+            input.status as PaymentStatus | undefined,
+        );
+
+        // ── 7. Stamp paidAt on first payment transition ────────────
+        // Preserve existing paidAt if already set — do not overwrite
+        // with a later timestamp when updating a partial payment.
         const paidAt =
-            status === "PAID" || status === "PARTIAL" ? new Date() : null;
+            newStatus === PaymentStatus.PAID ||
+            newStatus === PaymentStatus.PARTIAL
+                ? (existing.paidAt ?? new Date())
+                : null;
 
-        // Generate receipt only when at least partially paid
-        const receiptNo = paidAmount > 0 ? generateReceiptNo() : null;
+        // ── 8. Generate receipt on first payment ───────────────────
+        // If the record was previously UNPAID (paidAmount was 0) and
+        // this update is recording the first payment, generate a receipt.
+        const wasUnpaid = Number(existing.paidAmount) === 0;
+        const isNowPaid = paidAmount > 0;
+        const needsReceipt = wasUnpaid && isNowPaid && !existing.receiptNo;
 
-        const collection = await prisma.feeCollection.create({
+        const receiptNo = needsReceipt
+            ? await generateNextReceiptNumber(schoolId)
+            : existing.receiptNo;
+
+        // ── 9. Save ───────────────────────────────────────────────
+        const updated = await prisma.feeCollection.update({
+            where: { id },
             data: {
-                schoolId,
-                studentId: input.studentId,
-                academicYearId: input.academicYearId,
-                feeStructureId: input.feeStructureId,
-                feeType: input.feeType,
-                billingMonth: input.billingMonth,
-                billingYear: input.billingYear,
-                amount: input.amount,
+                // amount is intentionally excluded — immutable after creation
                 discount,
-                waiverReason: input.waiverReason,
+                waiverReason: input.waiverReason ?? existing.waiverReason,
                 paidAmount,
-                status,
-                paymentMethod: input.paymentMethod,
-                transactionId: input.transactionId,
+                status: newStatus,
+                paymentMethod: input.paymentMethod ?? existing.paymentMethod,
+                transactionId: input.transactionId ?? existing.transactionId,
                 receiptNo,
                 paidAt,
                 collectedBy,
@@ -361,95 +608,7 @@ export const feeCollectionService = {
             select: feeCollectionSelect,
         });
 
-        return {
-            ...collection,
-            amount: Number(collection.amount),
-            discount: Number(collection.discount),
-            paidAmount: Number(collection.paidAmount),
-        };
-    },
-
-    async update(
-        schoolId: string,
-        id: string,
-        input: UpdateFeeCollectionInput,
-    ) {
-        const collection = await prisma.feeCollection.findFirst({
-            where: { id, schoolId },
-        });
-        if (!collection) throw new Error("FEE_COLLECTION_NOT_FOUND");
-
-        // Cannot update a WAIVED collection
-        if (collection.status === "WAIVED" && input.status !== "WAIVED") {
-            throw new Error("FEE_COLLECTION_WAIVED");
-        }
-
-        const currentAmount = Number(collection.amount);
-        const newDiscount =
-            input.discount !== undefined
-                ? input.discount
-                : Number(collection.discount);
-        const newPaidAmount =
-            input.paidAmount !== undefined
-                ? input.paidAmount
-                : Number(collection.paidAmount);
-
-        const effectiveAmount = currentAmount - newDiscount;
-
-        // Validate amounts
-        if (newDiscount > currentAmount)
-            throw new Error("DISCOUNT_EXCEEDS_AMOUNT");
-        if (newPaidAmount > effectiveAmount)
-            throw new Error("PAID_AMOUNT_EXCEEDS_DUE");
-
-        // Derive new status if amounts changed
-        let newStatus = input.status;
-        if (!newStatus) {
-            if (input.status === "WAIVED") {
-                newStatus = "WAIVED";
-            } else if (newPaidAmount <= 0) {
-                newStatus = "UNPAID";
-            } else if (newPaidAmount >= effectiveAmount) {
-                newStatus = "PAID";
-            } else {
-                newStatus = "PARTIAL";
-            }
-        }
-
-        // Stamp paidAt when transitioning to PAID
-        const paidAt =
-            (newStatus === "PAID" || newStatus === "PARTIAL") &&
-            collection.paidAt === null
-                ? new Date()
-                : collection.paidAt;
-
-        // Generate receipt if payment has now been recorded and no receipt exists
-        const receiptNo =
-            !collection.receiptNo && newPaidAmount > 0
-                ? generateReceiptNo()
-                : collection.receiptNo;
-
-        const updated = await prisma.feeCollection.update({
-            where: { id },
-            data: {
-                discount: newDiscount,
-                waiverReason: input.waiverReason,
-                paidAmount: newPaidAmount,
-                status: newStatus,
-                paymentMethod: input.paymentMethod,
-                transactionId: input.transactionId,
-                paidAt,
-                receiptNo,
-            },
-            select: feeCollectionSelect,
-        });
-
-        return {
-            ...updated,
-            amount: Number(updated.amount),
-            discount: Number(updated.discount),
-            paidAmount: Number(updated.paidAmount),
-        };
+        return coerceDecimals(updated);
     },
 
     // ── Due Report ─────────────────────────────────────────────
