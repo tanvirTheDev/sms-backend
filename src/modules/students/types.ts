@@ -92,15 +92,21 @@ export interface UpdateGuardianInput extends Partial<CreateGuardianInput> {}
 
 // ─── Student Attendance ─────────────────────────────────────────
 
+import { AttendanceMode } from "../../generated/prisma/enums";
+
+export type AttendanceSource = AttendanceMode;
+
 export interface AttendanceRecord {
     studentId: string;
     status: AttendanceStatus;
     note?: string;
+    arrivalTime?: string;
 }
 
 export interface BulkStudentAttendanceInput {
     sectionId: string;
     date: string;
+    source?: AttendanceSource; // defaults to "manual" if omitted
     records: AttendanceRecord[];
 }
 

@@ -10,25 +10,25 @@
 2. Receipt Number Generation - done 
 3. Late Fee                  - done 
 4. Fee Waiver Restriction    - done 
-5. Min-present-for-exam      -   
-6. Late Arrival Threshold    - 
-7. Attendance Mode           -
-8. SMS on Absence            -
-9. SMS Notification Triggers -
-10. Result Publish Mode      -
-11. Show GPA / Position on Result - 
-12. Library Config           -
-13. Transport Enabled        -
+5. Min-present-for-exam      - done 
+6. Late Arrival Threshold    - done         - stu-Attendance
+7. Attendance Mode           - done         - stu-Attendance
+8. SMS on Absence            - done         - stu-Attendance
+9. SMS Notification Triggers - done         - exam(Publish exam and schedul) - done 
+10. Result Publish Mode      - done         - exam service (Publish) 
+11. Show GPA / Position on Result - done    - exam 
+12. Library Config           -         - Library
+13. Transport Enabled        -         - Transport
 14. Portal Visibility Flags  -
 15. Branding                 -
 
 
 // system setting 
-1. Maintenance Mode   
-2. Trial Days / SMS Quota
-3. Plan Pricing & SMS Quotas
-4. Max Upload Size / Allowed File Types
-5. Storage Provider / CDN URL
+1. Maintenance Mode          -           - auth.middleware
+2. Trial Days / SMS Quota    -           - saas.service
+3. Plan Pricing & SMS Quotas             - sass.service
+4. Max Upload Size / Allowed File Types  - upload middleware
+5. Storage Provider / CDN URL            - upload service
 6. Performance Note 
 
 

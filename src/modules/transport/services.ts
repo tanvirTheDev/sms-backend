@@ -48,9 +48,28 @@ const assignmentSelect = {
     createdAt: true,
 } as const;
 
+// ─── Transport settings ──────────────────────────────────────────
+// Same pattern as attendance/library: one settings read per call,
+// fallback matches the Prisma @default so a missing SchoolSettings
+// row never breaks the flow.
+
+async function getTransportSettings(schoolId: string) {
+    const settings = await prisma.schoolSettings.findUnique({
+        where: { schoolId },
+        select: { transportEnabled: true },
+    });
+
+    return {
+        transportEnabled: settings?.transportEnabled ?? false,
+    };
+}
+
 // ══════════════════════════════════════════════════════════════
 // VEHICLE SERVICE
 // ══════════════════════════════════════════════════════════════
+// Not gated by transportEnabled — admins need to be able to set up
+// the fleet before flipping the module on, same reasoning as
+// libraryBookService not being gated by libraryEnabled.
 
 export const vehicleService = {
     async list(schoolId: string, query: ListVehiclesQuery) {
@@ -167,6 +186,7 @@ export const vehicleService = {
 // ══════════════════════════════════════════════════════════════
 // TRANSPORT ROUTE SERVICE
 // ══════════════════════════════════════════════════════════════
+// Also not gated — same reasoning as vehicleService above.
 
 export const transportRouteService = {
     async list(schoolId: string, query: ListTransportRoutesQuery) {
@@ -236,13 +256,11 @@ export const transportRouteService = {
     },
 
     async create(schoolId: string, input: CreateTransportRouteInput) {
-        // Validate vehicle belongs to this school
         const vehicle = await prisma.vehicle.findFirst({
             where: { id: input.vehicleId, schoolId },
         });
         if (!vehicle) throw new Error("VEHICLE_NOT_FOUND");
 
-        // Unique route name per school
         const existing = await prisma.transportRoute.findUnique({
             where: { schoolId_name: { schoolId, name: input.name } },
         });
@@ -307,6 +325,12 @@ export const transportRouteService = {
 // ══════════════════════════════════════════════════════════════
 // TRANSPORT ASSIGNMENT SERVICE
 // ══════════════════════════════════════════════════════════════
+// ── 13. Transport enabled ───────────────────────────────────────
+// This is the actual "use" of the transport module — assigning a
+// student to a route/vehicle. Gated here: a school that has
+// transportEnabled = false can still keep its fleet/route data
+// around (e.g. seasonal suspension) without losing it, it just
+// can't create new assignments while disabled.
 
 export const transportAssignmentService = {
     async list(schoolId: string, query: ListTransportAssignmentsQuery) {
@@ -363,30 +387,30 @@ export const transportAssignmentService = {
     async create(schoolId: string, input: CreateTransportAssignmentInput) {
         const { studentId, routeId, academicYearId, stopName } = input;
 
-        // Validate student belongs to school
+        const settings = await getTransportSettings(schoolId);
+        if (!settings.transportEnabled) throw new Error("TRANSPORT_DISABLED");
+
         const student = await prisma.student.findFirst({
             where: { id: studentId, schoolId },
         });
         if (!student) throw new Error("STUDENT_NOT_FOUND");
 
-        // Validate route belongs to school
         const route = await prisma.transportRoute.findFirst({
             where: { id: routeId, schoolId },
         });
         if (!route) throw new Error("ROUTE_NOT_FOUND");
 
-        // Validate academic year belongs to school
+        if (!route.isActive) throw new Error("ROUTE_INACTIVE");
+
         const academicYear = await prisma.academicYear.findFirst({
             where: { id: academicYearId, schoolId },
         });
         if (!academicYear) throw new Error("ACADEMIC_YEAR_NOT_FOUND");
 
-        // Validate stopName is one of the route's defined stops
         if (!route.stops.includes(stopName)) {
             throw new Error("INVALID_STOP_NAME");
         }
 
-        // studentId is unique on TransportAssignment — one active assignment per student
         const existing = await prisma.transportAssignment.findUnique({
             where: { studentId },
         });
@@ -401,6 +425,9 @@ export const transportAssignmentService = {
     },
 
     async delete(schoolId: string, id: string) {
+        // Deletion (unassigning) is intentionally NOT gated by
+        // transportEnabled — if a school disables transport mid-year,
+        // admins must still be able to remove stale assignments.
         const assignment = await prisma.transportAssignment.findFirst({
             where: { id, route: { schoolId } },
         });

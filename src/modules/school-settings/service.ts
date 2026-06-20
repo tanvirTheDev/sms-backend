@@ -4,6 +4,7 @@ import { Decimal } from "@prisma/client/runtime/client";
 import { prisma } from "../../lib/prisma";
 import type { UpdateSchoolSettingsInput, ResetCounterInput } from "./schema";
 import type { SchoolSettingsResponse, SchoolCounterResponse } from "./types";
+import { CounterType } from "../../generated/prisma/enums";
 
 // ─── Helpers ───────────────────────────────────────────────────
 
