@@ -72,10 +72,12 @@ function generateOtp(): string {
 }
 
 async function buildProfile(user: any): Promise<UserProfileResponse> {
-    const staff = await prisma.staff.findFirst({
-        where: { userId: user.id },
-        select: { id: true },
-    });
+    const [staff, student] = await Promise.all([
+        prisma.staff.findFirst({ where: { userId: user.id }, select: { id: true } }),
+        user.role === "STUDENT"
+            ? prisma.student.findFirst({ where: { userId: user.id }, select: { id: true } })
+            : Promise.resolve(null),
+    ]);
     return {
         id: user.id,
         phone: user.phone,
@@ -83,6 +85,7 @@ async function buildProfile(user: any): Promise<UserProfileResponse> {
         role: user.role,
         schoolId: user.schoolId ?? null,
         staffId: staff?.id ?? null,
+        studentId: student?.id ?? null,
         isActive: user.isActive,
         isVerified: user.isVerified,
     };
