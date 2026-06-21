@@ -1,7 +1,8 @@
 /** @format */
 
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+
 import type {
     SubscriptionListFilters,
     SubscriptionListResult,
@@ -9,9 +10,63 @@ import type {
     UpdateSubscriptionInput,
     CreateBillingRecordInput,
     PlatformDashboardStats,
+    PlanPricing,
     Subscription,
     BillingRecord,
-} from "./types.ts";
+} from "./types.js";
+
+const SYSTEM_SETTINGS_ID = "SYSTEM";
+
+function addDays(date: Date, days: number): Date {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+
+// SystemSettings is a platform-wide singleton (id is always "SYSTEM").
+// All its fields have @default values in the schema, so if the row
+// hasn't been seeded yet we create it on first read rather than
+// forcing a separate migration-time seed step.
+async function getSystemSettings() {
+    const existing = await prisma.systemSettings.findUnique({
+        where: { id: SYSTEM_SETTINGS_ID },
+    });
+
+    if (existing) {
+        return existing;
+    }
+
+    return prisma.systemSettings.create({
+        data: { id: SYSTEM_SETTINGS_ID },
+    });
+}
+
+// ─── Plan Pricing ───────────────────────────────────────────────
+
+function planPricingFromSettings(
+    settings: Awaited<ReturnType<typeof getSystemSettings>>,
+): PlanPricing {
+    return {
+        BASIC: {
+            price: Number(settings.basicPlanMonthlyPrice),
+            sms: settings.basicPlanSmsQuota,
+        },
+        STANDARD: {
+            price: Number(settings.standardPlanMonthlyPrice),
+            sms: settings.standardPlanSmsQuota,
+        },
+        PREMIUM: {
+            price: Number(settings.premiumPlanMonthlyPrice),
+            sms: settings.premiumPlanSmsQuota,
+        },
+    };
+}
+
+async function getPlanPricing(): Promise<PlanPricing> {
+    const settings = await getSystemSettings();
+    return planPricingFromSettings(settings);
+}
+
 // ─── Subscriptions ──────────────────────────────────────────────
 
 async function listSubscriptions(
@@ -66,14 +121,43 @@ async function createSubscription(
         throw new AppError("SUBSCRIPTION_ALREADY_EXISTS", 409);
     }
 
+    const settings = await getSystemSettings();
+    const today = new Date();
+
+    let amount = input.amount;
+    let smsQuota = input.smsQuota;
+    let startDate = input.startDate;
+    let endDate = input.endDate;
+
+    if (input.plan === "TRIAL") {
+        // Trials are platform-provisioned: free, fixed length, fixed quota.
+        // Caller-supplied amount/smsQuota/dates are ignored for TRIAL so a
+        // school can't be granted an extended or paid "trial" by mistake.
+        amount = 0;
+        smsQuota = settings.trialSmsQuota;
+        startDate = startDate ?? today;
+        endDate = addDays(startDate, settings.trialDays);
+    } else {
+        // Paid plans: use SystemSettings pricing as the default, but allow
+        // explicit overrides for negotiated/discounted deals (see `note`
+        // field — sales note / custom deal memo).
+        const planPricing =
+            planPricingFromSettings(settings)[input.plan as keyof PlanPricing];
+
+        amount = amount ?? planPricing.price;
+        smsQuota = smsQuota ?? planPricing.sms;
+        startDate = startDate ?? today;
+        endDate = endDate ?? addDays(startDate, 30);
+    }
+
     return prisma.subscription.create({
         data: {
             schoolId: input.schoolId,
             plan: input.plan,
-            smsQuota: input.smsQuota,
-            startDate: input.startDate,
-            endDate: input.endDate,
-            amount: input.amount,
+            smsQuota,
+            startDate,
+            endDate,
+            amount,
             discountAmount: input.discountAmount,
             note: input.note,
         },
@@ -199,6 +283,7 @@ async function getPlatformDashboard(): Promise<PlatformDashboardStats> {
 }
 
 export const saasService = {
+    getPlanPricing,
     listSubscriptions,
     createSubscription,
     updateSubscription,

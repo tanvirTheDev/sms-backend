@@ -43,29 +43,7 @@ export function assertPortalAccess(
 
 
 
-2. Trial Days / SMS Quota
-Where: saas.service.ts → createSubscription()
-tsconst pricing = await getPlanPricing();
-await prisma.subscription.create({
-  data: {
-    schoolId,
-    plan: 'TRIAL',
-    smsQuota: pricing.trialSmsQuota,
-    startDate: today,
-    endDate: addDays(today, pricing.trialDays),
-    amount: 0,
-  }
-});
 
-3. Plan Pricing & SMS Quotas
-Where: saas.service.ts → createSubscription() and a public GET /saas/plans endpoint
-ts// GET /saas/plans — shown on pricing page / onboarding
-const pricing = await getPlanPricing();
-return {
-  BASIC:    { price: pricing.basicPlanMonthlyPrice,    sms: pricing.basicPlanSmsQuota },
-  STANDARD: { price: pricing.standardPlanMonthlyPrice, sms: pricing.standardPlanSmsQuota },
-  PREMIUM:  { price: pricing.premiumPlanMonthlyPrice,  sms: pricing.premiumPlanSmsQuota },
-};
 5. Storage Provider / CDN URL
 Where: upload.service.ts — when saving files (photos, certificates, attachments)
 tsconst { storageProvider, cdnBaseUrl } = await getSystemSettings();

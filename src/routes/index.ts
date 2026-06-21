@@ -64,6 +64,7 @@ import { examRouter, studentResultCardRouter } from "../modules/exam/routes";
 
 import schoolSettingsRouter from "../modules/school-settings/routes";
 import systemSettingsRouter from "../modules/system-settings/routes";
+import saasRouter from "../modules/saas/routes";
 
 const router = Router({ mergeParams: true });
 
@@ -158,9 +159,6 @@ router.use(
     "/schools/:schoolId/transport/assignments",
     transportAssignmentRouter,
 );
-/* -------------------------------------------------------------------------- */
-/*                                   TODOs                                    */
-/* -------------------------------------------------------------------------- */
 
 /* -------------------------------------------------------------------------- */
 /*                                   EXAMS                                    */
@@ -182,6 +180,10 @@ router.use("/schools/:schoolId/payments", schoolPaymentRouter);
 router.use("/schools/:schoolId/settings", schoolSettingsRouter);
 router.use("/system/settings", systemSettingsRouter);
 
+/* -------------------------------------------------------------------------- */
+/*                                   TODOs                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/saas", saasRouter);
 // TODO: Board Exams
 // TODO: Gallery
 // TODO: SaaS Features

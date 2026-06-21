@@ -33,9 +33,9 @@ export interface CreateSubscriptionInput {
     schoolId: string;
     plan: SubscriptionPlan;
     smsQuota?: number;
-    startDate: Date;
-    endDate: Date;
-    amount: number;
+    startDate?: Date;
+    endDate?: Date;
+    amount?: number;
     discountAmount?: number;
     note?: string;
 }
@@ -61,6 +61,23 @@ export interface CreateBillingRecordInput {
     paidAt?: Date;
     periodStart: Date;
     periodEnd: Date;
+}
+
+// One entry per paid plan tier — TRIAL is intentionally excluded since it
+// has no price and is provisioned via trialDays/trialSmsQuota instead.
+export interface PlanPricingEntry {
+    price: number;
+    sms: number;
+}
+
+export type PlanPricing = Record<
+    "BASIC" | "STANDARD" | "PREMIUM",
+    PlanPricingEntry
+>;
+
+export interface TrialPricing {
+    trialDays: number;
+    trialSmsQuota: number;
 }
 
 export interface PlatformDashboardStats {

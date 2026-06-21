@@ -1,6 +1,7 @@
 /** @format */
 
 import type { Request, Response } from "express";
+
 import {
     listSubscriptionsSchema,
     createSubscriptionSchema,
@@ -140,6 +141,18 @@ async function getPlatformDashboard(_req: Request, res: Response) {
     }
 }
 
+// ─── GET /saas/plans ────────────────────────────────────────────────
+// Public — no auth. Shown on the pricing page / onboarding flow before
+// a school has an account, so this must not require a Bearer token.
+async function getPlans(_req: Request, res: Response) {
+    try {
+        const pricing = await saasService.getPlanPricing();
+        return res.status(200).json({ success: true, data: pricing });
+    } catch (err) {
+        return handleError(res, err);
+    }
+}
+
 export const saasController = {
     createSubscription,
     listSubscriptions,
@@ -147,4 +160,5 @@ export const saasController = {
     getBillingHistory,
     createBillingRecord,
     getPlatformDashboard,
+    getPlans,
 };

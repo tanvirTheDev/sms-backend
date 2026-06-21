@@ -43,20 +43,23 @@ export const subscriptionListQuerySchema = z.object({
 
 // ── Body: Subscription ────────────────────────────────────────
 // Base object kept refinement-free so `.partial()` works for PATCH.
+// startDate/endDate/amount are optional here because for create,
+// the service layer derives sane defaults from SystemSettings
+// pricing (see saasService.createSubscription) when omitted.
 const subscriptionBaseBody = z.object({
     schoolId: z.string().min(1, "schoolId is required"),
     plan: subscriptionPlanEnum,
     status: subscriptionStatusEnum.optional(),
     smsQuota: z.coerce.number().int().positive().optional(),
-    startDate: z.coerce.date(),
-    endDate: z.coerce.date(),
-    amount: z.coerce.number().positive("amount must be greater than 0"),
+    startDate: z.coerce.date().optional(),
+    endDate: z.coerce.date().optional(),
+    amount: z.coerce.number().min(0, "amount cannot be negative").optional(),
     discountAmount: z.coerce.number().min(0).optional(),
     note: z.string().max(1000).optional(),
 });
 
 export const createSubscriptionBodySchema = subscriptionBaseBody.refine(
-    (data) => data.endDate > data.startDate,
+    (data) => !data.startDate || !data.endDate || data.endDate > data.startDate,
     {
         error: "endDate must be after startDate",
         path: ["endDate"],
@@ -119,6 +122,8 @@ export const createBillingRecordSchema = z.object({
     params: subscriptionIdParamSchema,
     body: createBillingRecordBodySchema,
 });
+
+export const getPlansSchema = z.object({});
 
 export type CreateSubscriptionBody = z.infer<
     typeof createSubscriptionBodySchema
