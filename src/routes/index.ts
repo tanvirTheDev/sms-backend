@@ -60,6 +60,11 @@ import {
 } from "../modules/payments/routes";
 import { examRouter, studentResultCardRouter } from "../modules/exam/routes";
 
+//settings
+
+import schoolSettingsRouter from "../modules/school-settings/routes";
+import systemSettingsRouter from "../modules/system-settings/routes";
+
 const router = Router({ mergeParams: true });
 
 /* -------------------------------------------------------------------------- */
@@ -170,15 +175,12 @@ router.use("/schools/:schoolId/students/:studentId", studentResultCardRouter);
 router.use("/payments", publicPaymentRouter);
 router.use("/schools/:schoolId/payments", schoolPaymentRouter);
 
-// router.use("/schools/:schoolId/exam-schedules", examScheduleRouter);
-// router.use(
-//     "/schools/:schoolId/exam-schedules/:examScheduleId/results",
-//     examResultRouter,
-// );
-// router.use(
-//     "/schools/:schoolId/students/:studentId/results",
-//     studentResultRouter,
-// );
+/* -------------------------------------------------------------------------- */
+/*                                   SETTINGS                                    */
+/* -------------------------------------------------------------------------- */
+
+router.use("/schools/:schoolId/settings", schoolSettingsRouter);
+router.use("/system/settings", systemSettingsRouter);
 
 // TODO: Board Exams
 // TODO: Gallery

@@ -37,9 +37,43 @@ const issueSelect = {
     finePaid: true,
 } as const;
 
+// ─── Library settings ────────────────────────────────────────────
+// Mirrors the pattern in attendance.service.ts: one settings read
+// per call, with safe fallbacks matching the Prisma @default values
+// so a missing SchoolSettings row never breaks the flow.
+
+async function getLibrarySettings(schoolId: string) {
+    const settings = await prisma.schoolSettings.findUnique({
+        where: { schoolId },
+        select: {
+            libraryEnabled: true,
+            maxBooksPerStudent: true,
+            maxIssueDays: true,
+            libraryFinePerDay: true,
+        },
+    });
+
+    return {
+        libraryEnabled: settings?.libraryEnabled ?? true,
+        maxBooksPerStudent: settings?.maxBooksPerStudent ?? 2,
+        maxIssueDays: settings?.maxIssueDays ?? 14,
+        libraryFinePerDay:
+            settings?.libraryFinePerDay ?? new Prisma.Decimal(2.0),
+    };
+}
+
+function daysBetween(from: Date, to: Date): number {
+    const ms = to.setHours(0, 0, 0, 0) - new Date(from).setHours(0, 0, 0, 0);
+    return Math.floor(ms / (1000 * 60 * 60 * 24));
+}
+
 // ══════════════════════════════════════════════════════════════
 // LIBRARY BOOK SERVICE
 // ══════════════════════════════════════════════════════════════
+// Catalog management (create/update/delete books) is intentionally
+// NOT gated by libraryEnabled — admins need to be able to build out
+// the catalog before flipping the module on. libraryEnabled only
+// gates the borrowing flow, in libraryIssueService below.
 
 export const libraryBookService = {
     async list(schoolId: string, query: ListLibraryBooksQuery) {
@@ -102,7 +136,6 @@ export const libraryBookService = {
         const totalCopies = input.totalCopies ?? 1;
         const availableCopies = input.availableCopies ?? totalCopies;
 
-        // Enforce uniqueness on (schoolId, isbn) when isbn is provided
         if (input.isbn) {
             const existing = await prisma.libraryBook.findUnique({
                 where: { schoolId_isbn: { schoolId, isbn: input.isbn } },
@@ -131,7 +164,6 @@ export const libraryBookService = {
         });
         if (!book) throw new Error("BOOK_NOT_FOUND");
 
-        // If isbn is changing, check uniqueness
         if (input.isbn && input.isbn !== book.isbn) {
             const existing = await prisma.libraryBook.findUnique({
                 where: { schoolId_isbn: { schoolId, isbn: input.isbn } },
@@ -139,7 +171,6 @@ export const libraryBookService = {
             if (existing) throw new Error("ISBN_CONFLICT");
         }
 
-        // Validate totalCopies/availableCopies consistency against current values
         const newTotal = input.totalCopies ?? book.totalCopies;
         const newAvailable = input.availableCopies ?? book.availableCopies;
         if (newAvailable > newTotal) {
@@ -159,7 +190,6 @@ export const libraryBookService = {
         });
         if (!book) throw new Error("BOOK_NOT_FOUND");
 
-        // Guard: cannot delete a book that still has unreturned issues
         const activeIssues = await prisma.libraryIssue.count({
             where: { bookId: id, returnedAt: null },
         });
@@ -200,7 +230,6 @@ export const libraryIssueService = {
         }
 
         if (isOverdue) {
-            // Overdue = not returned and dueDate has passed
             where.returnedAt = null;
             where.dueDate = { lt: new Date() };
         }
@@ -249,8 +278,17 @@ export const libraryIssueService = {
         return { ...issue, fine: Number(issue.fine) };
     },
 
+    // ── 12. Library config ──────────────────────────────────────
+    // libraryEnabled gates the whole borrowing flow. maxBooksPerStudent
+    // caps concurrent active issues. dueDate now derives from
+    // maxIssueDays by default rather than trusting client input — if
+    // the caller does pass a dueDate (e.g. a librarian override), it's
+    // still validated against the configured ceiling.
     async create(schoolId: string, input: CreateLibraryIssueInput) {
-        const { bookId, studentId, dueDate } = input;
+        const { bookId, studentId } = input;
+
+        const settings = await getLibrarySettings(schoolId);
+        if (!settings.libraryEnabled) throw new Error("LIBRARY_DISABLED");
 
         const book = await prisma.libraryBook.findFirst({
             where: { id: bookId, schoolId },
@@ -264,12 +302,28 @@ export const libraryIssueService = {
 
         if (book.availableCopies <= 0) throw new Error("BOOK_NOT_AVAILABLE");
 
-        if (dueDate <= new Date()) {
-            throw new Error("INVALID_DUE_DATE");
+        const activeIssues = await prisma.libraryIssue.count({
+            where: { studentId, returnedAt: null },
+        });
+        if (activeIssues >= settings.maxBooksPerStudent) {
+            throw new Error("BOOK_LIMIT_REACHED");
         }
 
-        // Prevent issuing the same book to the same student twice
-        // while they still have an unreturned copy
+        const issuedAt = new Date();
+        const maxDueDate = new Date(issuedAt);
+        maxDueDate.setDate(maxDueDate.getDate() + settings.maxIssueDays);
+
+        let dueDate: Date;
+        if (input.dueDate) {
+            if (input.dueDate <= issuedAt) throw new Error("INVALID_DUE_DATE");
+            if (input.dueDate > maxDueDate) {
+                throw new Error("DUE_DATE_EXCEEDS_MAX_ISSUE_DAYS");
+            }
+            dueDate = input.dueDate;
+        } else {
+            dueDate = maxDueDate;
+        }
+
         const existingActive = await prisma.libraryIssue.findFirst({
             where: { bookId, studentId, returnedAt: null },
         });
@@ -277,7 +331,7 @@ export const libraryIssueService = {
 
         const [issue] = await prisma.$transaction([
             prisma.libraryIssue.create({
-                data: { bookId, studentId, dueDate },
+                data: { bookId, studentId, issuedAt, dueDate },
                 select: issueSelect,
             }),
             prisma.libraryBook.update({
@@ -292,6 +346,11 @@ export const libraryIssueService = {
         return { ...issue, fine: Number(issue.fine) };
     },
 
+    // ── 12. Library config ──────────────────────────────────────
+    // Fine is now computed from libraryFinePerDay × overdue days
+    // rather than trusting a client-supplied `fine` value. A caller
+    // can still pass `input.fine` to override (e.g. admin waiver/
+    // manual adjustment), but the default path is auto-calculated.
     async returnBook(
         schoolId: string,
         id: string,
@@ -304,6 +363,19 @@ export const libraryIssueService = {
         if (!issue) throw new Error("ISSUE_NOT_FOUND");
         if (issue.returnedAt) throw new Error("ISSUE_ALREADY_RETURNED");
 
+        const settings = await getLibrarySettings(schoolId);
+        const returnedAt = new Date();
+
+        const overdueDays = Math.max(0, daysBetween(issue.dueDate, returnedAt));
+        const calculatedFine = new Prisma.Decimal(overdueDays).times(
+            settings.libraryFinePerDay,
+        );
+
+        const fine =
+            input.fine !== undefined
+                ? new Prisma.Decimal(input.fine)
+                : calculatedFine;
+
         const { book } = issue;
         const newAvailable = book.availableCopies + 1;
 
@@ -311,8 +383,8 @@ export const libraryIssueService = {
             prisma.libraryIssue.update({
                 where: { id },
                 data: {
-                    returnedAt: new Date(),
-                    fine: input.fine,
+                    returnedAt,
+                    fine,
                     finePaid: input.finePaid ?? false,
                 },
                 select: issueSelect,
@@ -321,14 +393,12 @@ export const libraryIssueService = {
                 where: { id: book.id },
                 data: {
                     availableCopies: { increment: 1 },
-                    // Restore AVAILABLE status only if the book wasn't
-                    // marked LOST / DAMAGED / WITHDRAWN in the meantime
                     ...(book.status === "ISSUED" &&
                         newAvailable > 0 && { status: "AVAILABLE" }),
                 },
             }),
         ]);
 
-        return { ...updated, fine: Number(updated.fine) };
+        return { ...updated, fine: Number(updated.fine), overdueDays };
     },
 };

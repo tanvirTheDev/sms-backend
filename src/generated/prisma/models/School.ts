@@ -421,6 +421,8 @@ export type SchoolWhereInput = {
   campuses?: Prisma.CampusListRelationFilter
   galleryAlbums?: Prisma.GalleryAlbumListRelationFilter
   paymentSessions?: Prisma.PaymentSessionListRelationFilter
+  schoolSettings?: Prisma.XOR<Prisma.SchoolSettingsNullableScalarRelationFilter, Prisma.SchoolSettingsWhereInput> | null
+  schoolCounters?: Prisma.SchoolCounterListRelationFilter
 }
 
 export type SchoolOrderByWithRelationInput = {
@@ -473,6 +475,8 @@ export type SchoolOrderByWithRelationInput = {
   campuses?: Prisma.CampusOrderByRelationAggregateInput
   galleryAlbums?: Prisma.GalleryAlbumOrderByRelationAggregateInput
   paymentSessions?: Prisma.PaymentSessionOrderByRelationAggregateInput
+  schoolSettings?: Prisma.SchoolSettingsOrderByWithRelationInput
+  schoolCounters?: Prisma.SchoolCounterOrderByRelationAggregateInput
 }
 
 export type SchoolWhereUniqueInput = Prisma.AtLeast<{
@@ -528,6 +532,8 @@ export type SchoolWhereUniqueInput = Prisma.AtLeast<{
   campuses?: Prisma.CampusListRelationFilter
   galleryAlbums?: Prisma.GalleryAlbumListRelationFilter
   paymentSessions?: Prisma.PaymentSessionListRelationFilter
+  schoolSettings?: Prisma.XOR<Prisma.SchoolSettingsNullableScalarRelationFilter, Prisma.SchoolSettingsWhereInput> | null
+  schoolCounters?: Prisma.SchoolCounterListRelationFilter
 }, "id" | "slug" | "eiin" | "banbisCode">
 
 export type SchoolOrderByWithAggregationInput = {
@@ -650,6 +656,8 @@ export type SchoolCreateInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateInput = {
@@ -702,6 +710,8 @@ export type SchoolUncheckedCreateInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUpdateInput = {
@@ -754,6 +764,8 @@ export type SchoolUpdateInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateInput = {
@@ -806,6 +818,8 @@ export type SchoolUncheckedUpdateInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateManyInput = {
@@ -1332,6 +1346,34 @@ export type SchoolUpdateOneRequiredWithoutGalleryAlbumsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SchoolUpdateToOneWithWhereWithoutGalleryAlbumsInput, Prisma.SchoolUpdateWithoutGalleryAlbumsInput>, Prisma.SchoolUncheckedUpdateWithoutGalleryAlbumsInput>
 }
 
+export type SchoolCreateNestedOneWithoutSchoolSettingsInput = {
+  create?: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolSettingsInput, Prisma.SchoolUncheckedCreateWithoutSchoolSettingsInput>
+  connectOrCreate?: Prisma.SchoolCreateOrConnectWithoutSchoolSettingsInput
+  connect?: Prisma.SchoolWhereUniqueInput
+}
+
+export type SchoolUpdateOneRequiredWithoutSchoolSettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolSettingsInput, Prisma.SchoolUncheckedCreateWithoutSchoolSettingsInput>
+  connectOrCreate?: Prisma.SchoolCreateOrConnectWithoutSchoolSettingsInput
+  upsert?: Prisma.SchoolUpsertWithoutSchoolSettingsInput
+  connect?: Prisma.SchoolWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SchoolUpdateToOneWithWhereWithoutSchoolSettingsInput, Prisma.SchoolUpdateWithoutSchoolSettingsInput>, Prisma.SchoolUncheckedUpdateWithoutSchoolSettingsInput>
+}
+
+export type SchoolCreateNestedOneWithoutSchoolCountersInput = {
+  create?: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolCountersInput, Prisma.SchoolUncheckedCreateWithoutSchoolCountersInput>
+  connectOrCreate?: Prisma.SchoolCreateOrConnectWithoutSchoolCountersInput
+  connect?: Prisma.SchoolWhereUniqueInput
+}
+
+export type SchoolUpdateOneRequiredWithoutSchoolCountersNestedInput = {
+  create?: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolCountersInput, Prisma.SchoolUncheckedCreateWithoutSchoolCountersInput>
+  connectOrCreate?: Prisma.SchoolCreateOrConnectWithoutSchoolCountersInput
+  upsert?: Prisma.SchoolUpsertWithoutSchoolCountersInput
+  connect?: Prisma.SchoolWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SchoolUpdateToOneWithWhereWithoutSchoolCountersInput, Prisma.SchoolUpdateWithoutSchoolCountersInput>, Prisma.SchoolUncheckedUpdateWithoutSchoolCountersInput>
+}
+
 export type SchoolCreateWithoutSubjectsInput = {
   id?: string
   name: string
@@ -1381,6 +1423,8 @@ export type SchoolCreateWithoutSubjectsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutSubjectsInput = {
@@ -1432,6 +1476,8 @@ export type SchoolUncheckedCreateWithoutSubjectsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutSubjectsInput = {
@@ -1499,6 +1545,8 @@ export type SchoolUpdateWithoutSubjectsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutSubjectsInput = {
@@ -1550,6 +1598,8 @@ export type SchoolUncheckedUpdateWithoutSubjectsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutBoardExamConfigsInput = {
@@ -1601,6 +1651,8 @@ export type SchoolCreateWithoutBoardExamConfigsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutBoardExamConfigsInput = {
@@ -1652,6 +1704,8 @@ export type SchoolUncheckedCreateWithoutBoardExamConfigsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutBoardExamConfigsInput = {
@@ -1719,6 +1773,8 @@ export type SchoolUpdateWithoutBoardExamConfigsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutBoardExamConfigsInput = {
@@ -1770,6 +1826,8 @@ export type SchoolUncheckedUpdateWithoutBoardExamConfigsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutNoticesInput = {
@@ -1821,6 +1879,8 @@ export type SchoolCreateWithoutNoticesInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutNoticesInput = {
@@ -1872,6 +1932,8 @@ export type SchoolUncheckedCreateWithoutNoticesInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutNoticesInput = {
@@ -1939,6 +2001,8 @@ export type SchoolUpdateWithoutNoticesInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutNoticesInput = {
@@ -1990,6 +2054,8 @@ export type SchoolUncheckedUpdateWithoutNoticesInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutCircularsInput = {
@@ -2041,6 +2107,8 @@ export type SchoolCreateWithoutCircularsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutCircularsInput = {
@@ -2092,6 +2160,8 @@ export type SchoolUncheckedCreateWithoutCircularsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutCircularsInput = {
@@ -2159,6 +2229,8 @@ export type SchoolUpdateWithoutCircularsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutCircularsInput = {
@@ -2210,6 +2282,8 @@ export type SchoolUncheckedUpdateWithoutCircularsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutSmsLogsInput = {
@@ -2261,6 +2335,8 @@ export type SchoolCreateWithoutSmsLogsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutSmsLogsInput = {
@@ -2312,6 +2388,8 @@ export type SchoolUncheckedCreateWithoutSmsLogsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutSmsLogsInput = {
@@ -2379,6 +2457,8 @@ export type SchoolUpdateWithoutSmsLogsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutSmsLogsInput = {
@@ -2430,6 +2510,8 @@ export type SchoolUncheckedUpdateWithoutSmsLogsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutSubscriptionInput = {
@@ -2481,6 +2563,8 @@ export type SchoolCreateWithoutSubscriptionInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutSubscriptionInput = {
@@ -2532,6 +2616,8 @@ export type SchoolUncheckedCreateWithoutSubscriptionInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutSubscriptionInput = {
@@ -2599,6 +2685,8 @@ export type SchoolUpdateWithoutSubscriptionInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutSubscriptionInput = {
@@ -2650,6 +2738,8 @@ export type SchoolUncheckedUpdateWithoutSubscriptionInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutFeeStructuresInput = {
@@ -2701,6 +2791,8 @@ export type SchoolCreateWithoutFeeStructuresInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutFeeStructuresInput = {
@@ -2752,6 +2844,8 @@ export type SchoolUncheckedCreateWithoutFeeStructuresInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutFeeStructuresInput = {
@@ -2819,6 +2913,8 @@ export type SchoolUpdateWithoutFeeStructuresInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutFeeStructuresInput = {
@@ -2870,6 +2966,8 @@ export type SchoolUncheckedUpdateWithoutFeeStructuresInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutFeeCollectionsInput = {
@@ -2921,6 +3019,8 @@ export type SchoolCreateWithoutFeeCollectionsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutFeeCollectionsInput = {
@@ -2972,6 +3072,8 @@ export type SchoolUncheckedCreateWithoutFeeCollectionsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutFeeCollectionsInput = {
@@ -3039,6 +3141,8 @@ export type SchoolUpdateWithoutFeeCollectionsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutFeeCollectionsInput = {
@@ -3090,6 +3194,8 @@ export type SchoolUncheckedUpdateWithoutFeeCollectionsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutExpensesInput = {
@@ -3141,6 +3247,8 @@ export type SchoolCreateWithoutExpensesInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutExpensesInput = {
@@ -3192,6 +3300,8 @@ export type SchoolUncheckedCreateWithoutExpensesInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutExpensesInput = {
@@ -3259,6 +3369,8 @@ export type SchoolUpdateWithoutExpensesInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutExpensesInput = {
@@ -3310,6 +3422,8 @@ export type SchoolUncheckedUpdateWithoutExpensesInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutLibraryBooksInput = {
@@ -3361,6 +3475,8 @@ export type SchoolCreateWithoutLibraryBooksInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutLibraryBooksInput = {
@@ -3412,6 +3528,8 @@ export type SchoolUncheckedCreateWithoutLibraryBooksInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutLibraryBooksInput = {
@@ -3479,6 +3597,8 @@ export type SchoolUpdateWithoutLibraryBooksInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutLibraryBooksInput = {
@@ -3530,6 +3650,8 @@ export type SchoolUncheckedUpdateWithoutLibraryBooksInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutVehiclesInput = {
@@ -3581,6 +3703,8 @@ export type SchoolCreateWithoutVehiclesInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutVehiclesInput = {
@@ -3632,6 +3756,8 @@ export type SchoolUncheckedCreateWithoutVehiclesInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutVehiclesInput = {
@@ -3699,6 +3825,8 @@ export type SchoolUpdateWithoutVehiclesInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutVehiclesInput = {
@@ -3750,6 +3878,8 @@ export type SchoolUncheckedUpdateWithoutVehiclesInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutRoutesInput = {
@@ -3801,6 +3931,8 @@ export type SchoolCreateWithoutRoutesInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutRoutesInput = {
@@ -3852,6 +3984,8 @@ export type SchoolUncheckedCreateWithoutRoutesInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutRoutesInput = {
@@ -3919,6 +4053,8 @@ export type SchoolUpdateWithoutRoutesInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutRoutesInput = {
@@ -3970,6 +4106,8 @@ export type SchoolUncheckedUpdateWithoutRoutesInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutPaymentSessionsInput = {
@@ -4021,6 +4159,8 @@ export type SchoolCreateWithoutPaymentSessionsInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutSchoolInput
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutPaymentSessionsInput = {
@@ -4072,6 +4212,8 @@ export type SchoolUncheckedCreateWithoutPaymentSessionsInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSchoolInput
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutPaymentSessionsInput = {
@@ -4139,6 +4281,8 @@ export type SchoolUpdateWithoutPaymentSessionsInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutSchoolNestedInput
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutPaymentSessionsInput = {
@@ -4190,6 +4334,8 @@ export type SchoolUncheckedUpdateWithoutPaymentSessionsInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSchoolNestedInput
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutUsersInput = {
@@ -4241,6 +4387,8 @@ export type SchoolCreateWithoutUsersInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutUsersInput = {
@@ -4292,6 +4440,8 @@ export type SchoolUncheckedCreateWithoutUsersInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutUsersInput = {
@@ -4359,6 +4509,8 @@ export type SchoolUpdateWithoutUsersInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutUsersInput = {
@@ -4410,6 +4562,8 @@ export type SchoolUncheckedUpdateWithoutUsersInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutStaffInput = {
@@ -4461,6 +4615,8 @@ export type SchoolCreateWithoutStaffInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutStaffInput = {
@@ -4512,6 +4668,8 @@ export type SchoolUncheckedCreateWithoutStaffInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutStaffInput = {
@@ -4579,6 +4737,8 @@ export type SchoolUpdateWithoutStaffInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutStaffInput = {
@@ -4630,6 +4790,8 @@ export type SchoolUncheckedUpdateWithoutStaffInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutStudentsInput = {
@@ -4681,6 +4843,8 @@ export type SchoolCreateWithoutStudentsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutStudentsInput = {
@@ -4732,6 +4896,8 @@ export type SchoolUncheckedCreateWithoutStudentsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutStudentsInput = {
@@ -4799,6 +4965,8 @@ export type SchoolUpdateWithoutStudentsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutStudentsInput = {
@@ -4850,6 +5018,8 @@ export type SchoolUncheckedUpdateWithoutStudentsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutCampusesInput = {
@@ -4901,6 +5071,8 @@ export type SchoolCreateWithoutCampusesInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutCampusesInput = {
@@ -4952,6 +5124,8 @@ export type SchoolUncheckedCreateWithoutCampusesInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutCampusesInput = {
@@ -5019,6 +5193,8 @@ export type SchoolUpdateWithoutCampusesInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutCampusesInput = {
@@ -5070,6 +5246,8 @@ export type SchoolUncheckedUpdateWithoutCampusesInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutWingsInput = {
@@ -5121,6 +5299,8 @@ export type SchoolCreateWithoutWingsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutWingsInput = {
@@ -5172,6 +5352,8 @@ export type SchoolUncheckedCreateWithoutWingsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutWingsInput = {
@@ -5239,6 +5421,8 @@ export type SchoolUpdateWithoutWingsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutWingsInput = {
@@ -5290,6 +5474,8 @@ export type SchoolUncheckedUpdateWithoutWingsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutAcademicYearsInput = {
@@ -5341,6 +5527,8 @@ export type SchoolCreateWithoutAcademicYearsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutAcademicYearsInput = {
@@ -5392,6 +5580,8 @@ export type SchoolUncheckedCreateWithoutAcademicYearsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutAcademicYearsInput = {
@@ -5459,6 +5649,8 @@ export type SchoolUpdateWithoutAcademicYearsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutAcademicYearsInput = {
@@ -5510,6 +5702,8 @@ export type SchoolUncheckedUpdateWithoutAcademicYearsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutCalendarsInput = {
@@ -5561,6 +5755,8 @@ export type SchoolCreateWithoutCalendarsInput = {
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutCalendarsInput = {
@@ -5612,6 +5808,8 @@ export type SchoolUncheckedCreateWithoutCalendarsInput = {
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutCalendarsInput = {
@@ -5679,6 +5877,8 @@ export type SchoolUpdateWithoutCalendarsInput = {
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutCalendarsInput = {
@@ -5730,6 +5930,8 @@ export type SchoolUncheckedUpdateWithoutCalendarsInput = {
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolCreateWithoutGalleryAlbumsInput = {
@@ -5781,6 +5983,8 @@ export type SchoolCreateWithoutGalleryAlbumsInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutSchoolInput
   campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolUncheckedCreateWithoutGalleryAlbumsInput = {
@@ -5832,6 +6036,8 @@ export type SchoolUncheckedCreateWithoutGalleryAlbumsInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSchoolInput
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
 }
 
 export type SchoolCreateOrConnectWithoutGalleryAlbumsInput = {
@@ -5899,6 +6105,8 @@ export type SchoolUpdateWithoutGalleryAlbumsInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutSchoolNestedInput
   campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
 }
 
 export type SchoolUncheckedUpdateWithoutGalleryAlbumsInput = {
@@ -5950,6 +6158,464 @@ export type SchoolUncheckedUpdateWithoutGalleryAlbumsInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSchoolNestedInput
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
+}
+
+export type SchoolCreateWithoutSchoolSettingsInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  slug: string
+  eiin?: string | null
+  banbisCode?: string | null
+  recognitionNo?: string | null
+  managementType?: $Enums.ManagementType
+  institutionType?: $Enums.InstitutionType
+  level?: $Enums.InstitutionLevel
+  medium?: $Enums.MediumOfInstruction
+  gender?: $Enums.InstitutionGender
+  boardAffiliation?: $Enums.BoardAffiliation | null
+  establishedYear?: number | null
+  phone: string
+  email?: string | null
+  address: string
+  division: string
+  district: string
+  upazila: string
+  unionParishad?: string | null
+  ward?: string | null
+  postCode?: string | null
+  locationType?: $Enums.LocationType
+  logoUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  wings?: Prisma.SchoolWingCreateNestedManyWithoutSchoolInput
+  academicYears?: Prisma.AcademicYearCreateNestedManyWithoutSchoolInput
+  calendars?: Prisma.SchoolCalendarCreateNestedManyWithoutSchoolInput
+  users?: Prisma.UserCreateNestedManyWithoutSchoolInput
+  students?: Prisma.StudentCreateNestedManyWithoutSchoolInput
+  staff?: Prisma.StaffCreateNestedManyWithoutSchoolInput
+  subjects?: Prisma.SubjectCreateNestedManyWithoutSchoolInput
+  feeStructures?: Prisma.FeeStructureCreateNestedManyWithoutSchoolInput
+  feeCollections?: Prisma.FeeCollectionCreateNestedManyWithoutSchoolInput
+  notices?: Prisma.NoticeCreateNestedManyWithoutSchoolInput
+  circulars?: Prisma.CircularCreateNestedManyWithoutSchoolInput
+  smsLogs?: Prisma.SmsLogCreateNestedManyWithoutSchoolInput
+  boardExamConfigs?: Prisma.BoardExamConfigCreateNestedManyWithoutSchoolInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutSchoolInput
+  libraryBooks?: Prisma.LibraryBookCreateNestedManyWithoutSchoolInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutSchoolInput
+  routes?: Prisma.TransportRouteCreateNestedManyWithoutSchoolInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutSchoolInput
+  campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
+  galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
+  paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterCreateNestedManyWithoutSchoolInput
+}
+
+export type SchoolUncheckedCreateWithoutSchoolSettingsInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  slug: string
+  eiin?: string | null
+  banbisCode?: string | null
+  recognitionNo?: string | null
+  managementType?: $Enums.ManagementType
+  institutionType?: $Enums.InstitutionType
+  level?: $Enums.InstitutionLevel
+  medium?: $Enums.MediumOfInstruction
+  gender?: $Enums.InstitutionGender
+  boardAffiliation?: $Enums.BoardAffiliation | null
+  establishedYear?: number | null
+  phone: string
+  email?: string | null
+  address: string
+  division: string
+  district: string
+  upazila: string
+  unionParishad?: string | null
+  ward?: string | null
+  postCode?: string | null
+  locationType?: $Enums.LocationType
+  logoUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  wings?: Prisma.SchoolWingUncheckedCreateNestedManyWithoutSchoolInput
+  academicYears?: Prisma.AcademicYearUncheckedCreateNestedManyWithoutSchoolInput
+  calendars?: Prisma.SchoolCalendarUncheckedCreateNestedManyWithoutSchoolInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutSchoolInput
+  students?: Prisma.StudentUncheckedCreateNestedManyWithoutSchoolInput
+  staff?: Prisma.StaffUncheckedCreateNestedManyWithoutSchoolInput
+  subjects?: Prisma.SubjectUncheckedCreateNestedManyWithoutSchoolInput
+  feeStructures?: Prisma.FeeStructureUncheckedCreateNestedManyWithoutSchoolInput
+  feeCollections?: Prisma.FeeCollectionUncheckedCreateNestedManyWithoutSchoolInput
+  notices?: Prisma.NoticeUncheckedCreateNestedManyWithoutSchoolInput
+  circulars?: Prisma.CircularUncheckedCreateNestedManyWithoutSchoolInput
+  smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutSchoolInput
+  boardExamConfigs?: Prisma.BoardExamConfigUncheckedCreateNestedManyWithoutSchoolInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutSchoolInput
+  libraryBooks?: Prisma.LibraryBookUncheckedCreateNestedManyWithoutSchoolInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutSchoolInput
+  routes?: Prisma.TransportRouteUncheckedCreateNestedManyWithoutSchoolInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSchoolInput
+  campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
+  galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
+  paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedCreateNestedManyWithoutSchoolInput
+}
+
+export type SchoolCreateOrConnectWithoutSchoolSettingsInput = {
+  where: Prisma.SchoolWhereUniqueInput
+  create: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolSettingsInput, Prisma.SchoolUncheckedCreateWithoutSchoolSettingsInput>
+}
+
+export type SchoolUpsertWithoutSchoolSettingsInput = {
+  update: Prisma.XOR<Prisma.SchoolUpdateWithoutSchoolSettingsInput, Prisma.SchoolUncheckedUpdateWithoutSchoolSettingsInput>
+  create: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolSettingsInput, Prisma.SchoolUncheckedCreateWithoutSchoolSettingsInput>
+  where?: Prisma.SchoolWhereInput
+}
+
+export type SchoolUpdateToOneWithWhereWithoutSchoolSettingsInput = {
+  where?: Prisma.SchoolWhereInput
+  data: Prisma.XOR<Prisma.SchoolUpdateWithoutSchoolSettingsInput, Prisma.SchoolUncheckedUpdateWithoutSchoolSettingsInput>
+}
+
+export type SchoolUpdateWithoutSchoolSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  eiin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banbisCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recognitionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementType?: Prisma.EnumManagementTypeFieldUpdateOperationsInput | $Enums.ManagementType
+  institutionType?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  level?: Prisma.EnumInstitutionLevelFieldUpdateOperationsInput | $Enums.InstitutionLevel
+  medium?: Prisma.EnumMediumOfInstructionFieldUpdateOperationsInput | $Enums.MediumOfInstruction
+  gender?: Prisma.EnumInstitutionGenderFieldUpdateOperationsInput | $Enums.InstitutionGender
+  boardAffiliation?: Prisma.NullableEnumBoardAffiliationFieldUpdateOperationsInput | $Enums.BoardAffiliation | null
+  establishedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  division?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.StringFieldUpdateOperationsInput | string
+  upazila?: Prisma.StringFieldUpdateOperationsInput | string
+  unionParishad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationType?: Prisma.EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wings?: Prisma.SchoolWingUpdateManyWithoutSchoolNestedInput
+  academicYears?: Prisma.AcademicYearUpdateManyWithoutSchoolNestedInput
+  calendars?: Prisma.SchoolCalendarUpdateManyWithoutSchoolNestedInput
+  users?: Prisma.UserUpdateManyWithoutSchoolNestedInput
+  students?: Prisma.StudentUpdateManyWithoutSchoolNestedInput
+  staff?: Prisma.StaffUpdateManyWithoutSchoolNestedInput
+  subjects?: Prisma.SubjectUpdateManyWithoutSchoolNestedInput
+  feeStructures?: Prisma.FeeStructureUpdateManyWithoutSchoolNestedInput
+  feeCollections?: Prisma.FeeCollectionUpdateManyWithoutSchoolNestedInput
+  notices?: Prisma.NoticeUpdateManyWithoutSchoolNestedInput
+  circulars?: Prisma.CircularUpdateManyWithoutSchoolNestedInput
+  smsLogs?: Prisma.SmsLogUpdateManyWithoutSchoolNestedInput
+  boardExamConfigs?: Prisma.BoardExamConfigUpdateManyWithoutSchoolNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutSchoolNestedInput
+  libraryBooks?: Prisma.LibraryBookUpdateManyWithoutSchoolNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutSchoolNestedInput
+  routes?: Prisma.TransportRouteUpdateManyWithoutSchoolNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutSchoolNestedInput
+  campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
+  galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
+  paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUpdateManyWithoutSchoolNestedInput
+}
+
+export type SchoolUncheckedUpdateWithoutSchoolSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  eiin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banbisCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recognitionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementType?: Prisma.EnumManagementTypeFieldUpdateOperationsInput | $Enums.ManagementType
+  institutionType?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  level?: Prisma.EnumInstitutionLevelFieldUpdateOperationsInput | $Enums.InstitutionLevel
+  medium?: Prisma.EnumMediumOfInstructionFieldUpdateOperationsInput | $Enums.MediumOfInstruction
+  gender?: Prisma.EnumInstitutionGenderFieldUpdateOperationsInput | $Enums.InstitutionGender
+  boardAffiliation?: Prisma.NullableEnumBoardAffiliationFieldUpdateOperationsInput | $Enums.BoardAffiliation | null
+  establishedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  division?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.StringFieldUpdateOperationsInput | string
+  upazila?: Prisma.StringFieldUpdateOperationsInput | string
+  unionParishad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationType?: Prisma.EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wings?: Prisma.SchoolWingUncheckedUpdateManyWithoutSchoolNestedInput
+  academicYears?: Prisma.AcademicYearUncheckedUpdateManyWithoutSchoolNestedInput
+  calendars?: Prisma.SchoolCalendarUncheckedUpdateManyWithoutSchoolNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutSchoolNestedInput
+  students?: Prisma.StudentUncheckedUpdateManyWithoutSchoolNestedInput
+  staff?: Prisma.StaffUncheckedUpdateManyWithoutSchoolNestedInput
+  subjects?: Prisma.SubjectUncheckedUpdateManyWithoutSchoolNestedInput
+  feeStructures?: Prisma.FeeStructureUncheckedUpdateManyWithoutSchoolNestedInput
+  feeCollections?: Prisma.FeeCollectionUncheckedUpdateManyWithoutSchoolNestedInput
+  notices?: Prisma.NoticeUncheckedUpdateManyWithoutSchoolNestedInput
+  circulars?: Prisma.CircularUncheckedUpdateManyWithoutSchoolNestedInput
+  smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutSchoolNestedInput
+  boardExamConfigs?: Prisma.BoardExamConfigUncheckedUpdateManyWithoutSchoolNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutSchoolNestedInput
+  libraryBooks?: Prisma.LibraryBookUncheckedUpdateManyWithoutSchoolNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutSchoolNestedInput
+  routes?: Prisma.TransportRouteUncheckedUpdateManyWithoutSchoolNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSchoolNestedInput
+  campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
+  galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
+  paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolCounters?: Prisma.SchoolCounterUncheckedUpdateManyWithoutSchoolNestedInput
+}
+
+export type SchoolCreateWithoutSchoolCountersInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  slug: string
+  eiin?: string | null
+  banbisCode?: string | null
+  recognitionNo?: string | null
+  managementType?: $Enums.ManagementType
+  institutionType?: $Enums.InstitutionType
+  level?: $Enums.InstitutionLevel
+  medium?: $Enums.MediumOfInstruction
+  gender?: $Enums.InstitutionGender
+  boardAffiliation?: $Enums.BoardAffiliation | null
+  establishedYear?: number | null
+  phone: string
+  email?: string | null
+  address: string
+  division: string
+  district: string
+  upazila: string
+  unionParishad?: string | null
+  ward?: string | null
+  postCode?: string | null
+  locationType?: $Enums.LocationType
+  logoUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  wings?: Prisma.SchoolWingCreateNestedManyWithoutSchoolInput
+  academicYears?: Prisma.AcademicYearCreateNestedManyWithoutSchoolInput
+  calendars?: Prisma.SchoolCalendarCreateNestedManyWithoutSchoolInput
+  users?: Prisma.UserCreateNestedManyWithoutSchoolInput
+  students?: Prisma.StudentCreateNestedManyWithoutSchoolInput
+  staff?: Prisma.StaffCreateNestedManyWithoutSchoolInput
+  subjects?: Prisma.SubjectCreateNestedManyWithoutSchoolInput
+  feeStructures?: Prisma.FeeStructureCreateNestedManyWithoutSchoolInput
+  feeCollections?: Prisma.FeeCollectionCreateNestedManyWithoutSchoolInput
+  notices?: Prisma.NoticeCreateNestedManyWithoutSchoolInput
+  circulars?: Prisma.CircularCreateNestedManyWithoutSchoolInput
+  smsLogs?: Prisma.SmsLogCreateNestedManyWithoutSchoolInput
+  boardExamConfigs?: Prisma.BoardExamConfigCreateNestedManyWithoutSchoolInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutSchoolInput
+  libraryBooks?: Prisma.LibraryBookCreateNestedManyWithoutSchoolInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutSchoolInput
+  routes?: Prisma.TransportRouteCreateNestedManyWithoutSchoolInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutSchoolInput
+  campuses?: Prisma.CampusCreateNestedManyWithoutSchoolInput
+  galleryAlbums?: Prisma.GalleryAlbumCreateNestedManyWithoutSchoolInput
+  paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsCreateNestedOneWithoutSchoolInput
+}
+
+export type SchoolUncheckedCreateWithoutSchoolCountersInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  slug: string
+  eiin?: string | null
+  banbisCode?: string | null
+  recognitionNo?: string | null
+  managementType?: $Enums.ManagementType
+  institutionType?: $Enums.InstitutionType
+  level?: $Enums.InstitutionLevel
+  medium?: $Enums.MediumOfInstruction
+  gender?: $Enums.InstitutionGender
+  boardAffiliation?: $Enums.BoardAffiliation | null
+  establishedYear?: number | null
+  phone: string
+  email?: string | null
+  address: string
+  division: string
+  district: string
+  upazila: string
+  unionParishad?: string | null
+  ward?: string | null
+  postCode?: string | null
+  locationType?: $Enums.LocationType
+  logoUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  wings?: Prisma.SchoolWingUncheckedCreateNestedManyWithoutSchoolInput
+  academicYears?: Prisma.AcademicYearUncheckedCreateNestedManyWithoutSchoolInput
+  calendars?: Prisma.SchoolCalendarUncheckedCreateNestedManyWithoutSchoolInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutSchoolInput
+  students?: Prisma.StudentUncheckedCreateNestedManyWithoutSchoolInput
+  staff?: Prisma.StaffUncheckedCreateNestedManyWithoutSchoolInput
+  subjects?: Prisma.SubjectUncheckedCreateNestedManyWithoutSchoolInput
+  feeStructures?: Prisma.FeeStructureUncheckedCreateNestedManyWithoutSchoolInput
+  feeCollections?: Prisma.FeeCollectionUncheckedCreateNestedManyWithoutSchoolInput
+  notices?: Prisma.NoticeUncheckedCreateNestedManyWithoutSchoolInput
+  circulars?: Prisma.CircularUncheckedCreateNestedManyWithoutSchoolInput
+  smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutSchoolInput
+  boardExamConfigs?: Prisma.BoardExamConfigUncheckedCreateNestedManyWithoutSchoolInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutSchoolInput
+  libraryBooks?: Prisma.LibraryBookUncheckedCreateNestedManyWithoutSchoolInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutSchoolInput
+  routes?: Prisma.TransportRouteUncheckedCreateNestedManyWithoutSchoolInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutSchoolInput
+  campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutSchoolInput
+  galleryAlbums?: Prisma.GalleryAlbumUncheckedCreateNestedManyWithoutSchoolInput
+  paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutSchoolInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedCreateNestedOneWithoutSchoolInput
+}
+
+export type SchoolCreateOrConnectWithoutSchoolCountersInput = {
+  where: Prisma.SchoolWhereUniqueInput
+  create: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolCountersInput, Prisma.SchoolUncheckedCreateWithoutSchoolCountersInput>
+}
+
+export type SchoolUpsertWithoutSchoolCountersInput = {
+  update: Prisma.XOR<Prisma.SchoolUpdateWithoutSchoolCountersInput, Prisma.SchoolUncheckedUpdateWithoutSchoolCountersInput>
+  create: Prisma.XOR<Prisma.SchoolCreateWithoutSchoolCountersInput, Prisma.SchoolUncheckedCreateWithoutSchoolCountersInput>
+  where?: Prisma.SchoolWhereInput
+}
+
+export type SchoolUpdateToOneWithWhereWithoutSchoolCountersInput = {
+  where?: Prisma.SchoolWhereInput
+  data: Prisma.XOR<Prisma.SchoolUpdateWithoutSchoolCountersInput, Prisma.SchoolUncheckedUpdateWithoutSchoolCountersInput>
+}
+
+export type SchoolUpdateWithoutSchoolCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  eiin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banbisCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recognitionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementType?: Prisma.EnumManagementTypeFieldUpdateOperationsInput | $Enums.ManagementType
+  institutionType?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  level?: Prisma.EnumInstitutionLevelFieldUpdateOperationsInput | $Enums.InstitutionLevel
+  medium?: Prisma.EnumMediumOfInstructionFieldUpdateOperationsInput | $Enums.MediumOfInstruction
+  gender?: Prisma.EnumInstitutionGenderFieldUpdateOperationsInput | $Enums.InstitutionGender
+  boardAffiliation?: Prisma.NullableEnumBoardAffiliationFieldUpdateOperationsInput | $Enums.BoardAffiliation | null
+  establishedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  division?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.StringFieldUpdateOperationsInput | string
+  upazila?: Prisma.StringFieldUpdateOperationsInput | string
+  unionParishad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationType?: Prisma.EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wings?: Prisma.SchoolWingUpdateManyWithoutSchoolNestedInput
+  academicYears?: Prisma.AcademicYearUpdateManyWithoutSchoolNestedInput
+  calendars?: Prisma.SchoolCalendarUpdateManyWithoutSchoolNestedInput
+  users?: Prisma.UserUpdateManyWithoutSchoolNestedInput
+  students?: Prisma.StudentUpdateManyWithoutSchoolNestedInput
+  staff?: Prisma.StaffUpdateManyWithoutSchoolNestedInput
+  subjects?: Prisma.SubjectUpdateManyWithoutSchoolNestedInput
+  feeStructures?: Prisma.FeeStructureUpdateManyWithoutSchoolNestedInput
+  feeCollections?: Prisma.FeeCollectionUpdateManyWithoutSchoolNestedInput
+  notices?: Prisma.NoticeUpdateManyWithoutSchoolNestedInput
+  circulars?: Prisma.CircularUpdateManyWithoutSchoolNestedInput
+  smsLogs?: Prisma.SmsLogUpdateManyWithoutSchoolNestedInput
+  boardExamConfigs?: Prisma.BoardExamConfigUpdateManyWithoutSchoolNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutSchoolNestedInput
+  libraryBooks?: Prisma.LibraryBookUpdateManyWithoutSchoolNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutSchoolNestedInput
+  routes?: Prisma.TransportRouteUpdateManyWithoutSchoolNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutSchoolNestedInput
+  campuses?: Prisma.CampusUpdateManyWithoutSchoolNestedInput
+  galleryAlbums?: Prisma.GalleryAlbumUpdateManyWithoutSchoolNestedInput
+  paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUpdateOneWithoutSchoolNestedInput
+}
+
+export type SchoolUncheckedUpdateWithoutSchoolCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  eiin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banbisCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recognitionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementType?: Prisma.EnumManagementTypeFieldUpdateOperationsInput | $Enums.ManagementType
+  institutionType?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  level?: Prisma.EnumInstitutionLevelFieldUpdateOperationsInput | $Enums.InstitutionLevel
+  medium?: Prisma.EnumMediumOfInstructionFieldUpdateOperationsInput | $Enums.MediumOfInstruction
+  gender?: Prisma.EnumInstitutionGenderFieldUpdateOperationsInput | $Enums.InstitutionGender
+  boardAffiliation?: Prisma.NullableEnumBoardAffiliationFieldUpdateOperationsInput | $Enums.BoardAffiliation | null
+  establishedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  division?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.StringFieldUpdateOperationsInput | string
+  upazila?: Prisma.StringFieldUpdateOperationsInput | string
+  unionParishad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationType?: Prisma.EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wings?: Prisma.SchoolWingUncheckedUpdateManyWithoutSchoolNestedInput
+  academicYears?: Prisma.AcademicYearUncheckedUpdateManyWithoutSchoolNestedInput
+  calendars?: Prisma.SchoolCalendarUncheckedUpdateManyWithoutSchoolNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutSchoolNestedInput
+  students?: Prisma.StudentUncheckedUpdateManyWithoutSchoolNestedInput
+  staff?: Prisma.StaffUncheckedUpdateManyWithoutSchoolNestedInput
+  subjects?: Prisma.SubjectUncheckedUpdateManyWithoutSchoolNestedInput
+  feeStructures?: Prisma.FeeStructureUncheckedUpdateManyWithoutSchoolNestedInput
+  feeCollections?: Prisma.FeeCollectionUncheckedUpdateManyWithoutSchoolNestedInput
+  notices?: Prisma.NoticeUncheckedUpdateManyWithoutSchoolNestedInput
+  circulars?: Prisma.CircularUncheckedUpdateManyWithoutSchoolNestedInput
+  smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutSchoolNestedInput
+  boardExamConfigs?: Prisma.BoardExamConfigUncheckedUpdateManyWithoutSchoolNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutSchoolNestedInput
+  libraryBooks?: Prisma.LibraryBookUncheckedUpdateManyWithoutSchoolNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutSchoolNestedInput
+  routes?: Prisma.TransportRouteUncheckedUpdateManyWithoutSchoolNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutSchoolNestedInput
+  campuses?: Prisma.CampusUncheckedUpdateManyWithoutSchoolNestedInput
+  galleryAlbums?: Prisma.GalleryAlbumUncheckedUpdateManyWithoutSchoolNestedInput
+  paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutSchoolNestedInput
+  schoolSettings?: Prisma.SchoolSettingsUncheckedUpdateOneWithoutSchoolNestedInput
 }
 
 
@@ -5978,6 +6644,7 @@ export type SchoolCountOutputType = {
   campuses: number
   galleryAlbums: number
   paymentSessions: number
+  schoolCounters: number
 }
 
 export type SchoolCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6001,6 +6668,7 @@ export type SchoolCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   campuses?: boolean | SchoolCountOutputTypeCountCampusesArgs
   galleryAlbums?: boolean | SchoolCountOutputTypeCountGalleryAlbumsArgs
   paymentSessions?: boolean | SchoolCountOutputTypeCountPaymentSessionsArgs
+  schoolCounters?: boolean | SchoolCountOutputTypeCountSchoolCountersArgs
 }
 
 /**
@@ -6153,6 +6821,13 @@ export type SchoolCountOutputTypeCountPaymentSessionsArgs<ExtArgs extends runtim
   where?: Prisma.PaymentSessionWhereInput
 }
 
+/**
+ * SchoolCountOutputType without action
+ */
+export type SchoolCountOutputTypeCountSchoolCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SchoolCounterWhereInput
+}
+
 
 export type SchoolSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -6204,6 +6879,8 @@ export type SchoolSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   campuses?: boolean | Prisma.School$campusesArgs<ExtArgs>
   galleryAlbums?: boolean | Prisma.School$galleryAlbumsArgs<ExtArgs>
   paymentSessions?: boolean | Prisma.School$paymentSessionsArgs<ExtArgs>
+  schoolSettings?: boolean | Prisma.School$schoolSettingsArgs<ExtArgs>
+  schoolCounters?: boolean | Prisma.School$schoolCountersArgs<ExtArgs>
   _count?: boolean | Prisma.SchoolCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["school"]>
 
@@ -6323,6 +7000,8 @@ export type SchoolInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   campuses?: boolean | Prisma.School$campusesArgs<ExtArgs>
   galleryAlbums?: boolean | Prisma.School$galleryAlbumsArgs<ExtArgs>
   paymentSessions?: boolean | Prisma.School$paymentSessionsArgs<ExtArgs>
+  schoolSettings?: boolean | Prisma.School$schoolSettingsArgs<ExtArgs>
+  schoolCounters?: boolean | Prisma.School$schoolCountersArgs<ExtArgs>
   _count?: boolean | Prisma.SchoolCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SchoolIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -6352,6 +7031,8 @@ export type $SchoolPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     campuses: Prisma.$CampusPayload<ExtArgs>[]
     galleryAlbums: Prisma.$GalleryAlbumPayload<ExtArgs>[]
     paymentSessions: Prisma.$PaymentSessionPayload<ExtArgs>[]
+    schoolSettings: Prisma.$SchoolSettingsPayload<ExtArgs> | null
+    schoolCounters: Prisma.$SchoolCounterPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6797,6 +7478,8 @@ export interface Prisma__SchoolClient<T, Null = never, ExtArgs extends runtime.T
   campuses<T extends Prisma.School$campusesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.School$campusesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampusPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   galleryAlbums<T extends Prisma.School$galleryAlbumsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.School$galleryAlbumsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GalleryAlbumPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentSessions<T extends Prisma.School$paymentSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.School$paymentSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  schoolSettings<T extends Prisma.School$schoolSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.School$schoolSettingsArgs<ExtArgs>>): Prisma.Prisma__SchoolSettingsClient<runtime.Types.Result.GetResult<Prisma.$SchoolSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  schoolCounters<T extends Prisma.School$schoolCountersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.School$schoolCountersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchoolCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7743,6 +8426,49 @@ export type School$paymentSessionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PaymentSessionScalarFieldEnum | Prisma.PaymentSessionScalarFieldEnum[]
+}
+
+/**
+ * School.schoolSettings
+ */
+export type School$schoolSettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SchoolSettings
+   */
+  select?: Prisma.SchoolSettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SchoolSettings
+   */
+  omit?: Prisma.SchoolSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SchoolSettingsInclude<ExtArgs> | null
+  where?: Prisma.SchoolSettingsWhereInput
+}
+
+/**
+ * School.schoolCounters
+ */
+export type School$schoolCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SchoolCounter
+   */
+  select?: Prisma.SchoolCounterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SchoolCounter
+   */
+  omit?: Prisma.SchoolCounterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SchoolCounterInclude<ExtArgs> | null
+  where?: Prisma.SchoolCounterWhereInput
+  orderBy?: Prisma.SchoolCounterOrderByWithRelationInput | Prisma.SchoolCounterOrderByWithRelationInput[]
+  cursor?: Prisma.SchoolCounterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SchoolCounterScalarFieldEnum | Prisma.SchoolCounterScalarFieldEnum[]
 }
 
 /**

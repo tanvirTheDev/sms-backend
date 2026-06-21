@@ -467,3 +467,59 @@ export const GalleryAlbumType = {
 } as const
 
 export type GalleryAlbumType = (typeof GalleryAlbumType)[keyof typeof GalleryAlbumType]
+
+
+export const WeekStart = {
+  SUNDAY: 'SUNDAY',
+  SATURDAY: 'SATURDAY',
+  MONDAY: 'MONDAY'
+} as const
+
+export type WeekStart = (typeof WeekStart)[keyof typeof WeekStart]
+
+
+export const AttendanceMode = {
+  MANUAL: 'MANUAL',
+  QR_CODE: 'QR_CODE',
+  BIOMETRIC: 'BIOMETRIC'
+} as const
+
+export type AttendanceMode = (typeof AttendanceMode)[keyof typeof AttendanceMode]
+
+
+export const ReceiptNumberFormat = {
+  SEQUENTIAL: 'SEQUENTIAL',
+  YEAR_SEQUENTIAL: 'YEAR_SEQUENTIAL',
+  YEAR_MONTH_SEQ: 'YEAR_MONTH_SEQ'
+} as const
+
+export type ReceiptNumberFormat = (typeof ReceiptNumberFormat)[keyof typeof ReceiptNumberFormat]
+
+
+export const ResultPublishMode = {
+  MANUAL: 'MANUAL',
+  AUTOMATIC: 'AUTOMATIC'
+} as const
+
+export type ResultPublishMode = (typeof ResultPublishMode)[keyof typeof ResultPublishMode]
+
+
+export const StudentIdFormat = {
+  YEAR_SEQ: 'YEAR_SEQ',
+  SHORT_YEAR_SEQ: 'SHORT_YEAR_SEQ',
+  EIIN_YEAR_SEQ: 'EIIN_YEAR_SEQ',
+  PREFIX_YEAR_SEQ: 'PREFIX_YEAR_SEQ',
+  PREFIX_SEQ: 'PREFIX_SEQ',
+  SEQ_ONLY: 'SEQ_ONLY',
+  CUSTOM: 'CUSTOM'
+} as const
+
+export type StudentIdFormat = (typeof StudentIdFormat)[keyof typeof StudentIdFormat]
+
+
+export const CounterType = {
+  RECEIPT_NUMBER: 'RECEIPT_NUMBER',
+  STUDENT_ID: 'STUDENT_ID'
+} as const
+
+export type CounterType = (typeof CounterType)[keyof typeof CounterType]

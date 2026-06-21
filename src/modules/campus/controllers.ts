@@ -9,8 +9,11 @@ import {
     deleteCampusSchema,
 } from "./schema";
 import { schoolIdParamSchema } from "../school/schema";
+import { Prisma } from "../../generated/prisma/client";
 
 // ─── Helpers ───────────────────────────────────────────────────
+
+// import { Prisma } from "@prisma/client";
 
 function handleError(res: Response, err: any) {
     const CONFLICT_ERRORS = new Set([
@@ -40,6 +43,34 @@ function handleError(res: Response, err: any) {
             message: "Cannot delete campus with active wings",
         });
         return;
+    }
+
+    // ── Safety net: raw Prisma errors that slipped past service checks ──
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+        // P2003 — Foreign key constraint violation
+        if (err.code === "P2003") {
+            res.status(404).json({
+                success: false,
+                message: "Referenced resource not found",
+            });
+            return;
+        }
+        // P2002 — Unique constraint violation
+        if (err.code === "P2002") {
+            res.status(409).json({
+                success: false,
+                message: "A record with this value already exists",
+            });
+            return;
+        }
+        // P2025 — Record to update/delete does not exist
+        if (err.code === "P2025") {
+            res.status(404).json({
+                success: false,
+                message: "Resource not found",
+            });
+            return;
+        }
     }
 
     console.error(err);

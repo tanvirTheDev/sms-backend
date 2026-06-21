@@ -11,8 +11,14 @@ export const campusService = {
             orderBy: [{ isMain: "desc" }, { createdAt: "asc" }],
         });
     },
-
     async create(schoolId: string, body: CreateCampusBody) {
+        const school = await prisma.school.findUnique({
+            where: { id: schoolId },
+            select: { id: true },
+        });
+        if (!school) throw new Error("SCHOOL_NOT_FOUND");
+
+        // Check for a duplicate campus name within this school
         const existing = await prisma.campus.findUnique({
             where: { schoolId_name: { schoolId, name: body.name } },
         });

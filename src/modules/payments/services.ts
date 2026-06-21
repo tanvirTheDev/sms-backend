@@ -1,80 +1,193 @@
 /** @format */
-import { randomUUID } from "crypto";
-import {
-    initPaymentSession,
-    validatePayment,
-    isPaymentValid,
-    mapCardBrandToPaymentMethod,
-    buildSSLPayload,
-} from "./sslcommerz";
-import { InitiatePaymentInput, SSLCommerzIPNPayload } from "./types";
-import { prisma } from "../../lib/prisma";
 
-// ─── Shared select ───────────────────────────────────────────────
+import { randomUUID } from "crypto";
+import { prisma } from "../../lib/prisma";
+import { AppError } from "../../utils/AppError";
+// import { buildSSLPayload, initPaymentSession } from "../../lib/sslcommerz";
+// import type { InitiatePaymentInput } from "./payment.schema";
+import { buildSSLPayload, initPaymentSession } from "./sslcommerz";
+import { InitiatePaymentInput } from "./schema";
+
+// ─── Reusable select ──────────────────────────────────────────
 
 const sessionSelect = {
     id: true,
     tranId: true,
-    schoolId: true,
-    studentId: true,
-    feeCollectionId: true,
     amount: true,
     status: true,
-    bankTranId: true,
+    currency: true,
+    storeAmount: true,
     cardBrand: true,
+    cardType: true,
+    bankTranId: true,
     ipnVerified: true,
+    feeCollectionId: true,
+    studentId: true,
     createdAt: true,
     completedAt: true,
 } as const;
 
-// ══════════════════════════════════════════════════════════════
-// PAYMENT SERVICE
-// ══════════════════════════════════════════════════════════════
+const MONTH_NAMES = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+// ─── Service ──────────────────────────────────────────────────
 
 export const paymentService = {
-    // ── Initiate ──────────────────────────────────────────────────
+    // ── initiate ─────────────────────────────────────────────
+    // Flow (matches the diagram):
+    //  1. Resolve studentId (from body or JWT)
+    //  2. Load FeeStructure — validate it belongs to this school
+    //  3. Validate billing period (month required if recurring)
+    //  4. Find or create FeeCollection for (student, structure, period)
+    //  5. Calculate outstanding — guard against already-paid
+    //  6. Guard against duplicate PENDING session
+    //  7. Create PENDING PaymentSession in DB
+    //  8. Call SSLCommerz — mark FAILED and throw if gateway errors
+
     async initiate(
         schoolId: string,
         userId: string,
         input: InitiatePaymentInput,
     ) {
-        const { feeCollectionId, studentId: inputStudentId } = input;
+        const {
+            feeStructureId,
+            studentId: inputStudentId,
+            billingMonth,
+            billingYear,
+        } = input;
 
-        // 1. Load fee collection — must belong to this school
-        const feeCollection = await prisma.feeCollection.findFirst({
-            where: { id: feeCollectionId, schoolId },
+        // ── 1. Resolve studentId ──────────────────────────────
+        // Admin/accountant pass it explicitly in the body.
+        // STUDENT role omits it — we look it up from their JWT userId.
+        let resolvedStudentId: string;
+
+        // ── 1. Resolve studentId ──────────────────────────────
+        if (inputStudentId) {
+            // Validate the explicitly passed studentId actually exists in this school
+            const studentExists = await prisma.student.findFirst({
+                where: { id: inputStudentId, schoolId },
+                select: { id: true },
+            });
+            if (!studentExists) throw new AppError("STUDENT_NOT_FOUND", 404);
+            resolvedStudentId = inputStudentId;
+        } else {
+            const student = await prisma.student.findFirst({
+                where: { userId, schoolId },
+                select: { id: true },
+            });
+            if (!student) throw new AppError("STUDENT_NOT_FOUND", 404);
+            resolvedStudentId = student.id;
+        }
+        // ── 2. Load FeeStructure ──────────────────────────────
+        const feeStructure = await prisma.feeStructure.findFirst({
+            where: { id: feeStructureId, schoolId },
             select: {
                 id: true,
-                studentId: true,
                 feeType: true,
-                billingMonth: true,
-                billingYear: true,
+                name: true,
                 amount: true,
-                discount: true,
-                paidAmount: true,
-                status: true,
-                student: {
+                isRecurring: true,
+                academicYearId: true,
+            },
+        });
+        if (!feeStructure) throw new AppError("FEE_STRUCTURE_NOT_FOUND", 404);
+
+        // ── 3. Validate billing period ────────────────────────
+        if (feeStructure.isRecurring && !billingMonth) {
+            throw new AppError("BILLING_MONTH_REQUIRED", 400);
+        }
+        const effectiveBillingMonth = feeStructure.isRecurring
+            ? billingMonth!
+            : null;
+
+        // ── 4. Find or create FeeCollection ───────────────────
+        // null billingMonth is handled correctly by Prisma (IS NULL).
+        let feeCollection = await prisma.feeCollection.findFirst({
+            where: {
+                schoolId,
+                studentId: resolvedStudentId,
+                feeStructureId,
+                billingMonth: effectiveBillingMonth,
+                billingYear,
+            },
+        });
+
+        if (feeCollection) {
+            if (feeCollection.status === "PAID") {
+                throw new AppError("FEE_ALREADY_PAID", 409);
+            }
+            if (feeCollection.status === "WAIVED") {
+                throw new AppError("FEE_WAIVED", 409);
+            }
+            // UNPAID or PARTIAL — reuse it, fall through
+        } else {
+            // First payment attempt for this student + fee + period
+            feeCollection = await prisma.feeCollection.create({
+                data: {
+                    schoolId,
+                    studentId: resolvedStudentId,
+                    academicYearId: feeStructure.academicYearId,
+                    feeStructureId,
+                    feeType: feeStructure.feeType,
+                    billingMonth: effectiveBillingMonth,
+                    billingYear,
+                    amount: feeStructure.amount,
+                    discount: 0,
+                    paidAmount: 0,
+                    status: "UNPAID",
+                },
+            });
+        }
+
+        // ── 5. Calculate outstanding ──────────────────────────
+        const outstanding =
+            Number(feeCollection.amount) -
+            Number(feeCollection.discount) -
+            Number(feeCollection.paidAmount);
+
+        if (outstanding <= 0) throw new AppError("FEE_ALREADY_PAID", 409);
+
+        //TODO: ── 6. Guard duplicate PENDING session ────────────────
+        // const existingPending = await prisma.paymentSession.findFirst({
+        //     where: { feeCollectionId: feeCollection.id, status: "PENDING" },
+        // });
+        // if (existingPending) {
+        //     throw new AppError("PAYMENT_SESSION_ALREADY_PENDING", 409);
+        // }
+
+        // ── 7. Load student + school info for SSLCommerz ──────
+        const studentInfo = await prisma.student.findUnique({
+            where: { id: resolvedStudentId },
+            select: {
+                name: true,
+                guardians: {
+                    where: { isEmergency: true },
+                    select: { phone: true, name: true },
+                    take: 1,
+                },
+                section: {
                     select: {
-                        id: true,
-                        name: true,
-                        guardians: {
-                            where: { isEmergency: true },
-                            select: { phone: true, name: true },
-                            take: 1,
-                        },
-                        section: {
+                        class: {
                             select: {
-                                class: {
+                                schoolWing: {
                                     select: {
-                                        schoolWing: {
+                                        school: {
                                             select: {
-                                                school: {
-                                                    select: {
-                                                        name: true,
-                                                        address: true,
-                                                        district: true,
-                                                    },
-                                                },
+                                                name: true,
+                                                address: true,
+                                                district: true,
                                             },
                                         },
                                     },
@@ -85,66 +198,28 @@ export const paymentService = {
                 },
             },
         });
+        if (!studentInfo) throw new AppError("STUDENT_NOT_FOUND", 404);
 
-        if (!feeCollection) throw new Error("FEE_COLLECTION_NOT_FOUND");
-        if (feeCollection.status === "PAID")
-            throw new Error("FEE_ALREADY_PAID");
-        if (feeCollection.status === "WAIVED") throw new Error("FEE_WAIVED");
+        const guardian = studentInfo.guardians[0];
+        const school = studentInfo.section.class.schoolWing.school;
 
-        // 2. Determine the studentId — admin can pass one; parent/student uses own
-        const resolvedStudentId = inputStudentId ?? feeCollection.studentId;
+        const productName = effectiveBillingMonth
+            ? `${feeStructure.feeType} - ${MONTH_NAMES[effectiveBillingMonth - 1]} ${billingYear}`
+            : `${feeStructure.feeType} - ${billingYear}`;
 
-        // 3. Calculate the actual outstanding amount
-        const totalAmount = Number(feeCollection.amount);
-        const discount = Number(feeCollection.discount);
-        const paidSoFar = Number(feeCollection.paidAmount);
-        const outstanding = totalAmount - discount - paidSoFar;
+        // ── 8. Generate tranId + persist PENDING session ──────
+        // Write to DB BEFORE calling SSLCommerz so we always have
+        // an audit record even if the gateway call fails.
+        const tranId = `TXN-${Date.now()}-${randomUUID()
+            .slice(0, 8)
+            .toUpperCase()}`;
 
-        if (outstanding <= 0) throw new Error("FEE_ALREADY_PAID");
-
-        // 4. Check for an existing PENDING session for this fee — prevent duplicates
-        const existingPending = await prisma.paymentSession.findFirst({
-            where: { feeCollectionId, status: "PENDING" },
-        });
-        if (existingPending) {
-            // Return the existing session's gateway URL instead of creating a new one
-            throw new Error("PAYMENT_SESSION_ALREADY_PENDING");
-        }
-
-        // 5. Build product name for SSLCommerz
-        const monthNames = [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ];
-        const productName = feeCollection.billingMonth
-            ? `${feeCollection.feeType} - ${monthNames[feeCollection.billingMonth - 1]} ${feeCollection.billingYear}`
-            : `${feeCollection.feeType} - ${feeCollection.billingYear}`;
-
-        // 6. Extract customer and school info
-        const guardian = feeCollection.student.guardians[0];
-        const school = feeCollection.student.section.class.schoolWing.school;
-
-        // 7. Generate unique tran_id
-        const tranId = `TXN-${Date.now()}-${randomUUID().slice(0, 8).toUpperCase()}`;
-
-        // 8. Create PENDING session in DB — do this BEFORE calling SSLCommerz
-        //    so we have a record even if SSLCommerz call fails
         const session = await prisma.paymentSession.create({
             data: {
                 schoolId,
                 studentId: resolvedStudentId,
                 initiatedBy: userId,
-                feeCollectionId,
+                feeCollectionId: feeCollection.id,
                 tranId,
                 amount: outstanding,
                 status: "PENDING",
@@ -153,12 +228,12 @@ export const paymentService = {
             select: sessionSelect,
         });
 
-        // 9. Call SSLCommerz
+        // ── 9. Call SSLCommerz ────────────────────────────────
         const sslPayload = buildSSLPayload({
             tranId,
             amount: outstanding,
             productName,
-            customerName: guardian?.name ?? feeCollection.student.name,
+            customerName: guardian?.name ?? studentInfo.name,
             customerPhone: guardian?.phone ?? "01700000000",
             customerEmail: "",
             schoolName: school.name,
@@ -169,13 +244,12 @@ export const paymentService = {
         let gatewayResponse;
         try {
             gatewayResponse = await initPaymentSession(sslPayload);
-        } catch (err: any) {
-            // Mark session as FAILED if SSLCommerz is unreachable
+        } catch {
             await prisma.paymentSession.update({
                 where: { id: session.id },
                 data: { status: "FAILED" },
             });
-            throw new Error("GATEWAY_ERROR");
+            throw new AppError("GATEWAY_ERROR", 502);
         }
 
         return {
@@ -186,241 +260,115 @@ export const paymentService = {
         };
     },
 
-    // ── IPN Handler ───────────────────────────────────────────────
-    async handleIPN(payload: SSLCommerzIPNPayload) {
-        const { tran_id, val_id, status: ipnStatus } = payload;
+    // ── handleIpn ─────────────────────────────────────────────
+    // SSLCommerz calls this server-to-server after payment.
+    // We update the session + fee collection atomically.
 
-        // 1. Find the session — if not found, log and return (don't throw,
-        //    SSLCommerz must always receive a 200 from IPN)
+    async handleIpn(body: Record<string, string>) {
+        const {
+            tran_id,
+            val_id,
+            status,
+            store_amount,
+            bank_tran_id,
+            card_brand,
+            card_type,
+        } = body;
+
         const session = await prisma.paymentSession.findUnique({
             where: { tranId: tran_id },
         });
 
-        if (!session) {
-            console.warn(`[IPN] Unknown tran_id: ${tran_id}`);
-            return { received: true };
-        }
+        // Unknown tran_id — log and ignore
+        if (!session) throw new AppError("SESSION_NOT_FOUND", 404);
 
-        // 2. Idempotency — already processed, do nothing
-        if (session.status === "COMPLETED" || session.status === "FAILED") {
-            return { received: true };
-        }
+        // Already processed (idempotency) — SSLCommerz may retry
+        if (session.status !== "PENDING") return { alreadyProcessed: true };
 
-        // 3. Validate with SSLCommerz servers (server-to-server)
-        let validation;
-        try {
-            validation = await validatePayment(val_id);
-        } catch (err) {
-            console.error(`[IPN] Validation call failed for ${tran_id}:`, err);
-            return { received: true }; // SSLCommerz will retry IPN
-        }
-
-        const isValid = isPaymentValid(validation);
-
-        if (!isValid) {
-            // Mark as failed
+        if (status !== "VALID" && status !== "VALIDATED") {
             await prisma.paymentSession.update({
                 where: { id: session.id },
-                data: {
-                    status: "FAILED",
-                    valId: val_id,
-                    gatewayResponse: payload as any,
-                    ipnVerified: true,
-                },
+                data: { status: "FAILED", gatewayResponse: body },
             });
-
-            console.warn(
-                `[IPN] Invalid payment for ${tran_id}: ${validation.status}`,
-            );
-            return { received: true };
+            return { success: false };
         }
 
-        // 4. Payment is valid — update DB atomically
-        const paymentMethod = mapCardBrandToPaymentMethod(payload.card_brand);
-        const now = new Date();
-
-        await prisma.$transaction(async (tx) => {
-            // 4a. Load the fee collection fresh inside the transaction
-            const feeCollection = await tx.feeCollection.findUnique({
-                where: { id: session.feeCollectionId },
-                select: {
-                    id: true,
-                    amount: true,
-                    discount: true,
-                    paidAmount: true,
-                    status: true,
-                },
-            });
-
-            if (!feeCollection) throw new Error("FEE_COLLECTION_NOT_FOUND");
-
-            // Idempotency inside transaction
-            if (feeCollection.status === "PAID") return;
-
-            const totalAmount = Number(feeCollection.amount);
-            const discount = Number(feeCollection.discount);
-            const paidSoFar = Number(feeCollection.paidAmount);
-            const sessionAmount = Number(session.amount);
-            const newPaidAmount = paidSoFar + sessionAmount;
-            const effectiveAmount = totalAmount - discount;
-
-            const newStatus =
-                newPaidAmount >= effectiveAmount ? "PAID" : "PARTIAL";
-
-            // 4b. Update the FeeCollection
-            await tx.feeCollection.update({
-                where: { id: session.feeCollectionId },
-                data: {
-                    paidAmount: newPaidAmount,
-                    status: newStatus,
-                    paymentMethod: paymentMethod as any,
-                    transactionId: payload.bank_tran_id,
-                    paidAt: now,
-                    // Generate receipt if not already set
-                    receiptNo: undefined, // keep existing or auto-generate in your service
-                },
-            });
-
-            // 4c. Update PaymentSession
-            await tx.paymentSession.update({
+        // Atomic: mark session COMPLETED + mark fee PAID together
+        await prisma.$transaction([
+            prisma.paymentSession.update({
                 where: { id: session.id },
                 data: {
                     status: "COMPLETED",
                     valId: val_id,
-                    bankTranId: payload.bank_tran_id,
-                    cardBrand: payload.card_brand,
-                    cardType: payload.card_type,
-                    storeAmount: parseFloat(payload.store_amount) || 0,
-                    gatewayResponse: payload as any,
+                    bankTranId: bank_tran_id,
+                    cardBrand: card_brand,
+                    cardType: card_type,
+                    storeAmount: parseFloat(store_amount),
                     ipnVerified: true,
-                    completedAt: now,
+                    gatewayResponse: body,
+                    completedAt: new Date(),
                 },
-            });
-        });
+            }),
+            prisma.feeCollection.update({
+                where: { id: session.feeCollectionId },
+                data: {
+                    paidAmount: Number(session.amount),
+                    status: "PAID",
+                    paymentMethod: "MFS",
+                    transactionId: tran_id,
+                    paidAt: new Date(),
+                },
+            }),
+        ]);
 
-        console.log(`[IPN] Payment completed: ${tran_id} — ${paymentMethod}`);
-        return { received: true };
+        return { success: true };
     },
 
-    // ── Get Session Status (for frontend polling) ─────────────────
+    // ── getSessionStatus ──────────────────────────────────────
+    // Frontend polls this after the browser redirect while waiting
+    // for IPN to arrive and flip the status to COMPLETED.
+
     async getSessionStatus(schoolId: string, tranId: string) {
         const session = await prisma.paymentSession.findFirst({
             where: { tranId, schoolId },
             select: sessionSelect,
         });
-
-        if (!session) throw new Error("SESSION_NOT_FOUND");
-
-        return {
-            ...session,
-            amount: Number(session.amount),
-        };
+        if (!session) throw new AppError("SESSION_NOT_FOUND", 404);
+        return session;
     },
 
-    // ── Handle Success Redirect ───────────────────────────────────
-    async handleSuccess(tranId: string) {
-        const session = await prisma.paymentSession.findUnique({
-            where: { tranId },
-            select: {
-                ...sessionSelect,
-                feeCollection: {
-                    select: { id: true, receiptNo: true, status: true },
-                },
-            },
-        });
+    // ── listSessions ──────────────────────────────────────────
 
-        if (!session) throw new Error("SESSION_NOT_FOUND");
-
-        return {
-            status: session.status,
-            tranId: session.tranId,
-            amount: Number(session.amount),
-            feeCollectionId: session.feeCollectionId,
-            // If IPN hasn't arrived yet, status will still be PENDING
-            isPending: session.status === "PENDING",
-        };
-    },
-
-    // ── Handle Fail Redirect ──────────────────────────────────────
-    async handleFail(tranId: string) {
-        const session = await prisma.paymentSession.findUnique({
-            where: { tranId },
-        });
-
-        if (!session) throw new Error("SESSION_NOT_FOUND");
-
-        // Only update if not already resolved by IPN
-        if (session.status === "PENDING") {
-            await prisma.paymentSession.update({
-                where: { id: session.id },
-                data: { status: "FAILED" },
-            });
-        }
-
-        return { tranId, status: "FAILED" };
-    },
-
-    // ── Handle Cancel Redirect ────────────────────────────────────
-    async handleCancel(tranId: string) {
-        const session = await prisma.paymentSession.findUnique({
-            where: { tranId },
-        });
-
-        if (!session) throw new Error("SESSION_NOT_FOUND");
-
-        if (session.status === "PENDING") {
-            await prisma.paymentSession.update({
-                where: { id: session.id },
-                data: { status: "CANCELLED" },
-            });
-        }
-
-        return { tranId, status: "CANCELLED" };
-    },
-
-    // ── List Sessions (admin view) ────────────────────────────────
     async listSessions(
         schoolId: string,
         query: {
-            page?: number;
-            limit?: number;
+            page: number;
+            limit: number;
             studentId?: string;
             status?: string;
         },
     ) {
-        const { page = 1, limit = 20, studentId, status } = query;
-        const skip = (page - 1) * limit;
+        const { page, limit, studentId, status } = query;
 
-        const where: any = { schoolId };
-        if (studentId) where.studentId = studentId;
-        if (status) where.status = status;
+        const where = {
+            schoolId,
+            ...(studentId && { studentId }),
+            ...(status && { status: status as any }),
+        };
 
-        const [sessions, total] = await Promise.all([
+        const [data, total] = await prisma.$transaction([
             prisma.paymentSession.findMany({
                 where,
-                skip,
-                take: limit,
-                select: {
-                    ...sessionSelect,
-                    student: {
-                        select: { id: true, name: true, studentId: true },
-                    },
-                    feeCollection: {
-                        select: {
-                            id: true,
-                            feeType: true,
-                            billingMonth: true,
-                            billingYear: true,
-                        },
-                    },
-                },
+                select: sessionSelect,
                 orderBy: { createdAt: "desc" },
+                skip: (page - 1) * limit,
+                take: limit,
             }),
             prisma.paymentSession.count({ where }),
         ]);
 
         return {
-            data: sessions.map((s) => ({ ...s, amount: Number(s.amount) })),
+            data,
             meta: {
                 total,
                 page,

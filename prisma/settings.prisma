@@ -1,0 +1,176 @@
+// ─── settings.prisma ───────────────────────────────────────────
+
+enum WeekStart {
+  SUNDAY // BD default — working week Sat–Thu
+  SATURDAY
+  MONDAY
+}
+
+enum AttendanceMode {
+  MANUAL
+  QR_CODE
+  BIOMETRIC
+}
+
+enum ReceiptNumberFormat {
+  SEQUENTIAL
+  YEAR_SEQUENTIAL // 2025-000001
+  YEAR_MONTH_SEQ // 2025-06-0001
+}
+
+enum ResultPublishMode {
+  MANUAL
+  AUTOMATIC
+}
+
+enum StudentIdFormat {
+  YEAR_SEQ
+  SHORT_YEAR_SEQ
+  EIIN_YEAR_SEQ
+  PREFIX_YEAR_SEQ
+  PREFIX_SEQ
+  SEQ_ONLY
+  CUSTOM // school provides studentId directly — used only for bulk-import/legacy migration tools, never for the normal enrollment endpoint
+}
+
+// ─── SCHOOL SETTINGS ───────────────────────────────────────────
+// One row per school. Only genuine per-tenant preferences —
+// no secrets, no counters, no infra config.
+
+model SchoolSettings {
+  id       String @id @default(cuid())
+  schoolId String @unique
+
+  // ── Timetable ─────────────────────────────────────────────────
+  weekStart             WeekStart @default(SUNDAY)
+  workingDaysPerWeek    Int       @default(6)
+  classPeriodsPerDay    Int       @default(8)
+  periodDurationMinutes Int       @default(45)
+
+  // ── Attendance ────────────────────────────────────────────────
+  attendanceMode       AttendanceMode @default(MANUAL)
+  lateThresholdMinutes Int            @default(15)
+  minAttendancePercent Int            @default(75) // block from exam if below
+  smsOnAbsence         Boolean        @default(true)
+
+  // ── Student ID generation ─────────────────────────────────────
+  studentIdFormat StudentIdFormat @default(YEAR_SEQ)
+  studentIdPrefix String? // e.g. "RHS" for CUSTOM_PREFIX format
+
+  // ── Fee / Receipt ─────────────────────────────────────────────
+  receiptNumberFormat  ReceiptNumberFormat @default(YEAR_SEQUENTIAL)
+  receiptPrefix        String? // e.g. "RCP"
+  lateFeeEnabled       Boolean             @default(false)
+  lateFeeAmount        Decimal?            @db.Decimal(8, 2)
+  lateFeeAfterDay      Int? // charge after this day of month
+  waivingRequiresAdmin Boolean             @default(true)
+
+  // ── Exam & Result ─────────────────────────────────────────────
+  resultPublishMode    ResultPublishMode @default(MANUAL)
+  showGpaOnResult      Boolean           @default(true)
+  showPositionOnResult Boolean           @default(true)
+
+  // ── Library ───────────────────────────────────────────────────
+  libraryEnabled     Boolean @default(true)
+  maxBooksPerStudent Int     @default(2)
+  maxIssueDays       Int     @default(14)
+  libraryFinePerDay  Decimal @default(2.00) @db.Decimal(6, 2)
+
+  // ── Transport ─────────────────────────────────────────────────
+  transportEnabled Boolean @default(false)
+
+  // ── Portal visibility (parent / student portal) ───────────────
+  parentPortalEnabled    Boolean @default(true)
+  studentPortalEnabled   Boolean @default(true)
+  showFeeInPortal        Boolean @default(true)
+  showResultInPortal     Boolean @default(true)
+  showAttendanceInPortal Boolean @default(true)
+  showNoticeInPortal     Boolean @default(true)
+
+  // ── SMS notifications (quota managed by Subscription) ─────────
+  notifyFeeReminder     Boolean @default(true)
+  feeReminderDaysBefore Int     @default(5)
+  notifyExamSchedule    Boolean @default(true)
+  notifyResultPublished Boolean @default(true)
+  notifyAbsence         Boolean @default(true)
+
+  // ── Branding (used on receipts, certificates, portal) ─────────
+  primaryColor String? // hex e.g. "#1a7c4f"
+  footerText   String? // printed on receipts / certificates
+
+  updatedAt DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id])
+}
+
+// ─── SYSTEM SETTINGS ───────────────────────────────────────────
+// Platform-wide singleton. Only things a super-admin legitimately
+// changes at runtime. Security/JWT config stays in .env.
+
+model SystemSettings {
+  id String @id @default("SYSTEM")
+
+  // ── Trial / Onboarding ────────────────────────────────────────
+  trialDays        Int     @default(30)
+  trialSmsQuota    Int     @default(200)
+  autoExpireTrials Boolean @default(true)
+
+  // ── Default subscription pricing (BDT) ───────────────────────
+  // Stored here so super-admin can adjust without a deploy.
+  // Actual billing records use the price at time of payment.
+  basicPlanMonthlyPrice    Decimal @default(3000) @db.Decimal(10, 2)
+  standardPlanMonthlyPrice Decimal @default(6000) @db.Decimal(10, 2)
+  premiumPlanMonthlyPrice  Decimal @default(12000) @db.Decimal(10, 2)
+
+  // ── Default SMS quota per plan ────────────────────────────────
+  basicPlanSmsQuota    Int @default(500)
+  standardPlanSmsQuota Int @default(2000)
+  premiumPlanSmsQuota  Int @default(5000)
+
+  // ── Platform SMS gateway (fallback for schools without own key) 
+  platformSmsProvider String? // e.g. "SSL_WIRELESS"
+  platformSmsSenderId String?
+  // API key stored in .env as PLATFORM_SMS_API_KEY — not here
+
+  // ── File / Storage ────────────────────────────────────────────
+  maxUploadSizeMb  Int      @default(5)
+  allowedFileTypes String[] @default(["jpg", "jpeg", "png", "pdf", "docx"])
+  storageProvider  String   @default("local") // "local" | "s3" | "spaces"
+  cdnBaseUrl       String?
+  // S3 credentials stay in .env
+
+  // ── Maintenance mode ─────────────────────────────────────────
+  maintenanceMode       Boolean @default(false)
+  maintenanceMessage    String?
+  maintenanceAllowAdmin Boolean @default(true)
+
+  // ── Platform info ─────────────────────────────────────────────
+  platformName String  @default("EduManage BD")
+  platformUrl  String  @default("https://edumanage.com.bd")
+  supportEmail String  @default("support@edumanage.com.bd")
+  supportPhone String?
+
+  updatedAt DateTime @updatedAt
+}
+
+// ─── COUNTER ───────────────────────────────────────────────────
+// Separate model for auto-increment sequences to avoid locking
+// the settings row on every fee collection or student enrolment.
+
+model SchoolCounter {
+  id          String      @id @default(cuid())
+  schoolId    String
+  counterType CounterType
+  lastValue   Int         @default(0)
+  prefix      String? // snapshot of prefix at time of use
+  year        Int? // for YEAR_SEQUENTIAL resets
+
+  school School @relation(fields: [schoolId], references: [id])
+
+  @@unique([schoolId, counterType, year])
+}
+
+enum CounterType {
+  RECEIPT_NUMBER
+  STUDENT_ID
+}

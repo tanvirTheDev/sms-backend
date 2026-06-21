@@ -14,7 +14,7 @@ import {
     getStudentResultCard,
     getExamSchedule,
 } from "./controllers";
-
+import { getExamEligibilityController } from "./controllers";
 // ══════════════════════════════════════════════════════════════
 // EXAM SCHEDULE ROUTER
 // Mounted at: /api/v1/schools/:schoolId/exams
@@ -78,6 +78,13 @@ examRouter.patch(
     publishExamSchedule,
 );
 
+// alongside your other :examId-scoped routes (publish, results, etc.)
+examRouter.get(
+    "/:examId/eligibility",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "TEACHER"),
+    getExamEligibilityController,
+);
 // ── Results (nested under exam) ────────────────────────────────
 
 // GET  /schools/:schoolId/exams/:examId/results
@@ -136,3 +143,6 @@ studentResultCardRouter.get(
     ),
     getStudentResultCard,
 );
+
+// TODO: GET /schools/:schoolId/exams/:examId/eligibility
+// endpoint that returns which students are blocked.

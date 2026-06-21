@@ -1,5 +1,7 @@
 /** @format */
 import { Prisma } from "../../generated/prisma/client";
+import { ResultPublishMode } from "../../generated/prisma/enums";
+import { getStudentAttendancePercent } from "../../lib/attendencePercentage";
 import { prisma } from "../../lib/prisma";
 import { calculateGrade } from "./grading";
 import {
@@ -47,6 +49,160 @@ const resultSelect = {
     updatedAt: true,
 } as const;
 
+// ─── School settings (exam-related subset) ────────────────────────
+// One combined fetch instead of separate single-field getters — every
+// caller below needs 1-3 of these fields, so this avoids redundant
+// SchoolSettings queries within the same request.
+
+async function getExamRelatedSettings(schoolId: string) {
+    const settings = await prisma.schoolSettings.findUnique({
+        where: { schoolId },
+        select: {
+            minAttendancePercent: true,
+            showGpaOnResult: true,
+            showPositionOnResult: true,
+            resultPublishMode: true,
+            notifyExamSchedule: true,
+            notifyResultPublished: true,
+        },
+    });
+
+    return {
+        minAttendancePercent: settings?.minAttendancePercent ?? 75,
+        showGpaOnResult: settings?.showGpaOnResult ?? true,
+        showPositionOnResult: settings?.showPositionOnResult ?? true,
+        resultPublishMode:
+            settings?.resultPublishMode ?? ResultPublishMode.MANUAL,
+        notifyExamSchedule: settings?.notifyExamSchedule ?? true,
+        notifyResultPublished: settings?.notifyResultPublished ?? true,
+    };
+}
+
+// ─── SMS notification stubs ────────────────────────────────────────
+// Replace these with calls into your actual SMS module (the one
+// backing POST /schools/:schoolId/sms/send and SmsLog). Kept as named
+// stubs so both notification triggers live in one obvious place.
+
+async function sendExamScheduleSms(schoolId: string, examId: string) {
+    // TODO: resolve guardians of every student in this exam's class,
+    // send via your SMS module, log each as SmsLog{ type: "EXAM_SCHEDULE" }.
+    console.log(
+        `[SMS stub] notifyExamSchedule → school ${schoolId}, exam ${examId}`,
+    );
+}
+
+async function sendResultPublishedSms(schoolId: string, examId: string) {
+    // TODO: resolve guardians of every student with a result on this exam,
+    // send via your SMS module, log each as SmsLog{ type: "RESULT" }.
+    console.log(
+        `[SMS stub] notifyResultPublished → school ${schoolId}, exam ${examId}`,
+    );
+}
+
+// ─── Attendance eligibility helpers ───────────────────────────────
+// "শর্ট অ্যাটেন্ডেন্স" — BD schools commonly bar a student from sitting
+// an exam if their attendance falls below the school-configured
+// threshold (SchoolSettings.minAttendancePercent, default 75).
+
+interface EligibilityResult {
+    studentId: string;
+    studentName: string;
+    attendancePercent: number;
+    eligible: boolean;
+}
+
+async function evaluateEligibility(
+    students: { id: string; name: string; sectionId: string }[],
+    academicYearId: string,
+    minPercent: number,
+): Promise<EligibilityResult[]> {
+    return Promise.all(
+        students.map(async (s) => {
+            const attendancePercent = await getStudentAttendancePercent(
+                s.id,
+                s.sectionId,
+                academicYearId,
+            );
+            return {
+                studentId: s.id,
+                studentName: s.name,
+                attendancePercent,
+                eligible: attendancePercent >= minPercent,
+            };
+        }),
+    );
+}
+
+// ─── Result card helpers ───────────────────────────────────────────
+
+async function computeStudentPosition(
+    examScheduleId: string,
+    sectionId: string,
+    studentId: string,
+): Promise<number | null> {
+    // Standard "1-2-2-4" competition ranking: tied totals share a
+    // position; the next distinct (lower) total continues after the
+    // tie block rather than incrementing by 1 each time.
+    const totals = await prisma.examResult.groupBy({
+        by: ["studentId"],
+        where: { examScheduleId, sectionId },
+        _sum: { marksObtained: true },
+    });
+
+    if (totals.length === 0) return null;
+
+    const ranked = totals
+        .map((t) => ({
+            studentId: t.studentId,
+            total: Number(t._sum.marksObtained ?? 0),
+        }))
+        .sort((a, b) => b.total - a.total);
+
+    let position = 0;
+    let lastTotal: number | null = null;
+    let rank = 0;
+
+    for (const entry of ranked) {
+        rank++;
+        if (entry.total !== lastTotal) {
+            position = rank;
+            lastTotal = entry.total;
+        }
+        if (entry.studentId === studentId) return position;
+    }
+
+    return null;
+}
+
+// ─── Shared publish logic ──────────────────────────────────────────
+// Used by both the manual publish endpoint and the auto-publish cron,
+// so the DB update + SMS trigger never drift out of sync between them.
+
+async function finalizePublish(
+    schoolId: string,
+    examId: string,
+    isPublished: boolean,
+    settings: { notifyResultPublished: boolean },
+) {
+    const updated = await prisma.examSchedule.update({
+        where: { id: examId },
+        data: {
+            isPublished,
+            resultPublishedAt: isPublished ? new Date() : null,
+        },
+        select: scheduleSelect,
+    });
+
+    if (isPublished && settings.notifyResultPublished) {
+        await sendResultPublishedSms(schoolId, examId).catch((err) => {
+            // An SMS failure must never roll back a successful publish
+            console.error("[notifyResultPublished] SMS send failed", err);
+        });
+    }
+
+    return updated;
+}
+
 // ══════════════════════════════════════════════════════════════
 // EXAM SCHEDULE SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -86,19 +242,16 @@ export const examScheduleService = {
     },
 
     async create(schoolId: string, input: CreateExamScheduleInput) {
-        // Validate academic year belongs to school
         const academicYear = await prisma.academicYear.findFirst({
             where: { id: input.academicYearId, schoolId },
         });
         if (!academicYear) throw new Error("ACADEMIC_YEAR_NOT_FOUND");
 
-        // Validate class belongs to school
         const cls = await prisma.class.findFirst({
             where: { id: input.classId, schoolWing: { schoolId } },
         });
         if (!cls) throw new Error("CLASS_NOT_FOUND");
 
-        // Unique: one examType per class per academic year
         const existing = await prisma.examSchedule.findUnique({
             where: {
                 academicYearId_classId_examType: {
@@ -122,7 +275,6 @@ export const examScheduleService = {
         });
         if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
-        // Cannot edit core fields once results have been published
         if (
             schedule.isPublished &&
             (input.startDate || input.endDate || input.examType)
@@ -130,7 +282,6 @@ export const examScheduleService = {
             throw new Error("EXAM_SCHEDULE_PUBLISHED");
         }
 
-        // If examType is changing, check the new combination is unique
         if (input.examType && input.examType !== schedule.examType) {
             const conflict = await prisma.examSchedule.findUnique({
                 where: {
@@ -165,6 +316,10 @@ export const examScheduleService = {
         await prisma.examSchedule.delete({ where: { id } });
     },
 
+    // ── Publish the exam SCHEDULE (timetable visibility) ──────────
+    // Distinct from examResultService.publish() below, which publishes
+    // RESULTS. Both currently write to the same isPublished column —
+    // see the caveat after this file.
     async publish(
         schoolId: string,
         examId: string,
@@ -175,11 +330,22 @@ export const examScheduleService = {
         });
         if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
-        return prisma.examSchedule.update({
+        const updated = await prisma.examSchedule.update({
             where: { id: examId },
             data: { isPublished: input.isPublished },
             select: scheduleSelect,
         });
+
+        if (input.isPublished) {
+            const settings = await getExamRelatedSettings(schoolId);
+            if (settings.notifyExamSchedule) {
+                await sendExamScheduleSms(schoolId, examId).catch((err) => {
+                    console.error("[notifyExamSchedule] SMS send failed", err);
+                });
+            }
+        }
+
+        return updated;
     },
 };
 
@@ -191,12 +357,10 @@ export const getExamScheduleService = async (schoolId: string, id: string) => {
             class: { select: { id: true, name: true } },
         },
     });
-    // const examSchedule = await prisma.examSchedule.findFirst({
-    //     where: { id: id, schoolId },
-    // });
     if (!examSchedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
     return examSchedule;
 };
+
 // ══════════════════════════════════════════════════════════════
 // EXAM RESULT SERVICE
 // ══════════════════════════════════════════════════════════════
@@ -242,7 +406,6 @@ export const examResultService = {
     ) {
         const { sectionId, results } = input;
 
-        // Validate exam schedule belongs to school
         const schedule = await prisma.examSchedule.findFirst({
             where: { id: examId, schoolId },
         });
@@ -252,17 +415,15 @@ export const examResultService = {
             throw new Error("EXAM_RESULTS_ALREADY_PUBLISHED");
         }
 
-        // Validate section belongs to the same school and class as the schedule
         const section = await prisma.section.findFirst({
             where: { id: sectionId, classId: schedule.classId },
         });
         if (!section) throw new Error("SECTION_NOT_FOUND");
 
-        // Validate every studentId belongs to this section
         const studentIds = [...new Set(results.map((r) => r.studentId))];
         const validStudents = await prisma.student.findMany({
             where: { id: { in: studentIds }, sectionId, schoolId },
-            select: { id: true },
+            select: { id: true, name: true },
         });
         const validStudentIds = new Set(validStudents.map((s) => s.id));
         const invalidStudentIds = studentIds.filter(
@@ -274,7 +435,6 @@ export const examResultService = {
             );
         }
 
-        // Validate every subjectId belongs to this school
         const subjectIds = [...new Set(results.map((r) => r.subjectId))];
         const validSubjects = await prisma.subject.findMany({
             where: { id: { in: subjectIds }, schoolId },
@@ -290,8 +450,21 @@ export const examResultService = {
             );
         }
 
-        // Compute grade + gpa per result and upsert
-        const upserts = results.map((r) => {
+        const settings = await getExamRelatedSettings(schoolId);
+        const eligibility = await evaluateEligibility(
+            validStudents.map((s) => ({ ...s, sectionId })),
+            schedule.academicYearId,
+            settings.minAttendancePercent,
+        );
+        const ineligibleIds = new Set(
+            eligibility.filter((e) => !e.eligible).map((e) => e.studentId),
+        );
+
+        const eligibleResults = results.filter(
+            (r) => !ineligibleIds.has(r.studentId),
+        );
+
+        const upserts = eligibleResults.map((r) => {
             const subject = subjectMap.get(r.subjectId)!;
             const { grade, gpa } = calculateGrade(
                 r.marksObtained,
@@ -336,11 +509,63 @@ export const examResultService = {
             });
         });
 
-        await prisma.$transaction(upserts);
+        if (upserts.length > 0) {
+            await prisma.$transaction(upserts);
+        }
 
-        return { upserted: results.length };
+        return {
+            upserted: eligibleResults.length,
+            blocked: eligibility
+                .filter((e) => !e.eligible)
+                .map((e) => ({
+                    studentId: e.studentId,
+                    studentName: e.studentName,
+                    attendancePercent: e.attendancePercent,
+                    minRequired: settings.minAttendancePercent,
+                    reason: "ATTENDANCE_SHORTAGE",
+                })),
+        };
     },
 
+    async checkEligibility(schoolId: string, examId: string) {
+        const schedule = await prisma.examSchedule.findFirst({
+            where: { id: examId, schoolId },
+            select: { id: true, classId: true, academicYearId: true },
+        });
+        if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
+
+        const students = await prisma.student.findMany({
+            where: {
+                section: { classId: schedule.classId },
+                schoolId,
+                isActive: true,
+            },
+            select: { id: true, name: true, studentId: true, sectionId: true },
+        });
+
+        const settings = await getExamRelatedSettings(schoolId);
+        const evaluations = await evaluateEligibility(
+            students,
+            schedule.academicYearId,
+            settings.minAttendancePercent,
+        );
+
+        const rollMap = new Map(students.map((s) => [s.id, s.studentId]));
+
+        return {
+            examId,
+            minAttendancePercent: settings.minAttendancePercent,
+            totalStudents: evaluations.length,
+            eligibleCount: evaluations.filter((e) => e.eligible).length,
+            ineligibleCount: evaluations.filter((e) => !e.eligible).length,
+            students: evaluations.map((e) => ({
+                ...e,
+                studentRoll: rollMap.get(e.studentId),
+            })),
+        };
+    },
+
+    // ── Publish RESULTS — gated by resultPublishMode ────────────────
     async publish(
         schoolId: string,
         examId: string,
@@ -351,21 +576,54 @@ export const examResultService = {
         });
         if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
+        const settings = await getExamRelatedSettings(schoolId);
+
+        // AUTOMATIC schools publish via the cron below, on the exam's
+        // resultPublishedAt date — manual publish is disabled so the
+        // two paths can't race or double-fire the SMS notification.
+        if (
+            settings.resultPublishMode === ResultPublishMode.AUTOMATIC &&
+            input.isPublished
+        ) {
+            throw new Error(
+                "RESULT_PUBLISH_MODE_AUTOMATIC: this school auto-publishes based on resultPublishedAt — set that on the schedule instead of publishing manually.",
+            );
+        }
+
         const resultCount = await prisma.examResult.count({
             where: { examScheduleId: examId },
         });
         if (resultCount === 0) throw new Error("NO_RESULTS_TO_PUBLISH");
 
-        return prisma.examSchedule.update({
-            where: { id: examId },
-            data: {
-                isPublished: input.isPublished,
-                resultPublishedAt: input.isPublished ? new Date() : null,
-            },
-            select: scheduleSelect,
-        });
+        return finalizePublish(schoolId, examId, input.isPublished, settings);
     },
 };
+
+// ── Cron entry point ──────────────────────────────────────────────
+// Call this on a schedule (e.g. every 5 minutes via node-cron / a
+// queue worker). Only auto-publishes for schools set to AUTOMATIC.
+export async function autoPublishDueResults() {
+    const dueSchedules = await prisma.examSchedule.findMany({
+        where: {
+            isPublished: false,
+            resultPublishedAt: { lte: new Date() },
+        },
+        select: { id: true, schoolId: true },
+    });
+
+    for (const schedule of dueSchedules) {
+        const settings = await getExamRelatedSettings(schedule.schoolId);
+        if (settings.resultPublishMode !== ResultPublishMode.AUTOMATIC)
+            continue;
+
+        const resultCount = await prisma.examResult.count({
+            where: { examScheduleId: schedule.id },
+        });
+        if (resultCount === 0) continue; // nothing entered yet — skip silently
+
+        await finalizePublish(schedule.schoolId, schedule.id, true, settings);
+    }
+}
 
 // ══════════════════════════════════════════════════════════════
 // STUDENT RESULT CARD SERVICE
@@ -378,9 +636,10 @@ export const resultCardService = {
         });
         if (!student) throw new Error("STUDENT_NOT_FOUND");
 
+        const settings = await getExamRelatedSettings(schoolId);
+
         const where: Prisma.ExamResultWhereInput = {
             studentId,
-            // Only published exam results are visible on the result card
             examSchedule: {
                 isPublished: true,
                 ...(query.academicYearId && {
@@ -392,6 +651,7 @@ export const resultCardService = {
         const results = await prisma.examResult.findMany({
             where,
             select: {
+                sectionId: true,
                 theoryMarks: true,
                 practicalMarks: true,
                 marksObtained: true,
@@ -425,13 +685,91 @@ export const resultCardService = {
             ],
         });
 
-        return results.map((r) => ({
-            ...r,
-            theoryMarks: r.theoryMarks !== null ? Number(r.theoryMarks) : null,
-            practicalMarks:
-                r.practicalMarks !== null ? Number(r.practicalMarks) : null,
-            marksObtained: Number(r.marksObtained),
-            gpa: r.gpa !== null ? Number(r.gpa) : null,
-        }));
+        // Group flat subject rows into one card per exam — a BD report
+        // card is "one card per exam," not one row per subject.
+        type Row = (typeof results)[number];
+        const cardMap = new Map<
+            string,
+            {
+                examSchedule: Row["examSchedule"];
+                sectionId: string;
+                subjects: any[];
+            }
+        >();
+
+        for (const r of results) {
+            const key = r.examSchedule.id;
+            if (!cardMap.has(key)) {
+                cardMap.set(key, {
+                    examSchedule: r.examSchedule,
+                    sectionId: r.sectionId,
+                    subjects: [],
+                });
+            }
+            cardMap.get(key)!.subjects.push({
+                subject: r.subject,
+                theoryMarks:
+                    r.theoryMarks !== null ? Number(r.theoryMarks) : null,
+                practicalMarks:
+                    r.practicalMarks !== null ? Number(r.practicalMarks) : null,
+                marksObtained: Number(r.marksObtained),
+                grade: r.grade,
+                gpa: r.gpa !== null ? Number(r.gpa) : null,
+                isAbsent: r.isAbsent,
+                isPracticalAbsent: r.isPracticalAbsent,
+                teacherComment: r.teacherComment,
+            });
+        }
+
+        const cards = await Promise.all(
+            Array.from(cardMap.values()).map(async (card) => {
+                const totalMarksObtained = card.subjects.reduce(
+                    (sum, s) => sum + s.marksObtained,
+                    0,
+                );
+
+                const subjectGpas = card.subjects
+                    .map((s) => s.gpa)
+                    .filter((g): g is number => g !== null);
+                const overallGpa =
+                    subjectGpas.length > 0
+                        ? Number(
+                              (
+                                  subjectGpas.reduce((a, b) => a + b, 0) /
+                                  subjectGpas.length
+                              ).toFixed(2),
+                          )
+                        : null;
+
+                const position = await computeStudentPosition(
+                    card.examSchedule.id,
+                    card.sectionId,
+                    studentId,
+                );
+
+                const cardResult: Record<string, unknown> = {
+                    examSchedule: card.examSchedule,
+                    subjects: card.subjects,
+                    totalMarksObtained,
+                    gpa: overallGpa,
+                    position,
+                };
+
+                // Strip fields the school has chosen to hide — and tell
+                // the frontend what's enabled so it knows what to render.
+                if (!settings.showGpaOnResult) delete cardResult.gpa;
+                if (!settings.showPositionOnResult) delete cardResult.position;
+
+                return cardResult;
+            }),
+        );
+
+        return {
+            cards,
+            displaySettings: {
+                showGpaOnResult: settings.showGpaOnResult,
+                showPositionOnResult: settings.showPositionOnResult,
+            },
+        };
     },
 };
