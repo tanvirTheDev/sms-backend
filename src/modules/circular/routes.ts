@@ -13,16 +13,9 @@ import {
     publishCircular,
     updateCircular,
 } from "./controllers";
+import dynamicUpload from "../../middlewares/multer";
 
 const router = Router({ mergeParams: true });
-
-// ─── Multer — memory storage, 5 MB cap ────────────────────────
-// Actual mime/size validation happens inside the controller
-// so we get a proper JSON error response instead of multer's default throw.
-const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: { fileSize: 6 * 1024 * 1024 }, // 6 MB hard cap at transport layer
-});
 
 router.use(authenticate);
 
@@ -34,7 +27,7 @@ router.get("/", listCirculars);
 router.post(
     "/",
     authorize("SCHOOL_ADMIN", "PRINCIPAL", "SUPER_ADMIN"),
-    upload.single("file"),
+    dynamicUpload({ method: "single", fieldName: "file" }),
     createCircular,
 );
 
@@ -45,7 +38,7 @@ router.get("/:id", getCircular);
 router.patch(
     "/:id",
     authorize("SCHOOL_ADMIN", "PRINCIPAL", "SUPER_ADMIN"),
-    upload.single("file"),
+    dynamicUpload({ method: "single", fieldName: "file" }),
     updateCircular,
 );
 

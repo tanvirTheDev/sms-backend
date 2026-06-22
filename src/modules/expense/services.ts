@@ -1,13 +1,18 @@
 /** @format */
-import { Prisma } from "../../generated/prisma/browser";
+
+import { Decimal } from "@prisma/client/runtime/client";
 import { prisma } from "../../lib/prisma";
-import {
+import type {
     CreateExpenseInput,
     UpdateExpenseInput,
     ListExpensesQuery,
+    ExpenseSummaryQuery,
+    ExpenseResponse,
+    ExpenseSummaryResponse,
+    PaginationMeta,
 } from "./types";
 
-// ─── Shared select ───────────────────────────────────────────────
+// ─── Select ───────────────────────────────────────────────────
 
 const expenseSelect = {
     id: true,
@@ -22,195 +27,237 @@ const expenseSelect = {
     createdAt: true,
 } as const;
 
-// ══════════════════════════════════════════════════════════════
-// EXPENSE SERVICE
-// ══════════════════════════════════════════════════════════════
+// ─── Helper ───────────────────────────────────────────────────
 
-export const expenseService = {
-    async list(schoolId: string, query: ListExpensesQuery) {
-        const {
-            page = 1,
-            limit = 20,
-            month,
-            year,
-            category,
-            paymentMethod,
-            fromDate,
-            toDate,
-        } = query;
+function toNumber(v: Decimal | number): number {
+    return v instanceof Decimal ? v.toNumber() : Number(v);
+}
 
-        const skip = (page - 1) * limit;
+function formatExpense(raw: any): ExpenseResponse {
+    return { ...raw, amount: toNumber(raw.amount) };
+}
 
-        const where: Prisma.ExpenseWhereInput = { schoolId };
+// ─── Date range builder ───────────────────────────────────────
 
-        // Category filter — case-insensitive contains
-        if (category) {
-            where.category = { contains: category, mode: "insensitive" };
-        }
-
-        if (paymentMethod) {
-            where.paymentMethod = paymentMethod;
-        }
-
-        // Date range: explicit fromDate/toDate take precedence over month/year
-        if (fromDate || toDate) {
-            where.date = {
-                ...(fromDate && { gte: fromDate }),
-                ...(toDate && { lte: toDate }),
-            };
-        } else if (month && year) {
-            where.date = {
-                gte: new Date(year, month - 1, 1),
-                lt: new Date(year, month, 1),
-            };
-        } else if (year) {
-            where.date = {
-                gte: new Date(year, 0, 1),
-                lt: new Date(year + 1, 0, 1),
-            };
-        }
-
-        const [expenses, total] = await Promise.all([
-            prisma.expense.findMany({
-                where,
-                skip,
-                take: limit,
-                select: expenseSelect,
-                orderBy: { date: "desc" },
-            }),
-            prisma.expense.count({ where }),
-        ]);
-
+function buildDateRange(
+    month?: number,
+    year?: number,
+    fromDate?: Date,
+    toDate?: Date,
+): { gte?: Date; lte?: Date } | undefined {
+    // Explicit date range takes priority
+    if (fromDate || toDate) {
         return {
-            data: expenses,
-            meta: {
-                total,
-                page,
-                limit,
-                totalPages: Math.ceil(total / limit),
-            },
+            ...(fromDate && { gte: fromDate }),
+            ...(toDate && { lte: toDate }),
         };
-    },
+    }
 
-    async getById(schoolId: string, id: string) {
-        const expense = await prisma.expense.findFirst({
-            where: { id, schoolId },
+    // Month + year filter
+    if (year && month) {
+        const start = new Date(year, month - 1, 1);
+        const end = new Date(year, month, 0, 23, 59, 59, 999); // last day of month
+        return { gte: start, lte: end };
+    }
+
+    // Year only
+    if (year) {
+        return {
+            gte: new Date(year, 0, 1),
+            lte: new Date(year, 11, 31, 23, 59, 59, 999),
+        };
+    }
+
+    return undefined;
+}
+
+// ══════════════════════════════════════════════════════════════
+// SERVICE METHODS
+// ══════════════════════════════════════════════════════════════
+
+export async function list(
+    schoolId: string,
+    query: ListExpensesQuery,
+): Promise<{ data: ExpenseResponse[]; meta: PaginationMeta }> {
+    const {
+        page,
+        limit,
+        month,
+        year,
+        category,
+        paymentMethod,
+        fromDate,
+        toDate,
+    } = query;
+    const skip = (page - 1) * limit;
+
+    const dateRange = buildDateRange(month, year, fromDate, toDate);
+
+    const where = {
+        schoolId,
+        ...(category && {
+            category: { contains: category, mode: "insensitive" as const },
+        }),
+        ...(paymentMethod && { paymentMethod }),
+        ...(dateRange && { date: dateRange }),
+    };
+
+    const [raw, total] = await prisma.$transaction([
+        prisma.expense.findMany({
+            where,
             select: expenseSelect,
-        });
+            orderBy: { date: "desc" },
+            skip,
+            take: limit,
+        }),
+        prisma.expense.count({ where }),
+    ]);
 
-        if (!expense) throw new Error("EXPENSE_NOT_FOUND");
-        return expense;
-    },
-
-    async create(
-        schoolId: string,
-        createdBy: string,
-        input: CreateExpenseInput,
-    ) {
-        // Verify school exists
-        const school = await prisma.school.findUnique({
-            where: { id: schoolId },
-        });
-        if (!school) throw new Error("SCHOOL_NOT_FOUND");
-
-        return prisma.expense.create({
-            data: {
-                schoolId,
-                createdBy,
-                ...input,
-            },
-            select: expenseSelect,
-        });
-    },
-
-    async update(schoolId: string, id: string, input: UpdateExpenseInput) {
-        const expense = await prisma.expense.findFirst({
-            where: { id, schoolId },
-        });
-        if (!expense) throw new Error("EXPENSE_NOT_FOUND");
-
-        return prisma.expense.update({
-            where: { id },
-            data: input,
-            select: expenseSelect,
-        });
-    },
-
-    async delete(schoolId: string, id: string) {
-        const expense = await prisma.expense.findFirst({
-            where: { id, schoolId },
-        });
-        if (!expense) throw new Error("EXPENSE_NOT_FOUND");
-
-        await prisma.expense.delete({ where: { id } });
-    },
-
-    async summary(
-        schoolId: string,
-        query: {
-            month?: number;
-            year?: number;
-            fromDate?: Date;
-            toDate?: Date;
+    return {
+        data: raw.map(formatExpense),
+        meta: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
         },
-    ) {
-        const { month, year, fromDate, toDate } = query;
+    };
+}
 
-        const where: Prisma.ExpenseWhereInput = { schoolId };
+export async function getById(
+    schoolId: string,
+    id: string,
+): Promise<ExpenseResponse> {
+    const expense = await prisma.expense.findFirst({
+        where: { id, schoolId },
+        select: expenseSelect,
+    });
 
-        if (fromDate || toDate) {
-            where.date = {
-                ...(fromDate && { gte: fromDate }),
-                ...(toDate && { lte: toDate }),
-            };
-        } else if (month && year) {
-            where.date = {
-                gte: new Date(year, month - 1, 1),
-                lt: new Date(year, month, 1),
-            };
-        } else if (year) {
-            where.date = {
-                gte: new Date(year, 0, 1),
-                lt: new Date(year + 1, 0, 1),
-            };
-        }
+    if (!expense) throw "EXPENSE_NOT_FOUND";
 
-        // Group by category
-        const byCategory = await prisma.expense.groupBy({
+    return formatExpense(expense);
+}
+
+export async function create(
+    schoolId: string,
+    createdBy: string,
+    input: CreateExpenseInput,
+): Promise<ExpenseResponse> {
+    // Verify school exists
+    const school = await prisma.school.findUnique({ where: { id: schoolId } });
+    if (!school) throw "SCHOOL_NOT_FOUND";
+
+    const raw = await prisma.expense.create({
+        data: {
+            schoolId,
+            createdBy,
+            category: input.category,
+            description: input.description,
+            amount: input.amount,
+            date: input.date,
+            paymentMethod: input.paymentMethod ?? null,
+            attachment: input.attachment ?? null,
+        },
+        select: expenseSelect,
+    });
+
+    return formatExpense(raw);
+}
+
+export async function update(
+    schoolId: string,
+    id: string,
+    input: UpdateExpenseInput,
+): Promise<ExpenseResponse> {
+    const existing = await prisma.expense.findFirst({
+        where: { id, schoolId },
+    });
+    if (!existing) throw "EXPENSE_NOT_FOUND";
+
+    const raw = await prisma.expense.update({
+        where: { id },
+        data: {
+            ...(input.category !== undefined && { category: input.category }),
+            ...(input.description !== undefined && {
+                description: input.description,
+            }),
+            ...(input.amount !== undefined && { amount: input.amount }),
+            ...(input.date !== undefined && { date: input.date }),
+            ...(input.paymentMethod !== undefined && {
+                paymentMethod: input.paymentMethod,
+            }),
+            ...(input.attachment !== undefined && {
+                attachment: input.attachment,
+            }),
+        },
+        select: expenseSelect,
+    });
+
+    return formatExpense(raw);
+}
+
+export async function remove(schoolId: string, id: string): Promise<void> {
+    const existing = await prisma.expense.findFirst({
+        where: { id, schoolId },
+    });
+    if (!existing) throw "EXPENSE_NOT_FOUND";
+
+    await prisma.expense.delete({ where: { id } });
+}
+
+export async function summary(
+    schoolId: string,
+    query: ExpenseSummaryQuery,
+): Promise<ExpenseSummaryResponse> {
+    const { month, year, fromDate, toDate } = query;
+
+    const dateRange = buildDateRange(month, year, fromDate, toDate);
+
+    const where = {
+        schoolId,
+        ...(dateRange && { date: dateRange }),
+    };
+
+    // Run all aggregations in parallel
+    const [totals, byCategory, byPaymentMethod] = await Promise.all([
+        // Overall total
+        prisma.expense.aggregate({
+            where,
+            _sum: { amount: true },
+            _count: { id: true },
+        }),
+
+        // Grouped by category
+        prisma.expense.groupBy({
             by: ["category"],
             where,
             _sum: { amount: true },
             _count: { id: true },
             orderBy: { _sum: { amount: "desc" } },
-        });
+        }),
 
-        // Group by paymentMethod
-        const byPaymentMethod = await prisma.expense.groupBy({
+        // Grouped by payment method
+        prisma.expense.groupBy({
             by: ["paymentMethod"],
             where,
             _sum: { amount: true },
-            orderBy: { _sum: { amount: "desc" } },
-        });
-
-        // Total
-        const aggregate = await prisma.expense.aggregate({
-            where,
-            _sum: { amount: true },
             _count: { id: true },
-        });
+            orderBy: { _sum: { amount: "desc" } },
+        }),
+    ]);
 
-        return {
-            totalAmount: Number(aggregate._sum.amount ?? 0),
-            totalCount: aggregate._count.id,
-            byCategory: byCategory.map((r) => ({
-                category: r.category,
-                total: Number(r._sum.amount ?? 0),
-                count: r._count.id,
-            })),
-            byPaymentMethod: byPaymentMethod.map((r) => ({
-                method: r.paymentMethod ?? "UNSPECIFIED",
-                total: Number(r._sum.amount ?? 0),
-            })),
-        };
-    },
-};
+    return {
+        totalAmount: toNumber(totals._sum.amount ?? 0),
+        totalCount: totals._count.id,
+        byCategory: byCategory.map((r) => ({
+            category: r.category,
+            total: toNumber(r._sum.amount ?? 0),
+            count: r._count.id,
+        })),
+        byPaymentMethod: byPaymentMethod.map((r) => ({
+            method: r.paymentMethod,
+            total: toNumber(r._sum.amount ?? 0),
+            count: r._count.id,
+        })),
+    };
+}

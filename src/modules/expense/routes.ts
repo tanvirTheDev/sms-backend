@@ -1,6 +1,7 @@
 /** @format */
 
 import { Router } from "express";
+import { authenticate, authorize } from "../../middlewares/index";
 import {
     listExpenses,
     getExpense,
@@ -9,16 +10,28 @@ import {
     deleteExpense,
     getExpenseSummary,
 } from "./controllers";
+import dynamicUpload from "../../middlewares/multer";
 
-import { authenticate, authorize } from "../../middlewares/index";
+// import dynamicUpload from "../../middleware/upload.middleware";
+
+// remove: const upload = multer({ ... })
+
+// router.post(
+//     "/",
+//     requireRoles("SCHOOL_ADMIN", "PRINCIPAL", "SUPER_ADMIN"),
+
+//     controller.createCircular,
+// );
 
 // ══════════════════════════════════════════════════════════════
-// EXPENSE ROUTER
+// ROUTER
 // Mounted at: /api/v1/schools/:schoolId/expenses
 // ══════════════════════════════════════════════════════════════
 
 const expenseRouter = Router({ mergeParams: true });
 
+// ── GET /summary — must be before /:id to avoid "summary" being
+//    treated as a cuid param
 expenseRouter.get(
     "/summary",
     authenticate,
@@ -26,8 +39,8 @@ expenseRouter.get(
     getExpenseSummary,
 );
 
-// GET  /schools/:schoolId/expenses
-// POST /schools/:schoolId/expenses
+// ── GET  / — list expenses
+// ── POST / — create expense (with optional receipt upload)
 expenseRouter
     .route("/")
     .get(
@@ -37,13 +50,14 @@ expenseRouter
     )
     .post(
         authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"), //TODO: file upload
+        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"),
+        dynamicUpload({ method: "single", fieldName: "file" }),
         createExpense,
     );
 
-// GET    /schools/:schoolId/expenses/:id
-// PATCH  /schools/:schoolId/expenses/:id
-// DELETE /schools/:schoolId/expenses/:id
+// ── GET    /:id
+// ── PATCH  /:id — update (with optional new receipt)
+// ── DELETE /:id
 expenseRouter
     .route("/:id")
     .get(
@@ -54,6 +68,7 @@ expenseRouter
     .patch(
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"),
+        dynamicUpload({ method: "single", fieldName: "file" }),
         updateExpense,
     )
     .delete(

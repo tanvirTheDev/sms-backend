@@ -25,7 +25,7 @@ const router = Router({ mergeParams: true });
 
 // All routes require a valid JWT
 router.use(authenticate);
-//TODO: uncomment later router.use(authorizeSchool);
+router.use(authorizeSchool);
 
 // ─── Read ───────────────────────────────────────────────────────
 

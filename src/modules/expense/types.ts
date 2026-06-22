@@ -1,8 +1,6 @@
-/** @format **/
+/** @format */
 
 import { PaymentMethod } from "../../generated/prisma/enums";
-
-// ─── Expense ─────────────────────────────────────────────────────
 
 export interface CreateExpenseInput {
     category: string;
@@ -10,7 +8,7 @@ export interface CreateExpenseInput {
     amount: number;
     date: Date;
     paymentMethod?: PaymentMethod;
-    attachment?: string;
+    attachment?: string; // Cloudinary URL — set by controller after upload
 }
 
 export interface UpdateExpenseInput {
@@ -23,12 +21,19 @@ export interface UpdateExpenseInput {
 }
 
 export interface ListExpensesQuery {
-    page?: number;
-    limit?: number;
+    page: number;
+    limit: number;
     month?: number;
     year?: number;
     category?: string;
     paymentMethod?: PaymentMethod;
+    fromDate?: Date;
+    toDate?: Date;
+}
+
+export interface ExpenseSummaryQuery {
+    month?: number;
+    year?: number;
     fromDate?: Date;
     toDate?: Date;
 }
@@ -46,11 +51,11 @@ export interface ExpenseResponse {
     createdAt: Date;
 }
 
-export interface ExpenseSummary {
+export interface ExpenseSummaryResponse {
     totalAmount: number;
     totalCount: number;
     byCategory: { category: string; total: number; count: number }[];
-    byPaymentMethod: { method: string; total: number }[];
+    byPaymentMethod: { method: string | null; total: number; count: number }[];
 }
 
 export interface PaginationMeta {
