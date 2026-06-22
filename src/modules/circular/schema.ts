@@ -2,104 +2,86 @@
 
 import { z } from "zod";
 
-// ─── Common Params ───────────────────────────────────────────────
-
-const schoolIdParams = z.object({
-    schoolId: z.string().cuid("Invalid schoolId"),
+const schoolIdParam = z.object({
+    schoolId: z.string().cuid(),
 });
 
-const resourceParams = schoolIdParams.extend({
-    id: z.string().cuid("Invalid id"),
+const idParam = z.object({
+    schoolId: z.string().cuid(),
+    id: z.string().cuid(),
 });
 
-// ─── Query Coercers ──────────────────────────────────────────────
-
-const pageQuery = z
-    .string()
-    .optional()
-    .transform((v) => (v ? parseInt(v, 10) : 1))
-    .pipe(z.number().int().min(1));
-
-const limitQuery = z
-    .string()
-    .optional()
-    .transform((v) => (v ? parseInt(v, 10) : 20))
-    .pipe(z.number().int().min(1).max(100));
-
-const boolQuery = z
-    .string()
-    .optional()
-    .transform((v) => {
-        if (v === "true") return true;
-        if (v === "false") return false;
-        return undefined;
-    })
-    .pipe(z.boolean().optional());
-
-// ══════════════════════════════════════════════════════════════
-// CIRCULAR SCHEMAS
-// ══════════════════════════════════════════════════════════════
-
-export const listCircularsSchema = z.object({
-    params: schoolIdParams,
-    query: z.object({
-        page: pageQuery,
-        limit: limitQuery,
-        isPublished: boolQuery,
-        search: z.string().optional(),
-    }),
-});
-
-export const getCircularSchema = z.object({
-    params: resourceParams,
-});
-
-const circularBodySchema = z.object({
-    circularNo: z
-        .string()
-        .max(100, "circularNo must be at most 100 characters")
-        .trim()
-        .optional(),
-    title: z
-        .string()
-        .min(3, "Title must be at least 3 characters")
-        .max(200)
-        .trim(),
-    body: z
-        .string()
-        .min(5, "Body must be at least 5 characters")
-        .max(10000)
-        .trim(),
-    fileUrl: z.string().url("fileUrl must be a valid URL").optional(),
-    isPublished: z.boolean().optional().default(false),
-});
-
+// ─── Create ───────────────────────────────────────────────────
 export const createCircularSchema = z.object({
-    params: schoolIdParams,
-    body: circularBodySchema,
-});
-
-export const updateCircularSchema = z.object({
-    params: resourceParams,
-    body: circularBodySchema
-        .partial()
-        .refine((data) => Object.keys(data).length > 0, {
-            message: "At least one field must be provided",
-        }),
-});
-
-export const deleteCircularSchema = z.object({
-    params: resourceParams,
-});
-
-export const publishCircularSchema = z.object({
-    params: resourceParams,
+    params: schoolIdParam,
     body: z.object({
-        isPublished: z.boolean({ message: "isPublished must be a boolean" }),
+        circularNo: z.string().max(50).optional(),
+        title: z.string().min(1).max(255),
+        body: z.string().min(1),
+        // fileUrl comes from Cloudinary upload — not accepted from body
+        isPublished: z
+            .string()
+            .optional()
+            .transform((v) => v === "true"), // multer sends FormData so booleans arrive as strings
     }),
 });
 
-// ─── Types ───────────────────────────────────────────────────────
+// ─── Update ───────────────────────────────────────────────────
+export const updateCircularSchema = z.object({
+    params: idParam,
+    body: z.object({
+        circularNo: z.string().max(50).optional(),
+        title: z.string().min(1).max(255).optional(),
+        body: z.string().min(1).optional(),
+        isPublished: z
+            .string()
+            .optional()
+            .transform((v) => (v !== undefined ? v === "true" : undefined)),
+    }),
+});
 
-export type CreateCircularBody = z.infer<typeof createCircularSchema>["body"];
-export type UpdateCircularBody = z.infer<typeof updateCircularSchema>["body"];
+// ─── Publish toggle ───────────────────────────────────────────
+export const publishCircularSchema = z.object({
+    params: idParam,
+    body: z.object({
+        isPublished: z.boolean(),
+    }),
+});
+
+// ─── Params only ──────────────────────────────────────────────
+export const circularParamsSchema = z.object({
+    params: idParam,
+});
+
+// ─── List query ───────────────────────────────────────────────
+export const listCircularSchema = z.object({
+    params: schoolIdParam,
+    query: z.object({
+        isPublished: z
+            .string()
+            .optional()
+            .transform((v) => {
+                if (v === "true") return true;
+                if (v === "false") return false;
+                return undefined;
+            }),
+        search: z.string().optional(),
+        page: z
+            .string()
+            .optional()
+            .default("1")
+            .transform((v) => parseInt(v, 10))
+            .pipe(z.number().int().min(1)),
+
+        limit: z
+            .string()
+            .optional()
+            .default("20")
+            .transform((v) => parseInt(v, 10))
+            .pipe(z.number().int().min(1).max(100)),
+    }),
+});
+
+export type CreateCircularInput = z.infer<typeof createCircularSchema>["body"];
+export type UpdateCircularInput = z.infer<typeof updateCircularSchema>["body"];
+export type ListCircularQuery = z.infer<typeof listCircularSchema>["query"];

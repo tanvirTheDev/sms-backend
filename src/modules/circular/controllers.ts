@@ -1,101 +1,80 @@
 /** @format */
-/** @format */
 
 import { Request, Response } from "express";
-import { circularService } from "./services";
 import {
-    listCircularsSchema,
-    getCircularSchema,
     createCircularSchema,
     updateCircularSchema,
-    deleteCircularSchema,
     publishCircularSchema,
+    circularParamsSchema,
+    listCircularSchema,
 } from "./schema";
+import * as circularService from "./services";
+import uploadToCloudinary from "../../utils/uploadToCloudinary";
+import { handleError, validationError } from "../../utils/response";
+// import uploadToCloudinary from "../lib/uploadToCloudinary";
+// import { validationError, handleError } from "../lib/response";
 
-// ─── Error Handler ──────────────────────────────────────────────
+// ─── Allowed file types for circular attachments ───────────────
+const ALLOWED_MIME_TYPES = [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "image/jpeg",
+    "image/png",
+];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
-function handleError(res: Response, err: any) {
-    const NOT_FOUND_ERRORS = new Set([
-        "NOTICE_NOT_FOUND",
-        "CIRCULAR_NOT_FOUND",
-        "CLASS_NOT_FOUND",
-        "SECTION_NOT_FOUND",
-    ]);
-    const BAD_REQUEST_ERRORS = new Set([
-        "NOTICE_ALREADY_PUBLISHED",
-        "CIRCULAR_ALREADY_PUBLISHED",
-    ]);
-
-    if (NOT_FOUND_ERRORS.has(err.message)) {
-        res.status(404).json({ success: false, message: err.message });
-        return;
+// ─── Helper: validate and upload attached file ─────────────────
+async function handleFileUpload(
+    file: Express.Multer.File,
+    schoolId: string,
+): Promise<string> {
+    if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+        throw "INVALID_FILE_TYPE";
     }
-    if (BAD_REQUEST_ERRORS.has(err.message)) {
-        res.status(400).json({ success: false, message: err.message });
-        return;
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+        throw "FILE_TOO_LARGE";
     }
 
-    console.error(err);
-    res.status(500).json({ success: false, message: "Internal server error" });
+    const { url } = await uploadToCloudinary(
+        file.buffer,
+        file.originalname,
+        `edumanage/schools/${schoolId}/circulars`,
+    );
+
+    return url;
 }
 
-// ─── Validation Helper ──────────────────────────────────────────
-
-function validationError(res: Response, error: any) {
-    res.status(400).json({
-        success: false,
-        message: "Validation failed",
-        errors: error.flatten(),
+// ─── POST /schools/:schoolId/circulars ────────────────────────
+export async function createCircular(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = createCircularSchema.safeParse({
+        params: req.params,
+        body: req.body,
     });
-}
-// ══════════════════════════════════════════════════════════════
-// CIRCULAR CONTROLLERS
-// ══════════════════════════════════════════════════════════════
-
-export async function listCirculars(req: Request, res: Response) {
-    try {
-        const parsed = listCircularsSchema.safeParse({
-            params: req.params,
-            query: req.query,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, query } = parsed.data;
-        const result = await circularService.list(params.schoolId, query ?? {});
-        res.status(200).json({ success: true, ...result });
-    } catch (err) {
-        handleError(res, err);
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
     }
-}
 
-export async function getCircular(req: Request, res: Response) {
+    const { params, body } = parsed.data;
+    const createdBy = (req as any).user?.id as string;
+
     try {
-        const parsed = getCircularSchema.safeParse({ params: req.params });
-        if (!parsed.success) return validationError(res, parsed.error);
+        // Upload file if attached
+        let fileUrl: string | undefined;
+        if (req.file) {
+            fileUrl = await handleFileUpload(req.file, params.schoolId);
+        }
 
-        const { params } = parsed.data;
-        const data = await circularService.getById(params.schoolId, params.id);
-        res.status(200).json({ success: true, data });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-export async function createCircular(req: Request, res: Response) {
-    try {
-        const parsed = createCircularSchema.safeParse({
-            params: req.params,
-            body: req.body,
+        const data = await circularService.create(params.schoolId, createdBy, {
+            ...body,
+            fileUrl,
         });
-        if (!parsed.success) return validationError(res, parsed.error);
 
-        const { params, body } = parsed.data;
-        const createdBy = (req as any).user?.id ?? "system";
-        const data = await circularService.create(
-            params.schoolId,
-            createdBy,
-            body,
-        );
         res.status(201).json({
             success: true,
             message: "Circular created",
@@ -106,21 +85,79 @@ export async function createCircular(req: Request, res: Response) {
     }
 }
 
-export async function updateCircular(req: Request, res: Response) {
-    try {
-        const parsed = updateCircularSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── GET /schools/:schoolId/circulars ─────────────────────────
+export async function listCirculars(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = listCircularSchema.safeParse({
+        params: req.params,
+        query: req.query,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
 
-        const { params, body } = parsed.data;
-        const data = await circularService.update(
-            params.schoolId,
-            params.id,
-            body,
+    try {
+        const data = await circularService.list(
+            parsed.data.params.schoolId,
+            parsed.data.query,
         );
-        res.status(200).json({
+        res.json({ success: true, data });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+// ─── GET /schools/:schoolId/circulars/:id ─────────────────────
+export async function getCircular(req: Request, res: Response): Promise<void> {
+    const parsed = circularParamsSchema.safeParse({ params: req.params });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    try {
+        const data = await circularService.getById(
+            parsed.data.params.schoolId,
+            parsed.data.params.id,
+        );
+        res.json({ success: true, data });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+// ─── PATCH /schools/:schoolId/circulars/:id ───────────────────
+export async function updateCircular(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = updateCircularSchema.safeParse({
+        params: req.params,
+        body: req.body,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    const { params, body } = parsed.data;
+
+    try {
+        // Upload new file if provided
+        let fileUrl: string | undefined;
+        if (req.file) {
+            fileUrl = await handleFileUpload(req.file, params.schoolId);
+        }
+
+        const data = await circularService.update(params.schoolId, params.id, {
+            ...body,
+            ...(fileUrl && { fileUrl }), // only override if new file uploaded
+        });
+
+        res.json({
             success: true,
             message: "Circular updated",
             data,
@@ -130,37 +167,53 @@ export async function updateCircular(req: Request, res: Response) {
     }
 }
 
-export async function publishCircular(req: Request, res: Response) {
-    try {
-        const parsed = publishCircularSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── PATCH /schools/:schoolId/circulars/:id/publish ───────────
+export async function publishCircular(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = publishCircularSchema.safeParse({
+        params: req.params,
+        body: req.body,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
 
-        const { params, body } = parsed.data;
-        const data = await circularService.publish(
-            params.schoolId,
-            params.id,
-            body,
+    try {
+        const data = await circularService.setPublished(
+            parsed.data.params.schoolId,
+            parsed.data.params.id,
+            parsed.data.body.isPublished,
         );
-        const message = body.isPublished
-            ? "Circular published"
-            : "Circular unpublished";
-        res.status(200).json({ success: true, message, data });
+
+        const action = parsed.data.body.isPublished
+            ? "published"
+            : "unpublished";
+        res.json({ success: true, message: `Circular ${action}`, data });
     } catch (err) {
         handleError(res, err);
     }
 }
 
-export async function deleteCircular(req: Request, res: Response) {
-    try {
-        const parsed = deleteCircularSchema.safeParse({ params: req.params });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── DELETE /schools/:schoolId/circulars/:id ──────────────────
+export async function deleteCircular(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = circularParamsSchema.safeParse({ params: req.params });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
 
-        const { params } = parsed.data;
-        await circularService.delete(params.schoolId, params.id);
-        res.status(200).json({ success: true, message: "Circular deleted" });
+    try {
+        await circularService.remove(
+            parsed.data.params.schoolId,
+            parsed.data.params.id,
+        );
+        res.json({ success: true, message: "Circular deleted" });
     } catch (err) {
         handleError(res, err);
     }
