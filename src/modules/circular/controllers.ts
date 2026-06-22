@@ -9,10 +9,8 @@ import {
     listCircularSchema,
 } from "./schema";
 import * as circularService from "./services";
-import uploadToCloudinary from "../../utils/uploadToCloudinary";
 import { handleError, validationError } from "../../utils/response";
-// import uploadToCloudinary from "../lib/uploadToCloudinary";
-// import { validationError, handleError } from "../lib/response";
+import uploadToCloudinary from "../../utils/uploadToCloudinary";
 
 // ─── Allowed file types for circular attachments ───────────────
 const ALLOWED_MIME_TYPES = [

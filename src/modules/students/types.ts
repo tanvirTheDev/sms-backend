@@ -8,6 +8,18 @@ import {
 } from "../../generated/prisma/enums";
 
 // ─── Input types ──────────────────────────────────────────────
+export interface IdCardData {
+    studentName: string;
+    studentRollId: string;
+    photoUrl: string | null;
+    schoolName: string;
+    schoolLogo: string | null;
+    primaryColor: string;
+    className: string;
+    sectionName: string;
+    bloodGroup: string | null;
+    dateOfBirth: Date | null;
+}
 
 export interface CreateStudentInput {
     name: string;

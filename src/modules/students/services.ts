@@ -10,6 +10,10 @@ import type {
     DropStudentInput,
     ListStudentsQuery,
 } from "./types";
+import { AppError } from "../../utils/AppError";
+import { renderIdCardPdf } from "../../utils/renderIdCardPdf";
+import { getCachedSchoolSettings } from "../../cache/scholl-settings";
+import uploadToCloudinary from "../../utils/uploadToCloudinary";
 
 // ─── Select shapes ────────────────────────────────────────────
 
@@ -242,30 +246,56 @@ export async function drop(
 }
 
 export async function generateIdCard(schoolId: string, id: string) {
-    const student = await prisma.student.findFirst({
-        where: { id, schoolId },
-        select: { id: true, name: true, studentId: true },
-    });
-    if (!student) throw "STUDENT_NOT_FOUND";
+    const [student, school] = await Promise.all([
+        prisma.student.findUnique({
+            where: { id },
+            include: {
+                section: {
+                    include: {
+                        class: true,
+                    },
+                },
+            },
+        }),
+        prisma.school.findUnique({ where: { id: schoolId } }),
+    ]);
 
-    // TODO: call actual PDF generation service with school branding:
-    // const settings = await getCachedSchoolSettings(schoolId);
-    // const school = await prisma.school.findUnique({ where: { id: schoolId } });
-    // const cardUrl = await renderIdCardPdf(student, school, settings);
-    const cardUrl = `/cards/${id}-${Date.now()}.pdf`;
+    if (!student) throw new AppError("STUDENT_NOT_FOUND", 404);
+    if (!school) throw new AppError("SCHOOL_NOT_FOUND", 404);
+
+    const settings = await getCachedSchoolSettings(schoolId);
+
+    const pdfBuffer = await renderIdCardPdf({
+        studentName: student.name,
+        studentRollId: student.studentId,
+        photoUrl: student.photo,
+        schoolName: school.name,
+        schoolLogo: school.logoUrl ?? null,
+        primaryColor: settings.primaryColor ?? "#1e40af",
+        className: student.section.class.name,
+        sectionName: student.section.name,
+        bloodGroup: student.bloodGroup,
+        dateOfBirth: student.dateOfBirth,
+    });
+
+    const { url } = await uploadToCloudinary(
+        pdfBuffer,
+        `id-card-${student.studentId}.pdf`,
+        `edumanage/schools/${schoolId}/id-cards`,
+    );
 
     const idCard = await prisma.studentIdCard.upsert({
         where: { studentId: id },
         update: {
             issuedAt: new Date(),
-            cardUrl,
+            cardUrl: url,
             expiresAt: new Date(
                 new Date().setFullYear(new Date().getFullYear() + 1),
             ),
         },
         create: {
             studentId: id,
-            cardUrl,
+            cardUrl: url,
             expiresAt: new Date(
                 new Date().setFullYear(new Date().getFullYear() + 1),
             ),
