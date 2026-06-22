@@ -6,32 +6,7 @@
 
 
 //TODO: setting parts 
-14. Portal Visibility Flags  -
-Where: Any endpoint accessed by STUDENT or PARENT roles
-ts// In fee.service.ts getStudentFees() — when requester is STUDENT/PARENT:
-if (isPortalUser(requesterRole) && !settings.showFeeInPortal) {
-  throw 'PORTAL_ACCESS_DISABLED';
-}
-// lib/portal-guard.ts
-type PortalFeature = 'fee' | 'result' | 'attendance' | 'notice';
-
-export function assertPortalAccess(
-  settings: SchoolSettingsResponse,
-  feature: PortalFeature,
-  role: UserRole,
-) {
-  if (!['STUDENT', 'PARENT', 'GUARDIAN'].includes(role)) return; // staff always pass
-  const map = {
-    fee:        settings.showFeeInPortal,
-    result:     settings.showResultInPortal,
-    attendance: settings.showAttendanceInPortal,
-    notice:     settings.showNoticeInPortal,
-  };
-  if (!map[feature]) throw 'PORTAL_FEATURE_DISABLED';
-}
-
-15. Branding                 -
-
+14. Portal Visibility Flags  - lib
 
 // system setting 
 1. Maintenance Mode          -    done    - auth.middleware

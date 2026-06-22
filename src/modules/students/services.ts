@@ -263,7 +263,11 @@ export async function generateIdCard(schoolId: string, id: string) {
     if (!student) throw new AppError("STUDENT_NOT_FOUND", 404);
     if (!school) throw new AppError("SCHOOL_NOT_FOUND", 404);
 
-    const settings = await getCachedSchoolSettings(schoolId);
+    const settings = await prisma.schoolSettings.findUnique({
+        where: { schoolId },
+    });
+
+    if (!settings) throw new AppError("SCHOOL_NOT_FOUND", 404);
 
     const pdfBuffer = await renderIdCardPdf({
         studentName: student.name,
