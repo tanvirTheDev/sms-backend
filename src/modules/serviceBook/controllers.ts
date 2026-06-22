@@ -96,11 +96,14 @@ export async function createServiceBookEntry(req: Request, res: Response) {
         });
         if (!parsed.success) return validationError(res, parsed.error);
 
+        // attachment is optional on create — not every entry (e.g. a
+        // verbal disciplinary note) has a document to scan.
         const { params, body } = parsed.data;
         const data = await serviceBookService.create(
             params.schoolId,
             params.staffId,
             body,
+            req.file,
         );
         res.status(201).json({
             success: true,
@@ -126,6 +129,7 @@ export async function updateServiceBookEntry(req: Request, res: Response) {
             params.staffId,
             params.id,
             body,
+            req.file,
         );
         res.status(200).json({
             success: true,

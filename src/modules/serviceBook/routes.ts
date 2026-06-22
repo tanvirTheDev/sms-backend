@@ -9,6 +9,8 @@ import {
 } from "./controllers";
 
 import { authenticate, authorize } from "../../middlewares";
+import dynamicUpload from "../../middlewares/multer";
+// import dynamicUpload from "../../middlewares/dynamicUpload";
 
 const router = Router({ mergeParams: true });
 
@@ -23,7 +25,8 @@ router
     )
     .post(
         authenticate,
-        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"), //TODO: upload file
+        authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+        dynamicUpload({ method: "single", fieldName: "attachment" }),
         createServiceBookEntry,
     );
 
@@ -32,6 +35,7 @@ router
     .patch(
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"),
+        dynamicUpload({ method: "single", fieldName: "attachment" }),
         updateServiceBookEntry,
     )
     .delete(

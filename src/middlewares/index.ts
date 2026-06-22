@@ -261,3 +261,21 @@ export const searchRateLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
 });
+
+export const resendOtpRateLimiter = rateLimit({
+    windowMs: 5 * 60 * 1000, // 5 minutes
+    max: 5,
+    message: {
+        success: false,
+        message: "OTP_RATE_LIMIT_EXCEEDED",
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+    // Count every request against the limit, including ones rejected
+    // by the OTP service's own OTP_SEND_TOO_SOON business rule. If
+    // those didn't count, an attacker could fire unlimited requests
+    // that get rejected for that reason and never trip the IP limiter
+    // — the two guards would stop overlapping where it matters most.
+    skipSuccessfulRequests: false,
+    skipFailedRequests: false,
+});

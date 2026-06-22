@@ -15,7 +15,12 @@ import {
     logoutAllController,
     studentLogin,
 } from "./controller";
-import { authenticate, requireVerified } from "../../middlewares";
+import {
+    authenticate,
+    requireVerified,
+    resendOtpRateLimiter,
+    searchRateLimiter,
+} from "../../middlewares";
 
 const router = Router();
 
@@ -25,7 +30,7 @@ router.post("/verify-phone", verifyPhoneController);
 router.post("/login", loginController);
 router.post("/refresh", refreshTokenController);
 router.post("/forgot-password", forgotPasswordController);
-router.post("/resend-otp", resendOTPController); //TODO: rate limit
+router.post("/resend-otp", resendOtpRateLimiter, resendOTPController);
 
 router.post("/reset-password", resetPasswordController);
 
