@@ -1,7 +1,7 @@
 /** @format */
 
 import { Request, Response } from "express";
-import { studentService } from "./services";
+import * as studentService from "./services";
 import {
     listStudentsSchema,
     getStudentSchema,
@@ -11,93 +11,126 @@ import {
     generateIdCardSchema,
     getResultCardSchema,
 } from "./schema";
+import uploadToCloudinary from "../../utils/uploadToCloudinary";
+import { validationError, handleError } from "../../utils/response";
 
-// ─── Error Handler ──────────────────────────────────────────────
+// ─── Error map ────────────────────────────────────────────────
 
-function handleError(res: Response, err: any) {
-    const CONFLICT_ERRORS = new Set([
-        "STUDENT_ID_CONFLICT",
-        "TRANSFER_CERTIFICATE_CONFLICT",
-    ]);
-    const NOT_FOUND_ERRORS = new Set([
-        "STUDENT_NOT_FOUND",
-        "SECTION_NOT_FOUND",
-        "GUARDIAN_NOT_FOUND",
-        "PROMOTION_NOT_FOUND",
-        "TRANSFER_CERTIFICATE_NOT_FOUND",
-    ]);
-    const BAD_REQUEST_ERRORS = new Set(["STUDENT_ALREADY_DROPPED"]);
+const ERROR_MAP: Record<string, { status: number; message: string }> = {
+    STUDENT_NOT_FOUND: { status: 404, message: "Student not found" },
+    SECTION_NOT_FOUND: { status: 404, message: "Section not found" },
+    SCHOOL_NOT_FOUND: { status: 404, message: "School not found" },
+    STUDENT_ALREADY_DROPPED: {
+        status: 400,
+        message: "Student is already dropped",
+    },
+    STUDENT_ID_CONFLICT: { status: 409, message: "Student ID already exists" },
+    INVALID_FILE_TYPE: {
+        status: 400,
+        message: "Photo must be JPG, JPEG, or PNG",
+    },
+    FILE_TOO_LARGE: { status: 400, message: "Photo must not exceed 2 MB" },
+};
 
-    if (CONFLICT_ERRORS.has(err.message)) {
-        res.status(409).json({ success: false, message: err.message });
-        return;
-    }
-    if (NOT_FOUND_ERRORS.has(err.message)) {
-        res.status(404).json({ success: false, message: err.message });
-        return;
-    }
-    if (BAD_REQUEST_ERRORS.has(err.message)) {
-        res.status(400).json({ success: false, message: err.message });
-        return;
-    }
+// ─── Photo upload constraints ─────────────────────────────────
+// Student photos: images only, smaller size limit than documents
 
-    console.error(err);
-    res.status(500).json({ success: false, message: "Internal server error" });
+const ALLOWED_PHOTO_MIMES = new Set(["image/jpeg", "image/jpg", "image/png"]);
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
+
+async function uploadPhoto(
+    file: Express.Multer.File,
+    schoolId: string,
+): Promise<string> {
+    if (!ALLOWED_PHOTO_MIMES.has(file.mimetype)) throw "INVALID_FILE_TYPE";
+    if (file.size > MAX_PHOTO_BYTES) throw "FILE_TOO_LARGE";
+
+    const { url } = await uploadToCloudinary(
+        file.buffer,
+        file.originalname,
+        `edumanage/schools/${schoolId}/students/photos`,
+    );
+
+    return url;
 }
 
-// ─── Validation Helper ──────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════
+// CONTROLLERS
+// ══════════════════════════════════════════════════════════════
 
-function validationError(res: Response, error: any) {
-    res.status(400).json({
-        success: false,
-        message: "Validation failed",
-        errors: error.flatten(),
+// ─── GET /schools/:schoolId/students ─────────────────────────
+
+export async function listStudents(req: Request, res: Response): Promise<void> {
+    const parsed = listStudentsSchema.safeParse({
+        params: req.params,
+        query: req.query,
     });
-}
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
 
-// ══════════════════════════════════════════════════════════════
-// STUDENT CONTROLLERS
-// ══════════════════════════════════════════════════════════════
-
-export async function listStudents(req: Request, res: Response) {
     try {
-        const parsed = listStudentsSchema.safeParse({
-            params: req.params,
-            query: req.query,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params, query } = parsed.data;
-        const result = await studentService.list(params.schoolId, query ?? {});
-        res.status(200).json({ success: true, ...result });
+        const result = await studentService.list(
+            parsed.data.params.schoolId,
+            parsed.data.query,
+        );
+        res.json({ success: true, ...result });
     } catch (err) {
         handleError(res, err);
     }
 }
 
-export async function getStudent(req: Request, res: Response) {
-    try {
-        const parsed = getStudentSchema.safeParse({ params: req.params });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── GET /schools/:schoolId/students/:id ─────────────────────
 
-        const { params } = parsed.data;
-        const data = await studentService.getById(params.schoolId, params.id);
-        res.status(200).json({ success: true, data });
+export async function getStudent(req: Request, res: Response): Promise<void> {
+    const parsed = getStudentSchema.safeParse({ params: req.params });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    try {
+        const data = await studentService.getById(
+            parsed.data.params.schoolId,
+            parsed.data.params.id,
+        );
+        res.json({ success: true, data });
     } catch (err) {
         handleError(res, err);
     }
 }
 
-export async function createStudent(req: Request, res: Response) {
-    try {
-        const parsed = createStudentSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── POST /schools/:schoolId/students ────────────────────────
+// Accepts multipart/form-data so the student photo can be
+// uploaded in the same request as enrollment fields.
 
-        const { params, body } = parsed.data;
-        const data = await studentService.create(params.schoolId, body);
+export async function createStudent(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = createStudentSchema.safeParse({
+        params: req.params,
+        body: req.body,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    const { params, body } = parsed.data;
+
+    try {
+        let photo: string | undefined;
+        if (req.file) {
+            photo = await uploadPhoto(req.file, params.schoolId);
+        }
+
+        const data = await studentService.create(params.schoolId, {
+            ...body,
+            photo,
+        });
+
         res.status(201).json({
             success: true,
             message: "Student enrolled",
@@ -108,80 +141,111 @@ export async function createStudent(req: Request, res: Response) {
     }
 }
 
-export async function updateStudent(req: Request, res: Response) {
-    try {
-        const parsed = updateStudentSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── PATCH /schools/:schoolId/students/:id ───────────────────
 
-        const { params, body } = parsed.data;
-        const data = await studentService.update(
-            params.schoolId,
-            params.id,
-            body,
+export async function updateStudent(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = updateStudentSchema.safeParse({
+        params: req.params,
+        body: req.body,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    const { params, body } = parsed.data;
+
+    try {
+        // Upload new photo only if provided
+        let photo: string | undefined;
+        if (req.file) {
+            photo = await uploadPhoto(req.file, params.schoolId);
+        }
+
+        const data = await studentService.update(params.schoolId, params.id, {
+            ...body,
+            ...(photo !== undefined && { photo }),
+        });
+
+        res.json({ success: true, message: "Student updated", data });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+// ─── DELETE /schools/:schoolId/students/:id ──────────────────
+// Soft delete — marks as dropped, not a hard DELETE
+
+export async function dropStudent(req: Request, res: Response): Promise<void> {
+    const parsed = dropStudentSchema.safeParse({
+        params: req.params,
+        body: req.body,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    try {
+        await studentService.drop(
+            parsed.data.params.schoolId,
+            parsed.data.params.id,
+            parsed.data.body,
         );
-        res.status(200).json({
-            success: true,
-            message: "Student updated",
-            data,
-        });
+        res.json({ success: true, message: "Student marked as dropped" });
     } catch (err) {
         handleError(res, err);
     }
 }
 
-export async function dropStudent(req: Request, res: Response) {
-    try {
-        const parsed = dropStudentSchema.safeParse({
-            params: req.params,
-            body: req.body,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── POST /schools/:schoolId/students/:id/id-card ────────────
 
-        const { params, body } = parsed.data;
-        await studentService.drop(params.schoolId, params.id, body);
-        res.status(200).json({
-            success: true,
-            message: "Student marked as dropped",
-        });
-    } catch (err) {
-        handleError(res, err);
+export async function generateIdCard(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = generateIdCardSchema.safeParse({ params: req.params });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
     }
-}
 
-export async function generateIdCard(req: Request, res: Response) {
     try {
-        const parsed = generateIdCardSchema.safeParse({ params: req.params });
-        if (!parsed.success) return validationError(res, parsed.error);
-
-        const { params } = parsed.data;
         const data = await studentService.generateIdCard(
-            params.schoolId,
-            params.id,
+            parsed.data.params.schoolId,
+            parsed.data.params.id,
         );
-        res.status(200).json({ success: true, data });
+        res.json({ success: true, data });
     } catch (err) {
         handleError(res, err);
     }
 }
 
-export async function getResultCard(req: Request, res: Response) {
-    try {
-        const parsed = getResultCardSchema.safeParse({
-            params: req.params,
-            query: req.query,
-        });
-        if (!parsed.success) return validationError(res, parsed.error);
+// ─── GET /schools/:schoolId/students/:studentId/result-card ──
 
-        const { params, query } = parsed.data;
+export async function getResultCard(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = getResultCardSchema.safeParse({
+        params: req.params,
+        query: req.query,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    try {
         const data = await studentService.getResultCard(
-            params.schoolId,
-            params.studentId,
-            query.academicYearId,
+            parsed.data.params.schoolId,
+            parsed.data.params.studentId,
+            parsed.data.query.academicYearId,
         );
-        res.status(200).json({ success: true, data });
+        res.json({ success: true, data });
     } catch (err) {
         handleError(res, err);
     }

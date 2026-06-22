@@ -151,7 +151,6 @@ model LeaveApplication {
 model Student {
   id             String       @id @default(cuid())
   schoolId       String
-  // userId         String       @unique
   userId         String
   studentId      String
   name           String

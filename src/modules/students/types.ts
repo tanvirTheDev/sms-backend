@@ -1,17 +1,13 @@
 /** @format */
 
 import {
-    BloodGroup,
     Gender,
     Religion,
+    BloodGroup,
     SubjectGroup,
-    GuardianRelation,
-    AttendanceStatus,
-    PromotionStatus,
-    TransferStatus,
 } from "../../generated/prisma/enums";
 
-// ─── Student ────────────────────────────────────────────────────
+// ─── Input types ──────────────────────────────────────────────
 
 export interface CreateStudentInput {
     name: string;
@@ -22,13 +18,12 @@ export interface CreateStudentInput {
     religion?: Religion;
     bloodGroup?: BloodGroup;
     dateOfBirth?: Date;
-    photo?: string;
+    photo?: string; // Cloudinary URL — set by controller after upload
     address?: string;
     sectionId: string;
     subjectGroup?: SubjectGroup;
     previousSchool?: string;
     password: string;
-    studentId?: string;
 }
 
 export interface UpdateStudentInput {
@@ -36,11 +31,13 @@ export interface UpdateStudentInput {
     nameBn?: string;
     birthRegNo?: string;
     nid?: string;
+    boardRollNo?: string;
+    boardRegNo?: string;
     gender?: Gender;
     religion?: Religion;
     bloodGroup?: BloodGroup;
     dateOfBirth?: Date;
-    photo?: string;
+    photo?: string; // Cloudinary URL — set by controller after upload
     address?: string;
     sectionId?: string;
     subjectGroup?: SubjectGroup;
@@ -52,8 +49,8 @@ export interface DropStudentInput {
 }
 
 export interface ListStudentsQuery {
-    page?: number;
-    limit?: number;
+    page: number;
+    limit: number;
     search?: string;
     sectionId?: string;
     classId?: string;
@@ -61,101 +58,59 @@ export interface ListStudentsQuery {
     isActive?: boolean;
 }
 
-export interface StudentResponse {
+// ─── Response types ───────────────────────────────────────────
+
+export interface StudentSummary {
     id: string;
     schoolId: string;
     studentId: string;
     name: string;
     nameBn: string | null;
     gender: Gender;
+    photo: string | null;
     sectionId: string;
     subjectGroup: SubjectGroup;
     isActive: boolean;
     createdAt: Date;
+    section: {
+        name: string;
+        class: { name: string };
+    };
 }
 
-// ─── Guardian ────────────────────────────────────────────────────
+export interface StudentDetail extends StudentSummary {
+    birthRegNo: string | null;
+    nid: string | null;
+    boardRollNo: string | null;
+    boardRegNo: string | null;
+    religion: Religion | null;
+    bloodGroup: BloodGroup | null;
+    dateOfBirth: Date | null;
+    address: string | null;
+    previousSchool: string | null;
+    guardians: GuardianDetail[];
+    idCard: IdCardDetail | null;
+    transportAssignment: TransportAssignmentDetail | null;
+}
 
-export interface CreateGuardianInput {
-    relation: GuardianRelation;
+export interface GuardianDetail {
+    id: string;
+    relation: string;
     name: string;
-    nameBn?: string;
-    nid?: string;
+    nameBn: string | null;
     phone: string;
-    occupation?: string;
-    monthlyIncome?: number;
-    education?: string;
-    isEmergency?: boolean;
+    occupation: string | null;
+    monthlyIncome: number | null;
+    isEmergency: boolean;
 }
 
-export interface UpdateGuardianInput extends Partial<CreateGuardianInput> {}
-
-// ─── Student Attendance ─────────────────────────────────────────
-
-import { AttendanceMode } from "../../generated/prisma/enums";
-
-export type AttendanceSource = AttendanceMode;
-
-export interface AttendanceRecord {
-    studentId: string;
-    status: AttendanceStatus;
-    note?: string;
-    arrivalTime?: string;
+export interface IdCardDetail {
+    issuedAt: Date;
+    expiresAt: Date | null;
+    cardUrl: string | null;
 }
 
-export interface BulkStudentAttendanceInput {
-    sectionId: string;
-    date: string;
-    source?: AttendanceSource; // defaults to "manual" if omitted
-    records: AttendanceRecord[];
-}
-
-export interface ListAttendanceQuery {
-    sectionId: string;
-    date?: string;
-    month?: number;
-    year?: number;
-}
-
-// ─── Promotion ─────────────────────────────────────────────────
-
-export interface PromotionRecord {
-    studentId: string;
-    status: PromotionStatus;
-    toSectionId?: string;
-    groupAssigned?: SubjectGroup;
-}
-
-export interface BulkPromotionInput {
-    academicYearId: string;
-    fromSectionId: string;
-    records: PromotionRecord[];
-}
-
-export interface UpdateGroupInput {
-    groupAssigned: SubjectGroup;
-    groupChangeLog: string;
-}
-
-// ─── Transfer Certificate ───────────────────────────────────────
-
-export interface TransferCertificateInput {
-    reason?: string;
-    lastClassStudied?: string;
-    lastExamResult?: string;
-    conductGrade?: string;
-    characterIssued?: boolean;
-}
-
-export interface UpdateTransferStatusInput {
-    status: TransferStatus;
-}
-
-// ─── Pagination ─────────────────────────────────────────────────
-
-export interface PaginationMeta {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
+export interface TransportAssignmentDetail {
+    stopName: string;
+    route: { id: string; name: string; fare: unknown };
 }

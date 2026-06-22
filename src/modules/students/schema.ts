@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-// ─── Enum Schemas ────────────────────────────────────────────────
+// ─── Enum schemas ─────────────────────────────────────────────
 
 const GenderSchema = z.enum(["MALE", "FEMALE", "OTHER"]);
 const ReligionSchema = z.enum([
@@ -34,123 +34,140 @@ const SubjectGroupSchema = z.enum([
     "NONE",
 ]);
 
-// ─── Common Params ───────────────────────────────────────────────
+// ─── Params ───────────────────────────────────────────────────
 
-const schoolIdParams = z.object({ schoolId: z.string().cuid() });
-const studentIdParams = schoolIdParams.extend({
-    id: z.string().cuid({ message: "studentI must be a valid cuid " }),
-});
-const studentPathParams = schoolIdParams.extend({
-    studentId: z.string().cuid(),
+const schoolIdParams = z.object({
+    schoolId: z.string().cuid("Invalid schoolId"),
 });
 
-// ══════════════════════════════════════════════════════════════
-// STUDENT
-// ══════════════════════════════════════════════════════════════
+const resourceParams = z.object({
+    schoolId: z.string().cuid("Invalid schoolId"),
+    id: z.string().cuid("Invalid student id"),
+});
+
+// ─── Query coercers ───────────────────────────────────────────
+
+const pageQuery = z
+    .string()
+    .optional()
+    .default("1")
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().int().min(1));
+
+const limitQuery = z
+    .string()
+    .optional()
+    .default("20")
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().int().min(1).max(100));
+
+const booleanQuery = z
+    .string()
+    .optional()
+    .transform((v) => {
+        if (v === "true") return true;
+        if (v === "false") return false;
+        return undefined;
+    });
+
+const optionalDate = z
+    .string()
+    .date("Must be YYYY-MM-DD")
+    .optional()
+    .transform((v) => (v ? new Date(v) : undefined));
+
+// ─── Body shapes ──────────────────────────────────────────────
+// photo is NOT accepted in the body — the controller sets it
+// after Cloudinary upload. This prevents arbitrary URL injection.
+
+const createStudentShape = z.object({
+    name: z.string().min(2).max(100).trim(),
+    nameBn: z.string().max(100).trim().optional(),
+    birthRegNo: z.string().max(50).optional(),
+    nid: z.string().max(20).optional(),
+    gender: GenderSchema,
+    religion: ReligionSchema.optional(),
+    bloodGroup: BloodGroupSchema.optional(),
+    dateOfBirth: optionalDate,
+    address: z.string().max(500).optional(),
+    sectionId: z.string().cuid("Invalid sectionId"),
+    subjectGroup: SubjectGroupSchema.optional(),
+    previousSchool: z.string().max(200).optional(),
+    password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+const updateStudentShape = z.object({
+    name: z.string().min(2).max(100).trim().optional(),
+    nameBn: z.string().max(100).trim().optional(),
+    birthRegNo: z.string().max(50).optional(),
+    nid: z.string().max(20).optional(),
+    boardRollNo: z.string().max(30).optional(),
+    boardRegNo: z.string().max(30).optional(),
+    gender: GenderSchema.optional(),
+    religion: ReligionSchema.optional(),
+    bloodGroup: BloodGroupSchema.optional(),
+    dateOfBirth: optionalDate,
+    address: z.string().max(500).optional(),
+    sectionId: z.string().cuid("Invalid sectionId").optional(),
+    subjectGroup: SubjectGroupSchema.optional(),
+    previousSchool: z.string().max(200).optional(),
+});
+
+// ─── Exported schemas ─────────────────────────────────────────
 
 export const listStudentsSchema = z.object({
     params: schoolIdParams,
-    query: z
-        .object({
-            page: z
-                .string()
-                .optional()
-                .transform((v) => (v ? parseInt(v, 10) : 1))
-                .pipe(z.number().int().min(1)),
-            limit: z
-                .string()
-                .optional()
-                .transform((v) => (v ? parseInt(v, 10) : 20))
-                .pipe(z.number().int().min(1).max(100)),
-            search: z.string().optional(),
-            sectionId: z.string().cuid().optional(),
-            classId: z.string().cuid().optional(),
-            subjectGroup: SubjectGroupSchema.optional(),
-            isActive: z
-                .string()
-                .optional()
-                .transform((v) => {
-                    if (v === "true") return true;
-                    if (v === "false") return false;
-                    return undefined;
-                })
-                .pipe(z.boolean().optional()),
-        })
-        .optional(),
+    query: z.object({
+        page: pageQuery,
+        limit: limitQuery,
+        search: z.string().optional(),
+        sectionId: z.string().cuid().optional(),
+        classId: z.string().cuid().optional(),
+        subjectGroup: SubjectGroupSchema.optional(),
+        isActive: booleanQuery,
+    }),
 });
 
 export const getStudentSchema = z.object({
-    params: studentIdParams,
+    params: resourceParams,
 });
 
 export const createStudentSchema = z.object({
     params: schoolIdParams,
-    body: z.object({
-        name: z.string().min(2).max(100),
-        nameBn: z.string().max(100).optional(),
-        birthRegNo: z.string().max(50).optional(),
-        nid: z.string().max(20).optional(),
-        gender: GenderSchema,
-        religion: ReligionSchema.optional(),
-        bloodGroup: BloodGroupSchema.optional(),
-        dateOfBirth: z
-            .string()
-            .date()
-            .optional()
-            .transform((v) => (v ? new Date(v) : undefined)),
-        photo: z.string().url().optional(),
-        address: z.string().max(500).optional(),
-        sectionId: z
-            .string()
-            .cuid({ message: "sectionId must be a valid cuid" }),
-        subjectGroup: SubjectGroupSchema.optional().default("NONE"),
-        previousSchool: z.string().max(200).optional(),
-        password: z.string().min(6).max(100),
-        studentId: z.string().max(50).optional(),
-    }),
+    body: createStudentShape,
 });
 
 export const updateStudentSchema = z.object({
-    params: studentIdParams,
-    body: z
-        .object({
-            name: z.string().min(2).max(100).optional(),
-            nameBn: z.string().max(100).optional(),
-            birthRegNo: z.string().max(50).optional(),
-            nid: z.string().max(20).optional(),
-            gender: GenderSchema.optional(),
-            religion: ReligionSchema.optional(),
-            bloodGroup: BloodGroupSchema.optional(),
-            dateOfBirth: z
-                .string()
-                .date()
-                .optional()
-                .transform((v) => (v ? new Date(v) : undefined)),
-            photo: z.string().url().optional(),
-            address: z.string().max(500).optional(),
-            sectionId: z.string().cuid().optional(),
-            subjectGroup: SubjectGroupSchema.optional(),
-            previousSchool: z.string().max(200).optional(),
-        })
-        .refine((data) => Object.keys(data).length > 0, {
-            message: "At least one field must be provided",
-        }),
+    params: resourceParams,
+    body: updateStudentShape.refine((d) => Object.keys(d).length > 0, {
+        message: "At least one field must be provided",
+    }),
 });
 
 export const dropStudentSchema = z.object({
-    params: studentIdParams,
+    params: resourceParams,
     body: z.object({
-        dropReason: z.string().min(5).max(500),
+        dropReason: z.string().min(3, "Drop reason is required").max(500),
     }),
 });
 
 export const generateIdCardSchema = z.object({
-    params: studentIdParams,
+    params: resourceParams,
 });
 
 export const getResultCardSchema = z.object({
-    params: studentPathParams,
+    params: z.object({
+        schoolId: z.string().cuid(),
+        studentId: z.string().cuid(),
+    }),
     query: z.object({
         academicYearId: z.string().cuid().optional(),
     }),
 });
+
+// ─── Inferred types ───────────────────────────────────────────
+
+export type CreateStudentBody = z.infer<typeof createStudentSchema>["body"];
+export type UpdateStudentBody = z.infer<typeof updateStudentSchema>["body"];
+export type DropStudentBody = z.infer<typeof dropStudentSchema>["body"];
+export type ListStudentsQuery = z.infer<typeof listStudentsSchema>["query"];

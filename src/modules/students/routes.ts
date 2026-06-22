@@ -1,6 +1,8 @@
 /** @format */
 
 import { Router } from "express";
+import { authenticate, authorize } from "../../middlewares";
+// import dynamicUpload from "../../middleware/upload.middleware";
 import {
     listStudents,
     getStudent,
@@ -10,17 +12,17 @@ import {
     generateIdCard,
     getResultCard,
 } from "./controllers";
-import { authenticate, authorize } from "../../middlewares";
+import dynamicUpload from "../../middlewares/multer";
 
-// ─── Auth / RBAC middleware placeholder ────────────────────────
-// Replace with your actual authenticate() and authorize() middlewares
+// ══════════════════════════════════════════════════════════════
+// ROUTER
+// Mounted at: /api/v1/schools/:schoolId/students
+// ══════════════════════════════════════════════════════════════
 
 const router = Router({ mergeParams: true });
 
-// ══════════════════════════════════════════════════════════════
-// STUDENTS  /schools/:schoolId/students
-// ══════════════════════════════════════════════════════════════
-
+// ── GET  / — list students
+// ── POST / — enroll student (with optional photo)
 router
     .route("/")
     .get(
@@ -36,12 +38,15 @@ router
         listStudents,
     )
     .post(
-        //TODO: upload photo
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
+        dynamicUpload({ method: "single", fieldName: "photo" }),
         createStudent,
     );
 
+// ── GET    /:id — student detail with guardians
+// ── PATCH  /:id — update student (with optional new photo)
+// ── DELETE /:id — soft drop student (body: { dropReason })
 router
     .route("/:id")
     .get(
@@ -61,6 +66,7 @@ router
     .patch(
         authenticate,
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
+        dynamicUpload({ method: "single", fieldName: "photo" }),
         updateStudent,
     )
     .delete(
@@ -69,7 +75,7 @@ router
         dropStudent,
     );
 
-// ID Card
+// ── POST /:id/id-card — generate / regenerate student ID card
 router.post(
     "/:id/id-card",
     authenticate,
@@ -77,7 +83,10 @@ router.post(
     generateIdCard,
 );
 
-// Result card
+// ── GET /:studentId/result-card — full result card across exams
+// Must be defined after /:id routes — Express matches top-down.
+// "result-card" is not a cuid so it won't conflict with /:id,
+// but /:studentId/result-card is a different param segment entirely.
 router.get(
     "/:studentId/result-card",
     authenticate,
