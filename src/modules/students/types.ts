@@ -1,5 +1,4 @@
 /** @format */
-
 import {
     Gender,
     Religion,
@@ -7,7 +6,22 @@ import {
     SubjectGroup,
 } from "../../generated/prisma/enums";
 
+import { AttendanceStatus, AttendanceMode } from "../../generated/prisma/enums";
 // ─── Input types ──────────────────────────────────────────────
+
+export interface StudentAttendanceRecord {
+    studentId: string;
+    status: AttendanceStatus;
+    note?: string;
+    arrivalTime?: string; // "HH:mm" — only for QR/biometric sources
+}
+
+export interface BulkStudentAttendanceInput {
+    sectionId: string;
+    date: string; // ISO string from HTTP — service converts to Date
+    source?: AttendanceMode;
+    records: StudentAttendanceRecord[];
+}
 export interface IdCardData {
     studentName: string;
     studentRollId: string;

@@ -8,6 +8,7 @@ import {
     bulkStudentAttendanceSchema,
     monthlyAttendanceReportSchema,
 } from "./schema";
+import { AppError } from "../../utils/AppError";
 
 // ─── Error Handler ──────────────────────────────────────────────
 
@@ -84,7 +85,13 @@ export async function bulkStudentAttendance(req: Request, res: Response) {
         if (!parsed.success) return validationError(res, parsed.error);
 
         const { params, body } = parsed.data;
-        await studentAttendanceService.bulkCreate(params.schoolId, body);
+        const userId = req.user?.userId;
+        if (!userId) throw new AppError("UNAUTHORIZED", 401);
+        await studentAttendanceService.bulkCreate(
+            params.schoolId,
+            userId,
+            body,
+        );
         res.status(200).json({ success: true, message: "Attendance saved" });
     } catch (err) {
         handleError(res, err);

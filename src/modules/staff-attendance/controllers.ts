@@ -3,6 +3,7 @@
 import { Request, Response } from "express";
 import { staffAttendanceService } from "./services";
 import { listStaffAttendanceSchema, bulkStaffAttendanceSchema } from "./schema";
+import { AppError } from "../../utils/AppError";
 
 // ─── Error Handler ──────────────────────────────────────────────
 
@@ -92,6 +93,8 @@ export async function bulkStaffAttendance(req: Request, res: Response) {
         if (!parsed.success) return validationError(res, parsed.error);
 
         const { params, body } = parsed.data;
+        const userId = req.user?.userId;
+        if (!userId) throw new AppError("UNAUTHORIZED", 401);
         await staffAttendanceService.bulkCreate(params.schoolId, body);
         res.status(200).json({ success: true, message: "Attendance saved" });
     } catch (err) {

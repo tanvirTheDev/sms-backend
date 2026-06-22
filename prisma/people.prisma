@@ -122,6 +122,7 @@ model StaffAttendance {
   staffId   String
   date      DateTime         @db.Date
   status    AttendanceStatus
+  // takenBy   String
   note      String?
   createdAt DateTime         @default(now())
 

@@ -114,6 +114,7 @@ export const studentAttendanceService = {
 
     async bulkCreate(
         schoolId: string,
+        takenBy: string,
         input: Omit<BulkStudentAttendanceInput, "records"> & {
             source?: AttendanceMode;
             records: (BulkStudentAttendanceInput["records"][number] & {
@@ -201,7 +202,7 @@ export const studentAttendanceService = {
                         date: attendanceDate,
                         status: r.resolvedStatus,
                         note: r.note,
-                        takenBy: "system", // pre-existing TODO — should be req.user.id
+                        takenBy: takenBy,
                     },
                 }),
             ),
