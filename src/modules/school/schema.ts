@@ -125,6 +125,16 @@ export const listSchoolSearchSchema = z.object({
     }),
 });
 
+// ─── Logo Upload ─────────────────────────────────────────────────
+// multer handles the actual file (req.file); this only validates
+// the :id route param before the controller touches the service.
+
+export const uploadSchoolLogoSchema = z.object({
+    params: z.object({
+        id: z.string().cuid("Invalid school ID"),
+    }),
+});
+
 // ─── Types ─────────────────────────────────────────────────────
 
 export type ListSchoolsQuery = z.infer<typeof listSchoolsSchema>["query"];

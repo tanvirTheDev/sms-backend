@@ -82,3 +82,9 @@ export interface SchoolSearchResult {
     district: string;
     logoUrl: string | null;
 }
+
+// ─── Logo Upload ────────────────────────────────────────────────
+
+export interface SchoolLogoUploadResult {
+    logoUrl: string;
+}

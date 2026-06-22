@@ -9,6 +9,7 @@ import {
     deactivateSchool,
     getSchoolDashboard,
     listSchoolSearch,
+    uploadSchoolLogo,
 } from "./controllers";
 import {
     authenticate,
@@ -16,7 +17,9 @@ import {
     authorizeSchool,
     searchRateLimiter,
 } from "../../middlewares";
+// import dynamicUpload from "../../middlewares/dynamicUpload";
 import { UserRole } from "../../generated/prisma/enums";
+import dynamicUpload from "../../middlewares/multer";
 
 const router = Router({ mergeParams: true });
 
@@ -41,6 +44,16 @@ router.patch(
     updateSchool,
 );
 router.delete("/:id", authenticate, authorize(SUPER_ADMIN), deactivateSchool);
+
+// ─── Logo ──────────────────────────────────────────────────────
+router.post(
+    "/:id/logo",
+    authenticate,
+    authorizeSchool,
+    authorize(SUPER_ADMIN, SCHOOL_ADMIN, PRINCIPAL),
+    dynamicUpload({ method: "single", fieldName: "logo" }),
+    uploadSchoolLogo,
+);
 
 // ─── Dashboard ─────────────────────────────────────────────────
 router.get(

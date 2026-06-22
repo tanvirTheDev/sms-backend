@@ -10,6 +10,7 @@ import {
     createSchoolSchema,
     updateSchoolSchema,
     schoolIdParamSchema,
+    uploadSchoolLogoSchema,
 } from "./schema";
 
 // ─── Helpers ───────────────────────────────────────────────────
@@ -169,5 +170,36 @@ export async function listSchoolSearch(req: Request, res: Response) {
             success: false,
             message: "Internal server error",
         });
+    }
+}
+
+// ─── Logo Upload ─────────────────────────────────────────────────
+
+export async function uploadSchoolLogo(req: Request, res: Response) {
+    try {
+        const parsed = uploadSchoolLogoSchema.safeParse({
+            params: req.params,
+        });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        if (!req.file) {
+            res.status(400).json({
+                success: false,
+                message: "No file uploaded",
+            });
+            return;
+        }
+
+        const data = await schoolService.uploadLogo(
+            parsed.data.params.id,
+            req.file,
+        );
+        res.status(200).json({
+            success: true,
+            message: "School logo updated",
+            data,
+        });
+    } catch (err) {
+        handleError(res, err);
     }
 }

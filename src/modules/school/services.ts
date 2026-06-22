@@ -4,12 +4,14 @@ import { AttendanceStatus, PaymentStatus } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
 import crypto from "crypto";
 import { hashPassword } from "../../utils/token";
+import uploadToCloudinary from "../../utils/uploadToCloudinary";
 import {
     CreateSchoolBody,
     UpdateSchoolBody,
     ListSchoolsQuery,
     SchoolDashboardStats,
     ListSchoolSearchQuery,
+    SchoolLogoUploadResult,
 } from "./types";
 import { Prisma } from "../../generated/prisma/client";
 // import { AttendanceStatus, PaymentStatus } from "../../generated/prisma";
@@ -194,6 +196,29 @@ export const schoolService = {
             where: { id },
             data: { isActive: false },
         });
+    },
+
+    // ─── Logo ───────────────────────────────────────────────────
+
+    async uploadLogo(
+        id: string,
+        file: Express.Multer.File,
+    ): Promise<SchoolLogoUploadResult> {
+        const school = await prisma.school.findUnique({ where: { id } });
+        if (!school) throw new Error("SCHOOL_NOT_FOUND");
+
+        const { url } = await uploadToCloudinary(
+            file.buffer,
+            file.originalname,
+            `schools/${id}/logo`,
+        );
+
+        await prisma.school.update({
+            where: { id },
+            data: { logoUrl: url },
+        });
+
+        return { logoUrl: url };
     },
 
     // ─── Dashboard ──────────────────────────────────────────────
