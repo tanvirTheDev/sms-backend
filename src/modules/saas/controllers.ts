@@ -1,164 +1,185 @@
 /** @format */
 
-import type { Request, Response } from "express";
-
+import { Request, Response } from "express";
+import { saasService } from "./services";
 import {
     listSubscriptionsSchema,
     createSubscriptionSchema,
     updateSubscriptionSchema,
+    subscriptionIdParamSchema,
     getBillingHistorySchema,
     createBillingRecordSchema,
+    uploadPlatformLogoSchema,
 } from "./schema";
-import { handleError } from "../../utils/response";
-import { saasService } from "./services";
 
-// ─── POST /saas/subscriptions ────────────────────────────────────
-async function createSubscription(req: Request, res: Response) {
-    const result = createSubscriptionSchema.safeParse({ body: req.body });
+// ─── Helpers ───────────────────────────────────────────────────
 
-    if (!result.success) {
-        return handleError(res, result.error);
+function handleError(res: Response, err: any) {
+    const CONFLICT_ERRORS = new Set(["SUBSCRIPTION_ALREADY_EXISTS"]);
+    const NOT_FOUND_ERRORS = new Set([
+        "SCHOOL_NOT_FOUND",
+        "SUBSCRIPTION_NOT_FOUND",
+    ]);
+
+    if (CONFLICT_ERRORS.has(err.message)) {
+        res.status(409).json({ success: false, message: err.message });
+        return;
+    }
+    if (NOT_FOUND_ERRORS.has(err.message)) {
+        res.status(404).json({ success: false, message: err.message });
+        return;
     }
 
-    try {
-        const subscription = await saasService.createSubscription(
-            result.data.body,
-        );
+    console.error(err);
+    res.status(500).json({ success: false, message: "Internal server error" });
+}
 
-        return res.status(201).json({
+function validationError(res: Response, error: any) {
+    res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: error.flatten(),
+    });
+}
+
+// ══════════════════════════════════════════════════════════════
+// SUBSCRIPTION
+// ══════════════════════════════════════════════════════════════
+
+export async function listSubscriptions(req: Request, res: Response) {
+    try {
+        const parsed = listSubscriptionsSchema.safeParse({ query: req.query });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const result = await saasService.listSubscriptions(parsed.data.query);
+        res.status(200).json({ success: true, ...result });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+export async function createSubscription(req: Request, res: Response) {
+    try {
+        const parsed = createSubscriptionSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const data = await saasService.createSubscription(parsed.data.body);
+        res.status(201).json({
             success: true,
             message: "Subscription created",
-            data: subscription,
+            data,
         });
     } catch (err) {
-        return handleError(res, err);
+        handleError(res, err);
     }
 }
 
-// ─── GET /saas/subscriptions ──────────────────────────────────────
-async function listSubscriptions(req: Request, res: Response) {
-    const result = listSubscriptionsSchema.safeParse({ query: req.query });
-
-    if (!result.success) {
-        return handleError(res, result.error);
-    }
-
+export async function updateSubscription(req: Request, res: Response) {
     try {
-        const { page, limit, status, plan } = result.data.query;
-        const { data, meta } = await saasService.listSubscriptions({
-            page,
-            limit,
-            status,
-            plan,
+        const parsed = updateSubscriptionSchema.safeParse({
+            params: req.params,
+            body: req.body,
         });
+        if (!parsed.success) return validationError(res, parsed.error);
 
-        return res.status(200).json({ success: true, data, meta });
-    } catch (err) {
-        return handleError(res, err);
-    }
-}
-
-// ─── PATCH /saas/subscriptions/:id ────────────────────────────────
-async function updateSubscription(req: Request, res: Response) {
-    const result = updateSubscriptionSchema.safeParse({
-        params: req.params,
-        body: req.body,
-    });
-
-    if (!result.success) {
-        return handleError(res, result.error);
-    }
-
-    try {
-        const subscription = await saasService.updateSubscription(
-            result.data.params.id,
-            result.data.body,
-        );
-
-        return res.status(200).json({
+        const { params, body } = parsed.data;
+        const data = await saasService.updateSubscription(params.id, body);
+        res.status(200).json({
             success: true,
             message: "Subscription updated",
-            data: subscription,
+            data,
         });
     } catch (err) {
-        return handleError(res, err);
+        handleError(res, err);
     }
 }
 
-// ─── GET /saas/subscriptions/:id/billing ──────────────────────────
-async function getBillingHistory(req: Request, res: Response) {
-    const result = getBillingHistorySchema.safeParse({ params: req.params });
+// ══════════════════════════════════════════════════════════════
+// BILLING RECORD
+// ══════════════════════════════════════════════════════════════
 
-    if (!result.success) {
-        return handleError(res, result.error);
-    }
-
+export async function getBillingHistory(req: Request, res: Response) {
     try {
-        const billingHistory = await saasService.getBillingHistory(
-            result.data.params.id,
-        );
+        const parsed = getBillingHistorySchema.safeParse({
+            params: req.params,
+        });
+        if (!parsed.success) return validationError(res, parsed.error);
 
-        return res.status(200).json({ success: true, data: billingHistory });
+        const data = await saasService.getBillingHistory(parsed.data.params.id);
+        res.status(200).json({ success: true, data });
     } catch (err) {
-        return handleError(res, err);
+        handleError(res, err);
     }
 }
 
-// ─── POST /saas/subscriptions/:id/billing ─────────────────────────
-async function createBillingRecord(req: Request, res: Response) {
-    const result = createBillingRecordSchema.safeParse({
-        params: req.params,
-        body: req.body,
-    });
-
-    if (!result.success) {
-        return handleError(res, result.error);
-    }
-
+export async function createBillingRecord(req: Request, res: Response) {
     try {
-        const record = await saasService.createBillingRecord(
-            result.data.params.id,
-            result.data.body,
-        );
+        const parsed = createBillingRecordSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+        if (!parsed.success) return validationError(res, parsed.error);
 
-        return res.status(201).json({
+        const { params, body } = parsed.data;
+        const data = await saasService.createBillingRecord(params.id, body);
+        res.status(201).json({
             success: true,
             message: "Billing record added",
-            data: record,
+            data,
         });
     } catch (err) {
-        return handleError(res, err);
+        handleError(res, err);
     }
 }
 
-// ─── GET /saas/dashboard ───────────────────────────────────────────
-async function getPlatformDashboard(_req: Request, res: Response) {
+// ══════════════════════════════════════════════════════════════
+// PLATFORM DASHBOARD & PLANS
+// ══════════════════════════════════════════════════════════════
+
+export async function getPlatformDashboard(_req: Request, res: Response) {
     try {
-        const stats = await saasService.getPlatformDashboard();
-        return res.status(200).json({ success: true, data: stats });
+        const data = await saasService.getPlatformDashboard();
+        res.status(200).json({ success: true, data });
     } catch (err) {
-        return handleError(res, err);
+        handleError(res, err);
     }
 }
 
-// ─── GET /saas/plans ────────────────────────────────────────────────
-// Public — no auth. Shown on the pricing page / onboarding flow before
-// a school has an account, so this must not require a Bearer token.
-async function getPlans(_req: Request, res: Response) {
+// Public — no auth. Shown on the pricing page / onboarding flow
+// before a school has an account.
+export async function getPlans(_req: Request, res: Response) {
     try {
-        const pricing = await saasService.getPlanPricing();
-        return res.status(200).json({ success: true, data: pricing });
+        const data = await saasService.getPlanPricing();
+        res.status(200).json({ success: true, data });
     } catch (err) {
-        return handleError(res, err);
+        handleError(res, err);
     }
 }
 
-export const saasController = {
-    createSubscription,
-    listSubscriptions,
-    updateSubscription,
-    getBillingHistory,
-    createBillingRecord,
-    getPlatformDashboard,
-    getPlans,
-};
+// ══════════════════════════════════════════════════════════════
+// PLATFORM LOGO
+// ══════════════════════════════════════════════════════════════
+
+export async function uploadPlatformLogo(req: Request, res: Response) {
+    try {
+        const parsed = uploadPlatformLogoSchema.safeParse({ body: req.body });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        if (!req.file) {
+            res.status(400).json({
+                success: false,
+                message: "No file uploaded",
+            });
+            return;
+        }
+
+        const data = await saasService.uploadPlatformLogo(req.file);
+        res.status(200).json({
+            success: true,
+            message: "Platform logo updated",
+            data,
+        });
+    } catch (err) {
+        handleError(res, err);
+    }
+}

@@ -1,33 +1,42 @@
 /** @format */
 
-import type {
-    Subscription,
-    BillingRecord,
-} from "../../generated/prisma/client.js";
-import type {
+import { z } from "zod";
+import { Subscription, BillingRecord } from "../../generated/prisma/client";
+import {
     SubscriptionPlan,
     SubscriptionStatus,
     PaymentMethod,
-} from "../../generated/prisma/enums.js";
+} from "../../generated/prisma/enums";
+import {
+    listSubscriptionsSchema,
+    createSubscriptionSchema,
+    updateSubscriptionSchema,
+    createBillingRecordSchema,
+} from "./schema";
 
 export type { Subscription, BillingRecord };
 
-export interface SubscriptionListFilters {
-    status?: SubscriptionStatus;
-    plan?: SubscriptionPlan;
-    page: number;
-    limit: number;
-}
+// ─── Request Bodies ────────────────────────────────────────────
 
-export interface SubscriptionListResult {
-    data: Subscription[];
-    meta: {
-        total: number;
-        page: number;
-        limit: number;
-        totalPages: number;
-    };
-}
+export type ListSubscriptionsQuery = z.infer<
+    typeof listSubscriptionsSchema
+>["query"];
+
+export type CreateSubscriptionBody = z.infer<
+    typeof createSubscriptionSchema
+>["body"];
+
+export type UpdateSubscriptionBody = z.infer<
+    typeof updateSubscriptionSchema
+>["body"];
+
+export type CreateBillingRecordBody = z.infer<
+    typeof createBillingRecordSchema
+>["body"];
+
+// ─── Service-layer input shapes ────────────────────────────────
+// (post-defaulting — plan/amount/dates may have been filled in by
+// saasService.createSubscription before this point)
 
 export interface CreateSubscriptionInput {
     schoolId: string;
@@ -63,8 +72,8 @@ export interface CreateBillingRecordInput {
     periodEnd: Date;
 }
 
-// One entry per paid plan tier — TRIAL is intentionally excluded since it
-// has no price and is provisioned via trialDays/trialSmsQuota instead.
+// ─── Plan Pricing (GET /saas/plans) ────────────────────────────
+
 export interface PlanPricingEntry {
     price: number;
     sms: number;
@@ -75,10 +84,7 @@ export type PlanPricing = Record<
     PlanPricingEntry
 >;
 
-export interface TrialPricing {
-    trialDays: number;
-    trialSmsQuota: number;
-}
+// ─── Platform Dashboard ─────────────────────────────────────────
 
 export interface PlatformDashboardStats {
     totalSchools: number;
@@ -89,4 +95,22 @@ export interface PlatformDashboardStats {
     activeSubscriptions: number;
     trialSubscriptions: number;
     expiredSubscriptions: number;
+}
+
+// ─── List result ────────────────────────────────────────────────
+
+export interface SubscriptionListResult {
+    data: Subscription[];
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    };
+}
+
+// ─── Platform logo upload (POST /saas/settings/logo) ───────────
+
+export interface PlatformLogoUploadResult {
+    platformLogoUrl: string;
 }

@@ -146,6 +146,7 @@ model SystemSettings {
 
   // ── Platform info ─────────────────────────────────────────────
   platformName String  @default("EduManage BD")
+  platformLogoUrl String? 
   platformUrl  String  @default("https://edumanage.com.bd")
   supportEmail String  @default("support@edumanage.com.bd")
   supportPhone String?

@@ -1,31 +1,92 @@
 /** @format */
 
 import { Router } from "express";
-import { saasController } from "./controllers";
+import {
+    listSubscriptions,
+    createSubscription,
+    updateSubscription,
+    getBillingHistory,
+    createBillingRecord,
+    getPlatformDashboard,
+    getPlans,
+    uploadPlatformLogo,
+} from "./controllers";
 import { authenticate, authorize } from "../../middlewares";
+// import dynamicUpload from "../../middlewares/dynamicUpload";
+import { UserRole } from "../../generated/prisma/enums";
+import dynamicUpload from "../../middlewares/multer";
 
-// SaaS routes are platform-level (not school-scoped) and restricted
-// to SUPER_ADMIN. No authorizeSchool here — there is no :schoolId.
-const saasRouter = Router({ mergeParams: true });
+const router = Router({ mergeParams: true });
 
-// Public — registered before the auth gate below. Used on the
-// pricing page / onboarding flow, so it must not require a token.
-saasRouter.route("/plans").get(saasController.getPlans);
+const { SUPER_ADMIN } = UserRole;
 
-saasRouter.use(authenticate, authorize("SUPER_ADMIN"));
+// ══════════════════════════════════════════════════════════════
+// PUBLIC — no auth. Must be registered before the SUPER_ADMIN
+// gate below since they're shown on the pricing/onboarding page.
+// ══════════════════════════════════════════════════════════════
 
-saasRouter
-    .route("/subscriptions")
-    .get(saasController.listSubscriptions)
-    .post(saasController.createSubscription);
+router.get("/plans", getPlans);
 
-saasRouter.route("/subscriptions/:id").patch(saasController.updateSubscription);
+// ══════════════════════════════════════════════════════════════
+// SUBSCRIPTION (SUPER_ADMIN only — platform-level, no :schoolId)
+// ══════════════════════════════════════════════════════════════
 
-saasRouter
-    .route("/subscriptions/:id/billing")
-    .get(saasController.getBillingHistory)
-    .post(saasController.createBillingRecord);
+router.get(
+    "/subscriptions",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    listSubscriptions,
+);
+router.post(
+    "/subscriptions",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    createSubscription,
+);
 
-saasRouter.route("/dashboard").get(saasController.getPlatformDashboard);
+router.patch(
+    "/subscriptions/:id",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    updateSubscription,
+);
 
-export default saasRouter;
+// ─── Billing ─────────────────────────────────────────────────────
+
+router.get(
+    "/subscriptions/:id/billing",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    getBillingHistory,
+);
+router.post(
+    "/subscriptions/:id/billing",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    createBillingRecord,
+);
+
+// ══════════════════════════════════════════════════════════════
+// PLATFORM DASHBOARD
+// ══════════════════════════════════════════════════════════════
+
+router.get(
+    "/dashboard",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    getPlatformDashboard,
+);
+
+// ══════════════════════════════════════════════════════════════
+// PLATFORM LOGO
+// ══════════════════════════════════════════════════════════════
+
+router.post(
+    "/settings/logo",
+    authenticate,
+    authorize(SUPER_ADMIN),
+    dynamicUpload({ method: "single", fieldName: "logo" }),
+    uploadPlatformLogo,
+);
+
+export default router;
