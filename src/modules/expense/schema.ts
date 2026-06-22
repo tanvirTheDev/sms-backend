@@ -6,16 +6,7 @@ import { PaymentMethod } from "../../generated/prisma/enums";
 
 // ─── Enums ────────────────────────────────────────────────────
 
-const PaymentMethodSchema = z.enum([
-    "CASH",
-    "BKASH",
-    "NAGAD",
-    "ROCKET",
-    "UPAY",
-    "BANK",
-    "CHEQUE",
-    "MFS",
-]);
+const PaymentMethodSchema = z.nativeEnum(PaymentMethod);
 
 // ─── Params ───────────────────────────────────────────────────
 
