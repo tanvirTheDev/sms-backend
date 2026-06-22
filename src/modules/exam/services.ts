@@ -3,6 +3,10 @@ import { Prisma } from "../../generated/prisma/client";
 import { ResultPublishMode } from "../../generated/prisma/enums";
 import { getStudentAttendancePercent } from "../../lib/attendencePercentage";
 import { prisma } from "../../lib/prisma";
+import {
+    sendExamScheduleSms,
+    sendResultPublishedSms,
+} from "./examSmsNotifications";
 import { calculateGrade } from "./grading";
 import {
     CreateExamScheduleInput,
@@ -76,27 +80,6 @@ async function getExamRelatedSettings(schoolId: string) {
         notifyExamSchedule: settings?.notifyExamSchedule ?? true,
         notifyResultPublished: settings?.notifyResultPublished ?? true,
     };
-}
-
-// ─── SMS notification stubs ────────────────────────────────────────
-// Replace these with calls into your actual SMS module (the one
-// backing POST /schools/:schoolId/sms/send and SmsLog). Kept as named
-// stubs so both notification triggers live in one obvious place.
-
-async function sendExamScheduleSms(schoolId: string, examId: string) {
-    // TODO: resolve guardians of every student in this exam's class,
-    // send via your SMS module, log each as SmsLog{ type: "EXAM_SCHEDULE" }.
-    console.log(
-        `[SMS stub] notifyExamSchedule → school ${schoolId}, exam ${examId}`,
-    );
-}
-
-async function sendResultPublishedSms(schoolId: string, examId: string) {
-    // TODO: resolve guardians of every student with a result on this exam,
-    // send via your SMS module, log each as SmsLog{ type: "RESULT" }.
-    console.log(
-        `[SMS stub] notifyResultPublished → school ${schoolId}, exam ${examId}`,
-    );
 }
 
 // ─── Attendance eligibility helpers ───────────────────────────────
@@ -194,8 +177,8 @@ async function finalizePublish(
     });
 
     if (isPublished && settings.notifyResultPublished) {
-        await sendResultPublishedSms(schoolId, examId).catch((err) => {
-            // An SMS failure must never roll back a successful publish
+        await sendExamScheduleSms(schoolId, examId).catch((err) => {
+            //TODO: An SMS failure must never roll back a successful publish
             console.error("[notifyResultPublished] SMS send failed", err);
         });
     }
@@ -339,7 +322,8 @@ export const examScheduleService = {
         if (input.isPublished) {
             const settings = await getExamRelatedSettings(schoolId);
             if (settings.notifyExamSchedule) {
-                await sendExamScheduleSms(schoolId, examId).catch((err) => {
+                await sendResultPublishedSms(schoolId, examId).catch((err) => {
+                    //TODO: An SMS failure must never roll back a successful publish
                     console.error("[notifyExamSchedule] SMS send failed", err);
                 });
             }

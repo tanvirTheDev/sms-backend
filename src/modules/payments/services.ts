@@ -159,13 +159,30 @@ export const paymentService = {
 
         if (outstanding <= 0) throw new AppError("FEE_ALREADY_PAID", 409);
 
-        //TODO: ── 6. Guard duplicate PENDING session ────────────────
-        // const existingPending = await prisma.paymentSession.findFirst({
-        //     where: { feeCollectionId: feeCollection.id, status: "PENDING" },
-        // });
-        // if (existingPending) {
-        //     throw new AppError("PAYMENT_SESSION_ALREADY_PENDING", 409);
-        // }
+        // ── 6. Guard duplicate PENDING session ────────────────────────────
+        // ── 6. Guard duplicate PENDING session ────────────────────────────
+        const existingPending = await prisma.paymentSession.findFirst({
+            where: {
+                feeCollectionId: feeCollection.id,
+                status: "PENDING",
+            },
+            select: { id: true, createdAt: true },
+        });
+
+        if (existingPending) {
+            const ageMs = Date.now() - existingPending.createdAt.getTime();
+            const THIRTY_MINUTES = 30 * 60 * 1000;
+
+            if (ageMs < THIRTY_MINUTES) {
+                throw new AppError("PAYMENT_SESSION_ALREADY_PENDING", 409);
+            }
+
+            // Session is stale — cancel it so the user can retry
+            await prisma.paymentSession.update({
+                where: { id: existingPending.id },
+                data: { status: "CANCELLED" },
+            });
+        }
 
         // ── 7. Load student + school info for SSLCommerz ──────
         const studentInfo = await prisma.student.findUnique({
@@ -376,5 +393,16 @@ export const paymentService = {
                 totalPages: Math.ceil(total / limit),
             },
         };
+    },
+
+    // payment.service.ts
+
+    async resolveSession(tranId: string, status: "FAILED" | "CANCELLED") {
+        if (!tranId) return;
+
+        await prisma.paymentSession.updateMany({
+            where: { tranId, status: "PENDING" },
+            data: { status },
+        });
     },
 };

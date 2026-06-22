@@ -95,16 +95,20 @@ export async function paymentSuccessController(req: Request, res: Response) {
 export async function paymentFailController(req: Request, res: Response) {
     const parsed = paymentCallbackSchema.safeParse({ query: req.query });
     const tran_id = parsed.success ? parsed.data.query.tran_id : "";
+
+    await paymentService.resolveSession(tran_id, "FAILED");
+
     res.redirect(
         `${process.env.FRONTEND_URL}/payment/failed?tran_id=${tran_id}`,
     );
 }
 
-// ── GET /api/v1/payments/cancel ───────────────────────────────
-
 export async function paymentCancelController(req: Request, res: Response) {
     const parsed = paymentCallbackSchema.safeParse({ query: req.query });
     const tran_id = parsed.success ? parsed.data.query.tran_id : "";
+
+    await paymentService.resolveSession(tran_id, "CANCELLED");
+
     res.redirect(
         `${process.env.FRONTEND_URL}/payment/cancelled?tran_id=${tran_id}`,
     );

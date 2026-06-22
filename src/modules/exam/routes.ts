@@ -143,6 +143,3 @@ studentResultCardRouter.get(
     ),
     getStudentResultCard,
 );
-
-// TODO: GET /schools/:schoolId/exams/:examId/eligibility
-// endpoint that returns which students are blocked.
