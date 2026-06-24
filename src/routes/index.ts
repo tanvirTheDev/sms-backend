@@ -60,6 +60,7 @@ import {
 } from "../modules/payments/routes";
 import { examRouter, studentResultCardRouter } from "../modules/exam/routes";
 
+import galleryRouter from "../modules/gallary/routes";
 //settings
 
 import schoolSettingsRouter from "../modules/school-settings/routes";
@@ -185,8 +186,11 @@ router.use("/system/settings", systemSettingsRouter);
 /* -------------------------------------------------------------------------- */
 
 // TODO: Board Exams
-// TODO: Gallery
 
+/* -------------------------------------------------------------------------- */
+/*                                   Gallary                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/schools/:schoolId/gallery", galleryRouter);
 /* -------------------------------------------------------------------------- */
 /*                                   SAAS                                    */
 /* -------------------------------------------------------------------------- */

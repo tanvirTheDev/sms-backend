@@ -1,18 +1,9 @@
-06-16-26
-2. online fee collection --  code- 
-3. marks - mcq add - separete pass .... 
-8. settings part  -- 
-9
 
 
 //TODO: setting parts 
 14. Portal Visibility Flags  - lib
 
 // system setting 
-1. Maintenance Mode          -    done    - auth.middleware
-2. Trial Days / SMS Quota    -           - saas.service
-3. Plan Pricing & SMS Quotas             - sass.service
-4. Max Upload Size / Allowed File Types-done   - upload middleware
 5. Storage Provider / CDN URL   -         - upload service
 6. Performance Note 
 
