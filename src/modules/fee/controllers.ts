@@ -250,10 +250,12 @@ export async function createFeeCollection(req: Request, res: Response) {
             success: true,
             message: "Fee collected",
             data: {
-                id: data.id,
-                receiptNo: data.receiptNo,
-                status: data.status,
-                paidAmount: data.paidAmount,
+                id: data.collection.id,
+                receiptNo: data.collection.receiptNo,
+                status: data.collection.status,
+                paidAmount: data.collection.paidAmount,
+                lateFeeCollection: data.lateFeeCollection,
+                lateFeeCharged: data.lateFeeCharged,
             },
         });
     } catch (err) {
@@ -270,9 +272,12 @@ export async function updateFeeCollection(req: Request, res: Response) {
         if (!parsed.success) return validationError(res, parsed.error);
 
         const { params, body } = parsed.data;
+        const user = (req as any).user;
         const data = await feeCollectionService.update(
             params.schoolId,
             params.id,
+            user?.id ?? "system",
+            String(user?.role ?? ""),
             body,
         );
         res.status(200).json({

@@ -1,6 +1,6 @@
 /** @format */
 import { prisma } from "../../lib/prisma";
-import { TransferCertificateInput, UpdateTransferStatusInput } from "../students/types";
+import { TransferCertificateInput, UpdateTransferStatusInput } from "./types";
 // ══════════════════════════════════════════════════════════════
 // TRANSFER CERTIFICATE SERVICE
 // ══════════════════════════════════════════════════════════════
