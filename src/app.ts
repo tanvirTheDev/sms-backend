@@ -15,8 +15,20 @@ app.use(morgan("dev"));
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 
+const allowedOrigins = new Set(
+    [process.env.CORS_ORIGINS, process.env.CLIENT_URL]
+        .flatMap((v) => (v ?? "").split(","))
+        .map((s) => s.trim())
+        .filter(Boolean),
+);
+
+if (allowedOrigins.size === 0) allowedOrigins.add("http://localhost:5173");
+
 const corsOptions: cors.CorsOptions = {
-    origin: process.env.CLIENT_URL ?? "http://localhost:5173",
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+        return callback(new Error(`CORS origin not allowed: ${origin}`));
+    },
     credentials: true,
 };
 
