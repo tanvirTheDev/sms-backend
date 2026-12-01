@@ -10,6 +10,7 @@ import {
     updateStudent,
     dropStudent,
     generateIdCard,
+    getStudentQr,
     getResultCard,
 } from "./controllers";
 import dynamicUpload from "../../middlewares/multer";
@@ -81,6 +82,14 @@ router.post(
     authenticate,
     authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
     generateIdCard,
+);
+
+// ── GET /:id/qr — on-screen attendance QR (current version, no revoke)
+router.get(
+    "/:id/qr",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
+    getStudentQr,
 );
 
 // ── GET /:studentId/result-card — full result card across exams

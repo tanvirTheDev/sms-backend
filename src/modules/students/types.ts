@@ -24,6 +24,7 @@ export interface BulkStudentAttendanceInput {
 }
 export interface IdCardData {
     studentName: string;
+    studentNameBn: string | null;
     studentRollId: string;
     photoUrl: string | null;
     schoolName: string;
@@ -32,7 +33,10 @@ export interface IdCardData {
     className: string;
     sectionName: string;
     bloodGroup: string | null;
-    dateOfBirth: Date | null;
+    dateOfBirth: string | null; // pre-formatted for the card template
+    qrDataUrl: string;
+    issuedAt: string;
+    validUntil: string;
 }
 
 export interface CreateStudentInput {

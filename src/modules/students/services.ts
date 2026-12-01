@@ -12,6 +12,8 @@ import type {
 } from "./types";
 import { AppError } from "../../utils/AppError";
 import { renderIdCardPdf } from "../../utils/renderIdCardPdf";
+import { signQrToken } from "../../utils/qrToken";
+import QRCode from "qrcode";
 import { getCachedSchoolSettings } from "../../cache/scholl-settings";
 import uploadToCloudinary from "../../utils/uploadToCloudinary";
 
@@ -247,8 +249,8 @@ export async function drop(
 
 export async function generateIdCard(schoolId: string, id: string) {
     const [student, school] = await Promise.all([
-        prisma.student.findUnique({
-            where: { id },
+        prisma.student.findFirst({
+            where: { id, schoolId },
             include: {
                 section: {
                     include: {
@@ -269,8 +271,29 @@ export async function generateIdCard(schoolId: string, id: string) {
 
     if (!settings) throw new AppError("SCHOOL_NOT_FOUND", 404);
 
+    // Regenerating a card bumps qrVersion — previously printed QR codes
+    // stop verifying (QR_REVOKED) from this point on.
+    const existingCard = await prisma.studentIdCard.findUnique({
+        where: { studentId: id },
+        select: { qrVersion: true },
+    });
+    const qrVersion = (existingCard?.qrVersion ?? 0) + 1;
+    const qrPayload = signQrToken(student.id, qrVersion);
+    const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+        margin: 1,
+        width: 256,
+        errorCorrectionLevel: "M",
+    });
+
+    const issuedAt = new Date();
+    const expiresAt = new Date(
+        new Date().setFullYear(new Date().getFullYear() + 1),
+    );
+    const fmtDate = (d: Date) => d.toLocaleDateString("en-GB");
+
     const pdfBuffer = await renderIdCardPdf({
         studentName: student.name,
+        studentNameBn: student.nameBn,
         studentRollId: student.studentId,
         photoUrl: student.photo,
         schoolName: school.name,
@@ -279,7 +302,12 @@ export async function generateIdCard(schoolId: string, id: string) {
         className: student.section.class.name,
         sectionName: student.section.name,
         bloodGroup: student.bloodGroup,
-        dateOfBirth: student.dateOfBirth,
+        dateOfBirth: student.dateOfBirth
+            ? fmtDate(student.dateOfBirth)
+            : null,
+        qrDataUrl,
+        issuedAt: fmtDate(issuedAt),
+        validUntil: fmtDate(expiresAt),
     });
 
     const { url } = await uploadToCloudinary(
@@ -291,22 +319,56 @@ export async function generateIdCard(schoolId: string, id: string) {
     const idCard = await prisma.studentIdCard.upsert({
         where: { studentId: id },
         update: {
-            issuedAt: new Date(),
+            issuedAt,
             cardUrl: url,
-            expiresAt: new Date(
-                new Date().setFullYear(new Date().getFullYear() + 1),
-            ),
+            expiresAt,
+            qrVersion,
         },
         create: {
             studentId: id,
             cardUrl: url,
-            expiresAt: new Date(
-                new Date().setFullYear(new Date().getFullYear() + 1),
-            ),
+            expiresAt,
+            qrVersion,
         },
     });
 
-    return { cardUrl: idCard.cardUrl, issuedAt: idCard.issuedAt };
+    return {
+        cardUrl: idCard.cardUrl,
+        issuedAt: idCard.issuedAt,
+        expiresAt: idCard.expiresAt,
+        qrVersion: idCard.qrVersion,
+    };
+}
+
+// ─── GET /schools/:schoolId/students/:id/qr ────────────────────
+// On-screen QR (no PDF/Cloudinary) — for display in the student
+// profile and for reprinting labels. Uses the CURRENT qrVersion:
+// does not revoke existing cards.
+export async function getStudentQr(schoolId: string, id: string) {
+    const student = await prisma.student.findFirst({
+        where: { id, schoolId },
+        select: { id: true, name: true, studentId: true },
+    });
+    if (!student) throw new AppError("STUDENT_NOT_FOUND", 404);
+
+    const card = await prisma.studentIdCard.findUnique({
+        where: { studentId: id },
+        select: { qrVersion: true, expiresAt: true },
+    });
+    const version = card?.qrVersion ?? 1;
+    const payload = signQrToken(student.id, version);
+    const qrDataUrl = await QRCode.toDataURL(payload, {
+        margin: 1,
+        width: 256,
+        errorCorrectionLevel: "M",
+    });
+
+    return {
+        payload,
+        qrDataUrl,
+        version,
+        expiresAt: card?.expiresAt ?? null,
+    };
 }
 
 export async function getResultCard(

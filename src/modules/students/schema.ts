@@ -155,6 +155,10 @@ export const generateIdCardSchema = z.object({
     params: resourceParams,
 });
 
+export const getStudentQrSchema = z.object({
+    params: resourceParams,
+});
+
 export const getResultCardSchema = z.object({
     params: z.object({
         schoolId: z.string().cuid(),
