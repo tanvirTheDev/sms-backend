@@ -1,7 +1,8 @@
 /** @format */
 import { prisma } from "../../lib/prisma";
-import { AttendanceMode } from "../../generated/prisma/enums";
+import { AttendanceMode, UserRole } from "../../generated/prisma/enums";
 import { BulkStudentAttendanceInput } from "../students/types";
+import { verifyQrToken } from "../../utils/qrToken";
 
 // ─── Attendance settings ────────────────────────────────────────
 
@@ -285,6 +286,166 @@ export const studentAttendanceService = {
                     r.resolvedStatus === "LATE" && records[i].status !== "LATE",
             ).length,
             smsQueued,
+        };
+    },
+
+    // ════════════════════════════════════════════════════════════
+    // QR SCAN PUNCH
+    // First scan of the school-day sets timeIn (auto PRESENT/LATE),
+    // second sets timeOut. Signed payload — see utils/qrToken.ts.
+    // ════════════════════════════════════════════════════════════
+
+    async scanQr(
+        schoolId: string,
+        scannedBy: { userId: string; role: UserRole },
+        payload: string,
+    ) {
+        const token = verifyQrToken(payload);
+        if (!token) throw new Error("QR_INVALID");
+
+        const settings = await getAttendanceSettings(schoolId);
+        if (settings.attendanceMode !== AttendanceMode.QR_CODE) {
+            throw new Error("QR_NOT_ENABLED");
+        }
+
+        const student = await prisma.student.findFirst({
+            where: { id: token.studentId, schoolId, isActive: true },
+            select: {
+                id: true,
+                userId: true,
+                name: true,
+                nameBn: true,
+                photo: true,
+                studentId: true, // roll number
+                sectionId: true,
+                section: {
+                    select: { name: true, class: { select: { name: true } } },
+                },
+            },
+        });
+        if (!student) throw new Error("STUDENT_NOT_FOUND");
+
+        // STUDENT accounts may only punch their own card
+        if (
+            scannedBy.role === UserRole.STUDENT &&
+            student.userId !== scannedBy.userId
+        ) {
+            throw new Error("QR_SELF_ONLY");
+        }
+
+        const card = await prisma.studentIdCard.findUnique({
+            where: { studentId: student.id },
+            select: { qrVersion: true, expiresAt: true },
+        });
+        if ((card?.qrVersion ?? 1) !== token.version) {
+            throw new Error("QR_REVOKED");
+        }
+        if (card?.expiresAt && card.expiresAt.getTime() < Date.now()) {
+            throw new Error("QR_EXPIRED");
+        }
+
+        // School-local "today" (Bangladesh). Rows are calendar-day keyed,
+        // same convention as bulkCreate: UTC midnight of the local date.
+        const now = new Date();
+        const todayStr = now.toLocaleDateString("en-CA", {
+            timeZone: "Asia/Dhaka",
+        }); // YYYY-MM-DD
+        const attendanceDate = new Date(todayStr);
+
+        const existing = await prisma.studentAttendance.findUnique({
+            where: {
+                studentId_date: {
+                    studentId: student.id,
+                    date: attendanceDate,
+                },
+            },
+        });
+
+        if (existing?.timeIn && existing?.timeOut) {
+            throw new Error("QR_ALREADY_COMPLETED");
+        }
+
+        // Camera double-fire / accidental re-scan guard
+        const lastPunch = existing?.timeOut ?? existing?.timeIn ?? null;
+        if (lastPunch && now.getTime() - lastPunch.getTime() < 10_000) {
+            throw new Error("QR_DUPLICATE_SCAN");
+        }
+
+        let punch: "IN" | "OUT";
+        let record;
+
+        if (!existing || !existing.timeIn) {
+            punch = "IN";
+
+            // Auto-LATE detection, same rule as bulkCreate non-manual path
+            let status: "PRESENT" | "LATE" = "PRESENT";
+            const dayOfWeek = new Date(
+                `${todayStr}T12:00:00Z`,
+            ).getUTCDay();
+            const schoolStartTime = await resolveSchoolStartTime(
+                student.sectionId,
+                dayOfWeek,
+            );
+            if (schoolStartTime) {
+                const arrivalHHMM = now.toLocaleTimeString("en-GB", {
+                    timeZone: "Asia/Dhaka",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                });
+                if (
+                    minutesSinceMidnight(arrivalHHMM) >
+                    minutesSinceMidnight(schoolStartTime) +
+                        settings.lateThresholdMinutes
+                ) {
+                    status = "LATE";
+                }
+            }
+
+            if (!existing) {
+                record = await prisma.studentAttendance.create({
+                    data: {
+                        studentId: student.id,
+                        sectionId: student.sectionId,
+                        date: attendanceDate,
+                        status,
+                        takenBy: scannedBy.userId,
+                        source: AttendanceMode.QR_CODE,
+                        timeIn: now,
+                    },
+                });
+            } else {
+                // Manual row already exists (e.g. marked ABSENT) — QR
+                // punch overrides status unless student is on approved LEAVE
+                record = await prisma.studentAttendance.update({
+                    where: { id: existing.id },
+                    data: {
+                        timeIn: now,
+                        source: AttendanceMode.QR_CODE,
+                        takenBy: scannedBy.userId,
+                        ...(existing.status === "LEAVE" ? {} : { status }),
+                    },
+                });
+            }
+        } else {
+            punch = "OUT";
+            record = await prisma.studentAttendance.update({
+                where: { id: existing.id },
+                data: { timeOut: now },
+            });
+        }
+
+        return {
+            studentId: student.id,
+            studentName: student.name,
+            nameBn: student.nameBn,
+            photo: student.photo,
+            roll: student.studentId,
+            className: student.section.class.name,
+            sectionName: student.section.name,
+            punch,
+            time: (punch === "IN" ? record.timeIn : record.timeOut) ?? now,
+            status: record.status,
         };
     },
 

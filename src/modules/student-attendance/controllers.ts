@@ -7,6 +7,7 @@ import {
     listStudentAttendanceSchema,
     bulkStudentAttendanceSchema,
     monthlyAttendanceReportSchema,
+    scanQrSchema,
 } from "./schema";
 import { AppError } from "../../utils/AppError";
 
@@ -24,7 +25,16 @@ function handleError(res: Response, err: any) {
         "PROMOTION_NOT_FOUND",
         "TRANSFER_CERTIFICATE_NOT_FOUND",
     ]);
-    const BAD_REQUEST_ERRORS = new Set(["STUDENT_ALREADY_DROPPED"]);
+    const BAD_REQUEST_ERRORS = new Set([
+        "STUDENT_ALREADY_DROPPED",
+        "QR_INVALID",
+        "QR_REVOKED",
+        "QR_EXPIRED",
+        "QR_NOT_ENABLED",
+        "QR_ALREADY_COMPLETED",
+        "QR_DUPLICATE_SCAN",
+        "QR_SELF_ONLY",
+    ]);
 
     if (CONFLICT_ERRORS.has(err.message)) {
         res.status(409).json({ success: false, message: err.message });
@@ -93,6 +103,28 @@ export async function bulkStudentAttendance(req: Request, res: Response) {
             body,
         );
         res.status(200).json({ success: true, message: "Attendance saved" });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+export async function scanQrAttendance(req: Request, res: Response) {
+    try {
+        const parsed = scanQrSchema.safeParse({
+            params: req.params,
+            body: req.body,
+        });
+        if (!parsed.success) return validationError(res, parsed.error);
+
+        const user = req.user;
+        if (!user) throw new AppError("UNAUTHORIZED", 401);
+
+        const data = await studentAttendanceService.scanQr(
+            parsed.data.params.schoolId,
+            { userId: user.userId, role: user.role },
+            parsed.data.body.payload,
+        );
+        res.status(200).json({ success: true, data });
     } catch (err) {
         handleError(res, err);
     }

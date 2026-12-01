@@ -20,8 +20,18 @@ export type StudentIdCardModel = runtime.Types.Result.DefaultSelection<Prisma.$S
 
 export type AggregateStudentIdCard = {
   _count: StudentIdCardCountAggregateOutputType | null
+  _avg: StudentIdCardAvgAggregateOutputType | null
+  _sum: StudentIdCardSumAggregateOutputType | null
   _min: StudentIdCardMinAggregateOutputType | null
   _max: StudentIdCardMaxAggregateOutputType | null
+}
+
+export type StudentIdCardAvgAggregateOutputType = {
+  qrVersion: number | null
+}
+
+export type StudentIdCardSumAggregateOutputType = {
+  qrVersion: number | null
 }
 
 export type StudentIdCardMinAggregateOutputType = {
@@ -30,6 +40,7 @@ export type StudentIdCardMinAggregateOutputType = {
   issuedAt: Date | null
   expiresAt: Date | null
   cardUrl: string | null
+  qrVersion: number | null
 }
 
 export type StudentIdCardMaxAggregateOutputType = {
@@ -38,6 +49,7 @@ export type StudentIdCardMaxAggregateOutputType = {
   issuedAt: Date | null
   expiresAt: Date | null
   cardUrl: string | null
+  qrVersion: number | null
 }
 
 export type StudentIdCardCountAggregateOutputType = {
@@ -46,9 +58,18 @@ export type StudentIdCardCountAggregateOutputType = {
   issuedAt: number
   expiresAt: number
   cardUrl: number
+  qrVersion: number
   _all: number
 }
 
+
+export type StudentIdCardAvgAggregateInputType = {
+  qrVersion?: true
+}
+
+export type StudentIdCardSumAggregateInputType = {
+  qrVersion?: true
+}
 
 export type StudentIdCardMinAggregateInputType = {
   id?: true
@@ -56,6 +77,7 @@ export type StudentIdCardMinAggregateInputType = {
   issuedAt?: true
   expiresAt?: true
   cardUrl?: true
+  qrVersion?: true
 }
 
 export type StudentIdCardMaxAggregateInputType = {
@@ -64,6 +86,7 @@ export type StudentIdCardMaxAggregateInputType = {
   issuedAt?: true
   expiresAt?: true
   cardUrl?: true
+  qrVersion?: true
 }
 
 export type StudentIdCardCountAggregateInputType = {
@@ -72,6 +95,7 @@ export type StudentIdCardCountAggregateInputType = {
   issuedAt?: true
   expiresAt?: true
   cardUrl?: true
+  qrVersion?: true
   _all?: true
 }
 
@@ -113,6 +137,18 @@ export type StudentIdCardAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: StudentIdCardAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: StudentIdCardSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: StudentIdCardMinAggregateInputType
@@ -143,6 +179,8 @@ export type StudentIdCardGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: StudentIdCardCountAggregateInputType | true
+  _avg?: StudentIdCardAvgAggregateInputType
+  _sum?: StudentIdCardSumAggregateInputType
   _min?: StudentIdCardMinAggregateInputType
   _max?: StudentIdCardMaxAggregateInputType
 }
@@ -153,7 +191,10 @@ export type StudentIdCardGroupByOutputType = {
   issuedAt: Date
   expiresAt: Date | null
   cardUrl: string | null
+  qrVersion: number
   _count: StudentIdCardCountAggregateOutputType | null
+  _avg: StudentIdCardAvgAggregateOutputType | null
+  _sum: StudentIdCardSumAggregateOutputType | null
   _min: StudentIdCardMinAggregateOutputType | null
   _max: StudentIdCardMaxAggregateOutputType | null
 }
@@ -182,6 +223,7 @@ export type StudentIdCardWhereInput = {
   issuedAt?: Prisma.DateTimeFilter<"StudentIdCard"> | Date | string
   expiresAt?: Prisma.DateTimeNullableFilter<"StudentIdCard"> | Date | string | null
   cardUrl?: Prisma.StringNullableFilter<"StudentIdCard"> | string | null
+  qrVersion?: Prisma.IntFilter<"StudentIdCard"> | number
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
 }
 
@@ -191,6 +233,7 @@ export type StudentIdCardOrderByWithRelationInput = {
   issuedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cardUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  qrVersion?: Prisma.SortOrder
   student?: Prisma.StudentOrderByWithRelationInput
 }
 
@@ -203,6 +246,7 @@ export type StudentIdCardWhereUniqueInput = Prisma.AtLeast<{
   issuedAt?: Prisma.DateTimeFilter<"StudentIdCard"> | Date | string
   expiresAt?: Prisma.DateTimeNullableFilter<"StudentIdCard"> | Date | string | null
   cardUrl?: Prisma.StringNullableFilter<"StudentIdCard"> | string | null
+  qrVersion?: Prisma.IntFilter<"StudentIdCard"> | number
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
 }, "id" | "studentId">
 
@@ -212,9 +256,12 @@ export type StudentIdCardOrderByWithAggregationInput = {
   issuedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cardUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  qrVersion?: Prisma.SortOrder
   _count?: Prisma.StudentIdCardCountOrderByAggregateInput
+  _avg?: Prisma.StudentIdCardAvgOrderByAggregateInput
   _max?: Prisma.StudentIdCardMaxOrderByAggregateInput
   _min?: Prisma.StudentIdCardMinOrderByAggregateInput
+  _sum?: Prisma.StudentIdCardSumOrderByAggregateInput
 }
 
 export type StudentIdCardScalarWhereWithAggregatesInput = {
@@ -226,6 +273,7 @@ export type StudentIdCardScalarWhereWithAggregatesInput = {
   issuedAt?: Prisma.DateTimeWithAggregatesFilter<"StudentIdCard"> | Date | string
   expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StudentIdCard"> | Date | string | null
   cardUrl?: Prisma.StringNullableWithAggregatesFilter<"StudentIdCard"> | string | null
+  qrVersion?: Prisma.IntWithAggregatesFilter<"StudentIdCard"> | number
 }
 
 export type StudentIdCardCreateInput = {
@@ -233,6 +281,7 @@ export type StudentIdCardCreateInput = {
   issuedAt?: Date | string
   expiresAt?: Date | string | null
   cardUrl?: string | null
+  qrVersion?: number
   student: Prisma.StudentCreateNestedOneWithoutIdCardInput
 }
 
@@ -242,6 +291,7 @@ export type StudentIdCardUncheckedCreateInput = {
   issuedAt?: Date | string
   expiresAt?: Date | string | null
   cardUrl?: string | null
+  qrVersion?: number
 }
 
 export type StudentIdCardUpdateInput = {
@@ -249,6 +299,7 @@ export type StudentIdCardUpdateInput = {
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qrVersion?: Prisma.IntFieldUpdateOperationsInput | number
   student?: Prisma.StudentUpdateOneRequiredWithoutIdCardNestedInput
 }
 
@@ -258,6 +309,7 @@ export type StudentIdCardUncheckedUpdateInput = {
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qrVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type StudentIdCardCreateManyInput = {
@@ -266,6 +318,7 @@ export type StudentIdCardCreateManyInput = {
   issuedAt?: Date | string
   expiresAt?: Date | string | null
   cardUrl?: string | null
+  qrVersion?: number
 }
 
 export type StudentIdCardUpdateManyMutationInput = {
@@ -273,6 +326,7 @@ export type StudentIdCardUpdateManyMutationInput = {
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qrVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type StudentIdCardUncheckedUpdateManyInput = {
@@ -281,6 +335,7 @@ export type StudentIdCardUncheckedUpdateManyInput = {
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qrVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type StudentIdCardNullableScalarRelationFilter = {
@@ -294,6 +349,11 @@ export type StudentIdCardCountOrderByAggregateInput = {
   issuedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   cardUrl?: Prisma.SortOrder
+  qrVersion?: Prisma.SortOrder
+}
+
+export type StudentIdCardAvgOrderByAggregateInput = {
+  qrVersion?: Prisma.SortOrder
 }
 
 export type StudentIdCardMaxOrderByAggregateInput = {
@@ -302,6 +362,7 @@ export type StudentIdCardMaxOrderByAggregateInput = {
   issuedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   cardUrl?: Prisma.SortOrder
+  qrVersion?: Prisma.SortOrder
 }
 
 export type StudentIdCardMinOrderByAggregateInput = {
@@ -310,6 +371,11 @@ export type StudentIdCardMinOrderByAggregateInput = {
   issuedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   cardUrl?: Prisma.SortOrder
+  qrVersion?: Prisma.SortOrder
+}
+
+export type StudentIdCardSumOrderByAggregateInput = {
+  qrVersion?: Prisma.SortOrder
 }
 
 export type StudentIdCardCreateNestedOneWithoutStudentInput = {
@@ -349,6 +415,7 @@ export type StudentIdCardCreateWithoutStudentInput = {
   issuedAt?: Date | string
   expiresAt?: Date | string | null
   cardUrl?: string | null
+  qrVersion?: number
 }
 
 export type StudentIdCardUncheckedCreateWithoutStudentInput = {
@@ -356,6 +423,7 @@ export type StudentIdCardUncheckedCreateWithoutStudentInput = {
   issuedAt?: Date | string
   expiresAt?: Date | string | null
   cardUrl?: string | null
+  qrVersion?: number
 }
 
 export type StudentIdCardCreateOrConnectWithoutStudentInput = {
@@ -379,6 +447,7 @@ export type StudentIdCardUpdateWithoutStudentInput = {
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qrVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type StudentIdCardUncheckedUpdateWithoutStudentInput = {
@@ -386,6 +455,7 @@ export type StudentIdCardUncheckedUpdateWithoutStudentInput = {
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qrVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -396,6 +466,7 @@ export type StudentIdCardSelect<ExtArgs extends runtime.Types.Extensions.Interna
   issuedAt?: boolean
   expiresAt?: boolean
   cardUrl?: boolean
+  qrVersion?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentIdCard"]>
 
@@ -405,6 +476,7 @@ export type StudentIdCardSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   issuedAt?: boolean
   expiresAt?: boolean
   cardUrl?: boolean
+  qrVersion?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentIdCard"]>
 
@@ -414,6 +486,7 @@ export type StudentIdCardSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   issuedAt?: boolean
   expiresAt?: boolean
   cardUrl?: boolean
+  qrVersion?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentIdCard"]>
 
@@ -423,9 +496,10 @@ export type StudentIdCardSelectScalar = {
   issuedAt?: boolean
   expiresAt?: boolean
   cardUrl?: boolean
+  qrVersion?: boolean
 }
 
-export type StudentIdCardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "issuedAt" | "expiresAt" | "cardUrl", ExtArgs["result"]["studentIdCard"]>
+export type StudentIdCardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "issuedAt" | "expiresAt" | "cardUrl" | "qrVersion", ExtArgs["result"]["studentIdCard"]>
 export type StudentIdCardInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
 }
@@ -447,6 +521,7 @@ export type $StudentIdCardPayload<ExtArgs extends runtime.Types.Extensions.Inter
     issuedAt: Date
     expiresAt: Date | null
     cardUrl: string | null
+    qrVersion: number
   }, ExtArgs["result"]["studentIdCard"]>
   composites: {}
 }
@@ -876,6 +951,7 @@ export interface StudentIdCardFieldRefs {
   readonly issuedAt: Prisma.FieldRef<"StudentIdCard", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"StudentIdCard", 'DateTime'>
   readonly cardUrl: Prisma.FieldRef<"StudentIdCard", 'String'>
+  readonly qrVersion: Prisma.FieldRef<"StudentIdCard", 'Int'>
 }
     
 

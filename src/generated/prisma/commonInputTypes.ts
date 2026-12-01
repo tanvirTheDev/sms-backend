@@ -800,6 +800,23 @@ export type EnumPromotionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel>
 }
 
+export type EnumAttendanceModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
+  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel> | $Enums.AttendanceMode
+}
+
+export type EnumAttendanceModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
+  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttendanceModeWithAggregatesFilter<$PrismaModel> | $Enums.AttendanceMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
+}
+
 export type EnumInstitutionTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.InstitutionType | Prisma.EnumInstitutionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.InstitutionType[] | Prisma.ListEnumInstitutionTypeFieldRefInput<$PrismaModel>
@@ -977,13 +994,6 @@ export type EnumWeekStartFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumWeekStartFilter<$PrismaModel> | $Enums.WeekStart
 }
 
-export type EnumAttendanceModeFilter<$PrismaModel = never> = {
-  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
-  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel> | $Enums.AttendanceMode
-}
-
 export type EnumStudentIdFormatFilter<$PrismaModel = never> = {
   equals?: $Enums.StudentIdFormat | Prisma.EnumStudentIdFormatFieldRefInput<$PrismaModel>
   in?: $Enums.StudentIdFormat[] | Prisma.ListEnumStudentIdFormatFieldRefInput<$PrismaModel>
@@ -1013,16 +1023,6 @@ export type EnumWeekStartWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWeekStartFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWeekStartFilter<$PrismaModel>
-}
-
-export type EnumAttendanceModeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
-  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAttendanceModeWithAggregatesFilter<$PrismaModel> | $Enums.AttendanceMode
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
 }
 
 export type EnumStudentIdFormatWithAggregatesFilter<$PrismaModel = never> = {
@@ -1844,6 +1844,23 @@ export type NestedEnumPromotionStatusWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumAttendanceModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
+  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel> | $Enums.AttendanceMode
+}
+
+export type NestedEnumAttendanceModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
+  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttendanceModeWithAggregatesFilter<$PrismaModel> | $Enums.AttendanceMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
+}
+
 export type NestedEnumInstitutionTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.InstitutionType | Prisma.EnumInstitutionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.InstitutionType[] | Prisma.ListEnumInstitutionTypeFieldRefInput<$PrismaModel>
@@ -2021,13 +2038,6 @@ export type NestedEnumWeekStartFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumWeekStartFilter<$PrismaModel> | $Enums.WeekStart
 }
 
-export type NestedEnumAttendanceModeFilter<$PrismaModel = never> = {
-  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
-  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel> | $Enums.AttendanceMode
-}
-
 export type NestedEnumStudentIdFormatFilter<$PrismaModel = never> = {
   equals?: $Enums.StudentIdFormat | Prisma.EnumStudentIdFormatFieldRefInput<$PrismaModel>
   in?: $Enums.StudentIdFormat[] | Prisma.ListEnumStudentIdFormatFieldRefInput<$PrismaModel>
@@ -2057,16 +2067,6 @@ export type NestedEnumWeekStartWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWeekStartFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWeekStartFilter<$PrismaModel>
-}
-
-export type NestedEnumAttendanceModeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AttendanceMode | Prisma.EnumAttendanceModeFieldRefInput<$PrismaModel>
-  in?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AttendanceMode[] | Prisma.ListEnumAttendanceModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAttendanceModeWithAggregatesFilter<$PrismaModel> | $Enums.AttendanceMode
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAttendanceModeFilter<$PrismaModel>
 }
 
 export type NestedEnumStudentIdFormatWithAggregatesFilter<$PrismaModel = never> = {

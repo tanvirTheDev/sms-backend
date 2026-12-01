@@ -32,6 +32,9 @@ export type StudentAttendanceMinAggregateOutputType = {
   status: $Enums.AttendanceStatus | null
   takenBy: string | null
   note: string | null
+  timeIn: Date | null
+  timeOut: Date | null
+  source: $Enums.AttendanceMode | null
   createdAt: Date | null
 }
 
@@ -43,6 +46,9 @@ export type StudentAttendanceMaxAggregateOutputType = {
   status: $Enums.AttendanceStatus | null
   takenBy: string | null
   note: string | null
+  timeIn: Date | null
+  timeOut: Date | null
+  source: $Enums.AttendanceMode | null
   createdAt: Date | null
 }
 
@@ -54,6 +60,9 @@ export type StudentAttendanceCountAggregateOutputType = {
   status: number
   takenBy: number
   note: number
+  timeIn: number
+  timeOut: number
+  source: number
   createdAt: number
   _all: number
 }
@@ -67,6 +76,9 @@ export type StudentAttendanceMinAggregateInputType = {
   status?: true
   takenBy?: true
   note?: true
+  timeIn?: true
+  timeOut?: true
+  source?: true
   createdAt?: true
 }
 
@@ -78,6 +90,9 @@ export type StudentAttendanceMaxAggregateInputType = {
   status?: true
   takenBy?: true
   note?: true
+  timeIn?: true
+  timeOut?: true
+  source?: true
   createdAt?: true
 }
 
@@ -89,6 +104,9 @@ export type StudentAttendanceCountAggregateInputType = {
   status?: true
   takenBy?: true
   note?: true
+  timeIn?: true
+  timeOut?: true
+  source?: true
   createdAt?: true
   _all?: true
 }
@@ -173,6 +191,9 @@ export type StudentAttendanceGroupByOutputType = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note: string | null
+  timeIn: Date | null
+  timeOut: Date | null
+  source: $Enums.AttendanceMode
   createdAt: Date
   _count: StudentAttendanceCountAggregateOutputType | null
   _min: StudentAttendanceMinAggregateOutputType | null
@@ -205,6 +226,9 @@ export type StudentAttendanceWhereInput = {
   status?: Prisma.EnumAttendanceStatusFilter<"StudentAttendance"> | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFilter<"StudentAttendance"> | string
   note?: Prisma.StringNullableFilter<"StudentAttendance"> | string | null
+  timeIn?: Prisma.DateTimeNullableFilter<"StudentAttendance"> | Date | string | null
+  timeOut?: Prisma.DateTimeNullableFilter<"StudentAttendance"> | Date | string | null
+  source?: Prisma.EnumAttendanceModeFilter<"StudentAttendance"> | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFilter<"StudentAttendance"> | Date | string
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   section?: Prisma.XOR<Prisma.SectionScalarRelationFilter, Prisma.SectionWhereInput>
@@ -218,6 +242,9 @@ export type StudentAttendanceOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   takenBy?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  timeIn?: Prisma.SortOrderInput | Prisma.SortOrder
+  timeOut?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   student?: Prisma.StudentOrderByWithRelationInput
   section?: Prisma.SectionOrderByWithRelationInput
@@ -235,6 +262,9 @@ export type StudentAttendanceWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumAttendanceStatusFilter<"StudentAttendance"> | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFilter<"StudentAttendance"> | string
   note?: Prisma.StringNullableFilter<"StudentAttendance"> | string | null
+  timeIn?: Prisma.DateTimeNullableFilter<"StudentAttendance"> | Date | string | null
+  timeOut?: Prisma.DateTimeNullableFilter<"StudentAttendance"> | Date | string | null
+  source?: Prisma.EnumAttendanceModeFilter<"StudentAttendance"> | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFilter<"StudentAttendance"> | Date | string
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   section?: Prisma.XOR<Prisma.SectionScalarRelationFilter, Prisma.SectionWhereInput>
@@ -248,6 +278,9 @@ export type StudentAttendanceOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   takenBy?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  timeIn?: Prisma.SortOrderInput | Prisma.SortOrder
+  timeOut?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.StudentAttendanceCountOrderByAggregateInput
   _max?: Prisma.StudentAttendanceMaxOrderByAggregateInput
@@ -265,6 +298,9 @@ export type StudentAttendanceScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumAttendanceStatusWithAggregatesFilter<"StudentAttendance"> | $Enums.AttendanceStatus
   takenBy?: Prisma.StringWithAggregatesFilter<"StudentAttendance"> | string
   note?: Prisma.StringNullableWithAggregatesFilter<"StudentAttendance"> | string | null
+  timeIn?: Prisma.DateTimeNullableWithAggregatesFilter<"StudentAttendance"> | Date | string | null
+  timeOut?: Prisma.DateTimeNullableWithAggregatesFilter<"StudentAttendance"> | Date | string | null
+  source?: Prisma.EnumAttendanceModeWithAggregatesFilter<"StudentAttendance"> | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StudentAttendance"> | Date | string
 }
 
@@ -274,6 +310,9 @@ export type StudentAttendanceCreateInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutAttendancesInput
   section: Prisma.SectionCreateNestedOneWithoutAttendancesInput
@@ -287,6 +326,9 @@ export type StudentAttendanceUncheckedCreateInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
 }
 
@@ -296,6 +338,9 @@ export type StudentAttendanceUpdateInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutAttendancesNestedInput
   section?: Prisma.SectionUpdateOneRequiredWithoutAttendancesNestedInput
@@ -309,6 +354,9 @@ export type StudentAttendanceUncheckedUpdateInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -320,6 +368,9 @@ export type StudentAttendanceCreateManyInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
 }
 
@@ -329,6 +380,9 @@ export type StudentAttendanceUpdateManyMutationInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -340,6 +394,9 @@ export type StudentAttendanceUncheckedUpdateManyInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -366,6 +423,9 @@ export type StudentAttendanceCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   takenBy?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  timeIn?: Prisma.SortOrder
+  timeOut?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -377,6 +437,9 @@ export type StudentAttendanceMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   takenBy?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  timeIn?: Prisma.SortOrder
+  timeOut?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -388,6 +451,9 @@ export type StudentAttendanceMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   takenBy?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  timeIn?: Prisma.SortOrder
+  timeOut?: Prisma.SortOrder
+  source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -475,12 +541,19 @@ export type StudentAttendanceUncheckedUpdateManyWithoutStudentNestedInput = {
   deleteMany?: Prisma.StudentAttendanceScalarWhereInput | Prisma.StudentAttendanceScalarWhereInput[]
 }
 
+export type EnumAttendanceModeFieldUpdateOperationsInput = {
+  set?: $Enums.AttendanceMode
+}
+
 export type StudentAttendanceCreateWithoutSectionInput = {
   id?: string
   date: Date | string
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutAttendancesInput
 }
@@ -492,6 +565,9 @@ export type StudentAttendanceUncheckedCreateWithoutSectionInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
 }
 
@@ -532,6 +608,9 @@ export type StudentAttendanceScalarWhereInput = {
   status?: Prisma.EnumAttendanceStatusFilter<"StudentAttendance"> | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFilter<"StudentAttendance"> | string
   note?: Prisma.StringNullableFilter<"StudentAttendance"> | string | null
+  timeIn?: Prisma.DateTimeNullableFilter<"StudentAttendance"> | Date | string | null
+  timeOut?: Prisma.DateTimeNullableFilter<"StudentAttendance"> | Date | string | null
+  source?: Prisma.EnumAttendanceModeFilter<"StudentAttendance"> | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFilter<"StudentAttendance"> | Date | string
 }
 
@@ -541,6 +620,9 @@ export type StudentAttendanceCreateWithoutStudentInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
   section: Prisma.SectionCreateNestedOneWithoutAttendancesInput
 }
@@ -552,6 +634,9 @@ export type StudentAttendanceUncheckedCreateWithoutStudentInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
 }
 
@@ -588,6 +673,9 @@ export type StudentAttendanceCreateManySectionInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
 }
 
@@ -597,6 +685,9 @@ export type StudentAttendanceUpdateWithoutSectionInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutAttendancesNestedInput
 }
@@ -608,6 +699,9 @@ export type StudentAttendanceUncheckedUpdateWithoutSectionInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -618,6 +712,9 @@ export type StudentAttendanceUncheckedUpdateManyWithoutSectionInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -628,6 +725,9 @@ export type StudentAttendanceCreateManyStudentInput = {
   status: $Enums.AttendanceStatus
   takenBy: string
   note?: string | null
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  source?: $Enums.AttendanceMode
   createdAt?: Date | string
 }
 
@@ -637,6 +737,9 @@ export type StudentAttendanceUpdateWithoutStudentInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   section?: Prisma.SectionUpdateOneRequiredWithoutAttendancesNestedInput
 }
@@ -648,6 +751,9 @@ export type StudentAttendanceUncheckedUpdateWithoutStudentInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -658,6 +764,9 @@ export type StudentAttendanceUncheckedUpdateManyWithoutStudentInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   takenBy?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumAttendanceModeFieldUpdateOperationsInput | $Enums.AttendanceMode
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -671,6 +780,9 @@ export type StudentAttendanceSelect<ExtArgs extends runtime.Types.Extensions.Int
   status?: boolean
   takenBy?: boolean
   note?: boolean
+  timeIn?: boolean
+  timeOut?: boolean
+  source?: boolean
   createdAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   section?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
@@ -684,6 +796,9 @@ export type StudentAttendanceSelectCreateManyAndReturn<ExtArgs extends runtime.T
   status?: boolean
   takenBy?: boolean
   note?: boolean
+  timeIn?: boolean
+  timeOut?: boolean
+  source?: boolean
   createdAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   section?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
@@ -697,6 +812,9 @@ export type StudentAttendanceSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   status?: boolean
   takenBy?: boolean
   note?: boolean
+  timeIn?: boolean
+  timeOut?: boolean
+  source?: boolean
   createdAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   section?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
@@ -710,10 +828,13 @@ export type StudentAttendanceSelectScalar = {
   status?: boolean
   takenBy?: boolean
   note?: boolean
+  timeIn?: boolean
+  timeOut?: boolean
+  source?: boolean
   createdAt?: boolean
 }
 
-export type StudentAttendanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "sectionId" | "date" | "status" | "takenBy" | "note" | "createdAt", ExtArgs["result"]["studentAttendance"]>
+export type StudentAttendanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "sectionId" | "date" | "status" | "takenBy" | "note" | "timeIn" | "timeOut" | "source" | "createdAt", ExtArgs["result"]["studentAttendance"]>
 export type StudentAttendanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   section?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
@@ -741,6 +862,9 @@ export type $StudentAttendancePayload<ExtArgs extends runtime.Types.Extensions.I
     status: $Enums.AttendanceStatus
     takenBy: string
     note: string | null
+    timeIn: Date | null
+    timeOut: Date | null
+    source: $Enums.AttendanceMode
     createdAt: Date
   }, ExtArgs["result"]["studentAttendance"]>
   composites: {}
@@ -1174,6 +1298,9 @@ export interface StudentAttendanceFieldRefs {
   readonly status: Prisma.FieldRef<"StudentAttendance", 'AttendanceStatus'>
   readonly takenBy: Prisma.FieldRef<"StudentAttendance", 'String'>
   readonly note: Prisma.FieldRef<"StudentAttendance", 'String'>
+  readonly timeIn: Prisma.FieldRef<"StudentAttendance", 'DateTime'>
+  readonly timeOut: Prisma.FieldRef<"StudentAttendance", 'DateTime'>
+  readonly source: Prisma.FieldRef<"StudentAttendance", 'AttendanceMode'>
   readonly createdAt: Prisma.FieldRef<"StudentAttendance", 'DateTime'>
 }
     

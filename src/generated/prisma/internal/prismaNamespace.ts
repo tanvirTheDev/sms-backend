@@ -4626,7 +4626,8 @@ export const StudentIdCardScalarFieldEnum = {
   studentId: 'studentId',
   issuedAt: 'issuedAt',
   expiresAt: 'expiresAt',
-  cardUrl: 'cardUrl'
+  cardUrl: 'cardUrl',
+  qrVersion: 'qrVersion'
 } as const
 
 export type StudentIdCardScalarFieldEnum = (typeof StudentIdCardScalarFieldEnum)[keyof typeof StudentIdCardScalarFieldEnum]
@@ -4675,6 +4676,9 @@ export const StudentAttendanceScalarFieldEnum = {
   status: 'status',
   takenBy: 'takenBy',
   note: 'note',
+  timeIn: 'timeIn',
+  timeOut: 'timeOut',
+  source: 'source',
   createdAt: 'createdAt'
 } as const
 
@@ -5406,6 +5410,20 @@ export type ListEnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
+ * Reference to a field of type 'AttendanceMode'
+ */
+export type EnumAttendanceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMode'>
+    
+
+
+/**
+ * Reference to a field of type 'AttendanceMode[]'
+ */
+export type ListEnumAttendanceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMode[]'>
+    
+
+
+/**
  * Reference to a field of type 'InstitutionType'
  */
 export type EnumInstitutionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionType'>
@@ -5556,20 +5574,6 @@ export type EnumWeekStartFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'WeekStart[]'
  */
 export type ListEnumWeekStartFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WeekStart[]'>
-    
-
-
-/**
- * Reference to a field of type 'AttendanceMode'
- */
-export type EnumAttendanceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMode'>
-    
-
-
-/**
- * Reference to a field of type 'AttendanceMode[]'
- */
-export type ListEnumAttendanceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMode[]'>
     
 
 

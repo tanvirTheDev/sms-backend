@@ -701,7 +701,8 @@ export const StudentIdCardScalarFieldEnum = {
   studentId: 'studentId',
   issuedAt: 'issuedAt',
   expiresAt: 'expiresAt',
-  cardUrl: 'cardUrl'
+  cardUrl: 'cardUrl',
+  qrVersion: 'qrVersion'
 } as const
 
 export type StudentIdCardScalarFieldEnum = (typeof StudentIdCardScalarFieldEnum)[keyof typeof StudentIdCardScalarFieldEnum]
@@ -750,6 +751,9 @@ export const StudentAttendanceScalarFieldEnum = {
   status: 'status',
   takenBy: 'takenBy',
   note: 'note',
+  timeIn: 'timeIn',
+  timeOut: 'timeOut',
+  source: 'source',
   createdAt: 'createdAt'
 } as const
 

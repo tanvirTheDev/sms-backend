@@ -42,6 +42,13 @@ export const bulkStudentAttendanceSchema = z.object({
     }),
 });
 
+export const scanQrSchema = z.object({
+    params: schoolIdParams,
+    body: z.object({
+        payload: z.string().min(16).max(256),
+    }),
+});
+
 export const monthlyAttendanceReportSchema = z.object({
     params: schoolIdParams,
     query: z.object({

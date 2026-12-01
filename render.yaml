@@ -32,6 +32,8 @@ services:
         sync: false
       - key: SSLCZ_IS_LIVE
         value: "false"
+      - key: QR_SIGNING_SECRET
+        sync: false
       - key: MRAM_API_KEY
         sync: false
       - key: MRAM_SENDER_ID

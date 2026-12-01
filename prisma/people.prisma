@@ -240,6 +240,8 @@ model StudentIdCard {
   issuedAt  DateTime  @default(now())
   expiresAt DateTime?
   cardUrl   String?
+  // Bumped on card regeneration — invalidates previously printed QR codes
+  qrVersion Int       @default(1)
 
   student Student @relation(fields: [studentId], references: [id])
 }
@@ -292,6 +294,10 @@ model StudentAttendance {
   status    AttendanceStatus
   takenBy   String
   note      String?
+  // QR punch timestamps — first scan of the day sets timeIn, second sets timeOut
+  timeIn    DateTime?
+  timeOut   DateTime?
+  source    AttendanceMode   @default(MANUAL)
   createdAt DateTime         @default(now())
 
   student Student @relation(fields: [studentId], references: [id])

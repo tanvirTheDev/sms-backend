@@ -1222,10 +1222,6 @@ export type EnumWeekStartFieldUpdateOperationsInput = {
   set?: $Enums.WeekStart
 }
 
-export type EnumAttendanceModeFieldUpdateOperationsInput = {
-  set?: $Enums.AttendanceMode
-}
-
 export type EnumStudentIdFormatFieldUpdateOperationsInput = {
   set?: $Enums.StudentIdFormat
 }

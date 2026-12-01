@@ -5,6 +5,7 @@ import {
     bulkStudentAttendance,
     listStudentAttendance,
     monthlyAttendanceReport,
+    scanQrAttendance,
 } from "./controllers";
 // ══════════════════════════════════════════════════════════════
 // STUDENT ATTENDANCE  /schools/:schoolId/student-attendance
@@ -30,6 +31,20 @@ router
         authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "TEACHER"),
         bulkStudentAttendance,
     );
+
+router.post(
+    "/scan",
+    authenticate,
+    authorize(
+        "SUPER_ADMIN",
+        "SCHOOL_ADMIN",
+        "PRINCIPAL",
+        "TEACHER",
+        "OFFICE_STAFF",
+        "STUDENT",
+    ),
+    scanQrAttendance,
+);
 
 router.get(
     "/monthly-report",
