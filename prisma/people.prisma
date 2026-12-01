@@ -1,4 +1,5 @@
 model User {
+  @@schema("sms")
   id           String   @id @default(cuid())
   schoolId     String?
   phone        String?  @unique
@@ -31,9 +32,11 @@ enum OtpPurpose {
   PASSWORD_RESET // forgot password flow
   LOGIN // OTP-based login (no password)
   EMAIL_VERIFICATION // verify email when added/changed
+	@@schema("sms")
 }
 
 model OtpToken {
+  @@schema("sms")
   id        String     @id @default(cuid())
   userId    String?
   phone     String?
@@ -53,6 +56,7 @@ model OtpToken {
 }
 
 model RefreshToken {
+  @@schema("sms")
   id        String   @id @default(cuid())
   userId    String
   token     String   @unique
@@ -63,6 +67,7 @@ model RefreshToken {
 }
 
 model Staff {
+  @@schema("sms")
   id          String         @id @default(cuid())
   schoolId    String
   userId      String         @unique
@@ -105,6 +110,7 @@ model Staff {
 }
 
 model ServiceBookEntry {
+  @@schema("sms")
   id          String               @id @default(cuid())
   staffId     String
   type        ServiceBookEntryType
@@ -118,6 +124,7 @@ model ServiceBookEntry {
 }
 
 model StaffAttendance {
+  @@schema("sms")
   id        String           @id @default(cuid())
   staffId   String
   date      DateTime         @db.Date
@@ -132,6 +139,7 @@ model StaffAttendance {
 }
 
 model LeaveApplication {
+  @@schema("sms")
   id         String      @id @default(cuid())
   staffId    String
   type       LeaveType
@@ -150,6 +158,7 @@ model LeaveApplication {
 }
 
 model Student {
+  @@schema("sms")
   id             String       @id @default(cuid())
   schoolId       String
   userId         String
@@ -197,6 +206,7 @@ model Student {
 }
 
 model StudentGuardian {
+  @@schema("sms")
   id            String           @id @default(cuid())
   studentId     String
   relation      GuardianRelation // consider making this an enum
@@ -214,6 +224,7 @@ model StudentGuardian {
 }
 
 model Parent {
+  @@schema("sms")
   id         String @id @default(cuid())
   userId     String @unique
   guardianId String @unique
@@ -223,6 +234,7 @@ model Parent {
 }
 
 model StudentIdCard {
+  @@schema("sms")
   id        String    @id @default(cuid())
   studentId String    @unique
   issuedAt  DateTime  @default(now())
@@ -233,6 +245,7 @@ model StudentIdCard {
 }
 
 model TransferCertificate {
+  @@schema("sms")
   id                  String         @id @default(cuid())
   studentId           String         @unique
   issuedDate          DateTime       @default(now())
@@ -251,6 +264,7 @@ model TransferCertificate {
 }
 
 model PromotionRecord {
+  @@schema("sms")
   id             String          @id @default(cuid())
   studentId      String
   academicYearId String
@@ -270,6 +284,7 @@ model PromotionRecord {
 }
 
 model StudentAttendance {
+  @@schema("sms")
   id        String           @id @default(cuid())
   studentId String
   sectionId String

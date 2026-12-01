@@ -5,11 +5,13 @@ enum GalleryAlbumType {
   ACHIEVEMENT
   INFRASTRUCTURE
   GENERAL
+	@@schema("sms")
 }
 
 // ─── MODELS ────────────────────────────────────────────────────
 
 model School {
+  @@schema("sms")
   id               String              @id @default(cuid())
   name             String
   nameBn           String? // বাংলা নাম
@@ -65,6 +67,7 @@ model School {
 }
 
 model Campus {
+  @@schema("sms")
   id        String   @id @default(cuid())
   schoolId  String
   name      String
@@ -80,6 +83,7 @@ model Campus {
 }
 
 model SchoolWing {
+  @@schema("sms")
   id        String   @id @default(cuid())
   schoolId  String
   campusId  String?
@@ -98,6 +102,7 @@ model SchoolWing {
 }
 
 model AcademicYear {
+  @@schema("sms")
   id            String        @id @default(cuid())
   schoolId      String
   name          String // e.g. "2025"
@@ -124,6 +129,7 @@ model AcademicYear {
 }
 
 model SchoolCalendar {
+  @@schema("sms")
   id        String          @id @default(cuid())
   schoolId  String
   date      DateTime
@@ -137,6 +143,7 @@ model SchoolCalendar {
 }
 
 model GalleryAlbum {
+  @@schema("sms")
   id             String           @id @default(cuid())
   schoolId       String
   academicYearId String?
@@ -157,6 +164,7 @@ model GalleryAlbum {
 }
 
 model GalleryPhoto {
+  @@schema("sms")
   id         String   @id @default(cuid())
   albumId    String
   url        String

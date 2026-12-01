@@ -4,23 +4,27 @@ enum WeekStart {
   SUNDAY // BD default — working week Sat–Thu
   SATURDAY
   MONDAY
+	@@schema("sms")
 }
 
 enum AttendanceMode {
   MANUAL
   QR_CODE
   BIOMETRIC
+	@@schema("sms")
 }
 
 enum ReceiptNumberFormat {
   SEQUENTIAL
   YEAR_SEQUENTIAL // 2025-000001
   YEAR_MONTH_SEQ // 2025-06-0001
+	@@schema("sms")
 }
 
 enum ResultPublishMode {
   MANUAL
   AUTOMATIC
+	@@schema("sms")
 }
 
 enum StudentIdFormat {
@@ -31,6 +35,7 @@ enum StudentIdFormat {
   PREFIX_SEQ
   SEQ_ONLY
   CUSTOM // school provides studentId directly — used only for bulk-import/legacy migration tools, never for the normal enrollment endpoint
+	@@schema("sms")
 }
 
 // ─── SCHOOL SETTINGS ───────────────────────────────────────────
@@ -38,6 +43,7 @@ enum StudentIdFormat {
 // no secrets, no counters, no infra config.
 
 model SchoolSettings {
+  @@schema("sms")
   id       String @id @default(cuid())
   schoolId String @unique
 
@@ -108,6 +114,7 @@ model SchoolSettings {
 // changes at runtime. Security/JWT config stays in .env.
 
 model SystemSettings {
+  @@schema("sms")
   id String @id @default("SYSTEM")
 
   // ── Trial / Onboarding ────────────────────────────────────────
@@ -159,6 +166,7 @@ model SystemSettings {
 // the settings row on every fee collection or student enrolment.
 
 model SchoolCounter {
+  @@schema("sms")
   id          String      @id @default(cuid())
   schoolId    String
   counterType CounterType
@@ -174,4 +182,5 @@ model SchoolCounter {
 enum CounterType {
   RECEIPT_NUMBER
   STUDENT_ID
+	@@schema("sms")
 }

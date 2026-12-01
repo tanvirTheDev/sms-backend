@@ -1,4 +1,5 @@
 model Class {
+  @@schema("sms")
   id             String   @id @default(cuid())
   schoolWingId   String
   academicYearId String
@@ -19,6 +20,7 @@ model Class {
 }
 
 model Section {
+  @@schema("sms")
   id        String   @id @default(cuid())
   classId   String
   name      String
@@ -36,6 +38,7 @@ model Section {
 }
 
 model Subject {
+  @@schema("sms")
   id                 String       @id @default(cuid())
   schoolId           String
   name               String
@@ -61,6 +64,7 @@ model Subject {
 }
 
 model ClassSubject {
+  @@schema("sms")
   id        String  @id @default(cuid())
   classId   String
   subjectId String
@@ -74,6 +78,7 @@ model ClassSubject {
 }
 
 model Routine {
+  @@schema("sms")
   id        String  @id @default(cuid())
   classId   String
   sectionId String?
@@ -94,6 +99,7 @@ model Routine {
 }
 
 model ExamSchedule {
+  @@schema("sms")
   id                String    @id @default(cuid())
   schoolId          String
   academicYearId    String
@@ -114,6 +120,7 @@ model ExamSchedule {
 }
 
 model ExamResult {
+  @@schema("sms")
   id                String   @id @default(cuid())
   examScheduleId    String
   studentId         String
@@ -139,6 +146,7 @@ model ExamResult {
 }
 
 model BoardExamConfig {
+  @@schema("sms")
   id        String        @id @default(cuid())
   schoolId  String
   type      BoardExamType
@@ -151,6 +159,7 @@ model BoardExamConfig {
 }
 
 model BoardExamEntry {
+  @@schema("sms")
   id             String        @id @default(cuid())
   studentId      String
   academicYearId String

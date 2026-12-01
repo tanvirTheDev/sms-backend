@@ -4867,6 +4867,7 @@ export const SystemSettingsScalarFieldEnum = {
   maintenanceMessage: 'maintenanceMessage',
   maintenanceAllowAdmin: 'maintenanceAllowAdmin',
   platformName: 'platformName',
+  platformLogoUrl: 'platformLogoUrl',
   platformUrl: 'platformUrl',
   supportEmail: 'supportEmail',
   supportPhone: 'supportPhone',

@@ -5,6 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["sms"]
 }
 
 // ─── INSTITUTION ───────────────────────────────────────────────
@@ -14,6 +15,7 @@ enum InstitutionType {
   COLLEGE
   SCHOOL_AND_COLLEGE
   TECHNICAL
+	@@schema("sms")
 }
 
 enum InstitutionLevel {
@@ -22,6 +24,7 @@ enum InstitutionLevel {
   SECONDARY // Class 6–10
   HIGHER_SECONDARY // Class 11–12
   COMBINED
+	@@schema("sms")
 }
 
 enum Wing {
@@ -31,6 +34,7 @@ enum Wing {
   HIGHER_SECONDARY
   MADRASA
   VOCATIONAL
+	@@schema("sms")
 }
 
 enum CalendarDayType {
@@ -39,6 +43,7 @@ enum CalendarDayType {
   EVENT
   WEEKEND
   CLOSURE // Unexpected closure (hartal, flood, etc.)
+	@@schema("sms")
 }
 
 enum ManagementType {
@@ -48,18 +53,21 @@ enum ManagementType {
   NON_MPO
   PRIVATE
   AUTONOMOUS
+	@@schema("sms")
 }
 
 enum MediumOfInstruction {
   BANGLA
   ENGLISH
   BOTH
+	@@schema("sms")
 }
 
 enum InstitutionGender {
   BOYS
   GIRLS
   CO_ED
+	@@schema("sms")
 }
 
 enum LocationType {
@@ -68,6 +76,7 @@ enum LocationType {
   UPAZILA_SADAR
   UNION
   RURAL
+	@@schema("sms")
 }
 
 enum BoardAffiliation {
@@ -82,6 +91,7 @@ enum BoardAffiliation {
   MADRASA // Bangladesh Madrasa Education Board
   TECHNICAL // Bangladesh Technical Education Board
   PRIMARY // DPE – Directorate of Primary Education
+	@@schema("sms")
 }
 
 // ─── WING / SHIFT ──────────────────────────────────────────────
@@ -90,6 +100,7 @@ enum Shift {
   MORNING
   DAY
   EVENING
+	@@schema("sms")
 }
 
 // ─── ACADEMIC ──────────────────────────────────────────────────
@@ -103,12 +114,14 @@ enum SubjectGroup {
   ALIM_SCIENCE
   ALIM_GENERAL
   NONE
+	@@schema("sms")
 }
 
 enum GradingSystem {
   GPA_5 // Secondary & above (A+ = 5.00) — SSC, HSC
   GPA_4 // Primary level (A+ = 4.00) — Class 1–5 pre-2023
   COMPETENCY // 2023+ reform — no marks/GPA, skill-based
+	@@schema("sms")
 }
 
 enum ExamType {
@@ -117,6 +130,7 @@ enum ExamType {
   HALF_YEARLY // অর্ধ-বার্ষিক —
   ANNUAL // বার্ষিক পরীক্ষা
   TEST // Pre-board / Trial (class 9–10, 11–12)
+	@@schema("sms")
 }
 
 enum BoardExamType {
@@ -130,6 +144,7 @@ enum BoardExamType {
   HSC_BM // HSC Business Management
   HSC_VOC // HSC Vocational (separate from BM)
   ALIM // Madrasa HSC equivalent
+	@@schema("sms")
 }
 
 // ─── PEOPLE ────────────────────────────────────────────────────
@@ -137,6 +152,7 @@ enum Gender {
   MALE
   FEMALE
   OTHER
+	@@schema("sms")
 }
 
 enum Religion {
@@ -145,6 +161,7 @@ enum Religion {
   CHRISTIANITY
   BUDDHISM
   OTHER
+	@@schema("sms")
 }
 
 enum BloodGroup {
@@ -156,6 +173,7 @@ enum BloodGroup {
   AB_NEGATIVE
   O_POSITIVE
   O_NEGATIVE
+	@@schema("sms")
 }
 
 // ─── STAFF ─────────────────────────────────────────────────────
@@ -179,6 +197,7 @@ enum StaffRole {
   OFFICE_ASSISTANT
   PEON
   GUARD
+	@@schema("sms")
 }
 
 enum ServiceBookEntryType {
@@ -193,6 +212,7 @@ enum ServiceBookEntryType {
   SUSPENSION
   RETIREMENT
   OTHER
+	@@schema("sms")
 }
 
 enum UserRole {
@@ -206,6 +226,7 @@ enum UserRole {
   PARENT
   GUARDIAN
   STUDENT
+	@@schema("sms")
 }
 
 // ─── ATTENDANCE ────────────────────────────────────────────────
@@ -214,6 +235,7 @@ enum AttendanceStatus {
   ABSENT
   LATE
   LEAVE
+	@@schema("sms")
 }
 
 // ─── FEES & PAYMENT ────────────────────────────────────────────
@@ -231,6 +253,7 @@ enum FeeType {
   CAUTION_MONEY // Refundable deposit
   FINE
   OTHER
+	@@schema("sms")
 }
 
 enum PaymentMethod {
@@ -242,6 +265,7 @@ enum PaymentMethod {
   BANK
   CHEQUE
   MFS
+	@@schema("sms")
 }
 
 enum PaymentStatus {
@@ -249,6 +273,7 @@ enum PaymentStatus {
   UNPAID
   PARTIAL
   WAIVED
+	@@schema("sms")
 }
 
 // ─── LEAVE ─────────────────────────────────────────────────────
@@ -257,6 +282,7 @@ enum LeaveStatus {
   APPROVED
   REJECTED
   CANCELLED
+	@@schema("sms")
 }
 
 enum LeaveType {
@@ -268,6 +294,7 @@ enum LeaveType {
   HAJJ // Common leave type in BD govt service
   EXTRAORDINARY
   OTHER
+	@@schema("sms")
 }
 
 // ─── LIBRARY ───────────────────────────────────────────────────
@@ -278,6 +305,7 @@ enum BookStatus {
   LOST
   DAMAGED
   WITHDRAWN
+	@@schema("sms")
 }
 
 // ─── NOTICE & COMMUNICATION ────────────────────────────────────
@@ -288,6 +316,7 @@ enum NoticeTarget {
   SECTION
   STAFF
   PARENTS
+	@@schema("sms")
 }
 
 enum SmsType {
@@ -298,12 +327,14 @@ enum SmsType {
   NOTICE
   EXAM_SCHEDULE
   GENERAL
+	@@schema("sms")
 }
 
 enum SmsStatus {
   PENDING
   SENT
   FAILED
+	@@schema("sms")
 }
 
 // ─── STUDENT ───────────────────────────────────────────────────
@@ -313,6 +344,7 @@ enum PromotionStatus {
   DROPPED
   TRANSFERRED
   DETAINED
+	@@schema("sms")
 }
 
 // Add this enum
@@ -326,12 +358,14 @@ enum GuardianRelation {
   ELDER_SIBLING
   LOCAL_GUARDIAN
   OTHER
+	@@schema("sms")
 }
 
 enum TransferStatus {
   ISSUED
   RECEIVED
   CANCELLED
+	@@schema("sms")
 }
 
 // ─── SUBSCRIPTION ──────────────────────────────────────────────
@@ -340,6 +374,7 @@ enum SubscriptionPlan {
   BASIC
   STANDARD
   PREMIUM
+	@@schema("sms")
 }
 
 enum SubscriptionStatus {
@@ -347,4 +382,5 @@ enum SubscriptionStatus {
   EXPIRED
   SUSPENDED
   CANCELLED
+	@@schema("sms")
 }

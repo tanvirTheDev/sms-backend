@@ -1,4 +1,5 @@
 model Notice {
+  @@schema("sms")
   id          String       @id @default(cuid())
   schoolId    String
   title       String
@@ -18,6 +19,7 @@ model Notice {
 }
 
 model Circular {
+  @@schema("sms")
   id          String    @id @default(cuid())
   schoolId    String
   circularNo  String? // e.g. "শাবি/২০২৫/১২৩" — formal reference number
@@ -33,6 +35,7 @@ model Circular {
 }
 
 model SmsLog {
+  @@schema("sms")
   id        String    @id @default(cuid())
   schoolId  String
   phone     String
@@ -52,6 +55,7 @@ model SmsLog {
 }
 
 model Subscription {
+  @@schema("sms")
   id             String             @id @default(cuid())
   schoolId       String             @unique
   plan           SubscriptionPlan   @default(TRIAL)
@@ -71,6 +75,7 @@ model Subscription {
 }
 
 model BillingRecord {
+  @@schema("sms")
   id             String           @id @default(cuid())
   subscriptionId String
   amount         Decimal          @db.Decimal(10, 2)

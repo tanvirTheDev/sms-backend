@@ -70,6 +70,7 @@ export type SystemSettingsMinAggregateOutputType = {
   maintenanceMessage: string | null
   maintenanceAllowAdmin: boolean | null
   platformName: string | null
+  platformLogoUrl: string | null
   platformUrl: string | null
   supportEmail: string | null
   supportPhone: string | null
@@ -96,6 +97,7 @@ export type SystemSettingsMaxAggregateOutputType = {
   maintenanceMessage: string | null
   maintenanceAllowAdmin: boolean | null
   platformName: string | null
+  platformLogoUrl: string | null
   platformUrl: string | null
   supportEmail: string | null
   supportPhone: string | null
@@ -123,6 +125,7 @@ export type SystemSettingsCountAggregateOutputType = {
   maintenanceMessage: number
   maintenanceAllowAdmin: number
   platformName: number
+  platformLogoUrl: number
   platformUrl: number
   supportEmail: number
   supportPhone: number
@@ -175,6 +178,7 @@ export type SystemSettingsMinAggregateInputType = {
   maintenanceMessage?: true
   maintenanceAllowAdmin?: true
   platformName?: true
+  platformLogoUrl?: true
   platformUrl?: true
   supportEmail?: true
   supportPhone?: true
@@ -201,6 +205,7 @@ export type SystemSettingsMaxAggregateInputType = {
   maintenanceMessage?: true
   maintenanceAllowAdmin?: true
   platformName?: true
+  platformLogoUrl?: true
   platformUrl?: true
   supportEmail?: true
   supportPhone?: true
@@ -228,6 +233,7 @@ export type SystemSettingsCountAggregateInputType = {
   maintenanceMessage?: true
   maintenanceAllowAdmin?: true
   platformName?: true
+  platformLogoUrl?: true
   platformUrl?: true
   supportEmail?: true
   supportPhone?: true
@@ -342,6 +348,7 @@ export type SystemSettingsGroupByOutputType = {
   maintenanceMessage: string | null
   maintenanceAllowAdmin: boolean
   platformName: string
+  platformLogoUrl: string | null
   platformUrl: string
   supportEmail: string
   supportPhone: string | null
@@ -392,6 +399,7 @@ export type SystemSettingsWhereInput = {
   maintenanceMessage?: Prisma.StringNullableFilter<"SystemSettings"> | string | null
   maintenanceAllowAdmin?: Prisma.BoolFilter<"SystemSettings"> | boolean
   platformName?: Prisma.StringFilter<"SystemSettings"> | string
+  platformLogoUrl?: Prisma.StringNullableFilter<"SystemSettings"> | string | null
   platformUrl?: Prisma.StringFilter<"SystemSettings"> | string
   supportEmail?: Prisma.StringFilter<"SystemSettings"> | string
   supportPhone?: Prisma.StringNullableFilter<"SystemSettings"> | string | null
@@ -419,6 +427,7 @@ export type SystemSettingsOrderByWithRelationInput = {
   maintenanceMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   maintenanceAllowAdmin?: Prisma.SortOrder
   platformName?: Prisma.SortOrder
+  platformLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   platformUrl?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
   supportPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -449,6 +458,7 @@ export type SystemSettingsWhereUniqueInput = Prisma.AtLeast<{
   maintenanceMessage?: Prisma.StringNullableFilter<"SystemSettings"> | string | null
   maintenanceAllowAdmin?: Prisma.BoolFilter<"SystemSettings"> | boolean
   platformName?: Prisma.StringFilter<"SystemSettings"> | string
+  platformLogoUrl?: Prisma.StringNullableFilter<"SystemSettings"> | string | null
   platformUrl?: Prisma.StringFilter<"SystemSettings"> | string
   supportEmail?: Prisma.StringFilter<"SystemSettings"> | string
   supportPhone?: Prisma.StringNullableFilter<"SystemSettings"> | string | null
@@ -476,6 +486,7 @@ export type SystemSettingsOrderByWithAggregationInput = {
   maintenanceMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   maintenanceAllowAdmin?: Prisma.SortOrder
   platformName?: Prisma.SortOrder
+  platformLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   platformUrl?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
   supportPhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -511,6 +522,7 @@ export type SystemSettingsScalarWhereWithAggregatesInput = {
   maintenanceMessage?: Prisma.StringNullableWithAggregatesFilter<"SystemSettings"> | string | null
   maintenanceAllowAdmin?: Prisma.BoolWithAggregatesFilter<"SystemSettings"> | boolean
   platformName?: Prisma.StringWithAggregatesFilter<"SystemSettings"> | string
+  platformLogoUrl?: Prisma.StringNullableWithAggregatesFilter<"SystemSettings"> | string | null
   platformUrl?: Prisma.StringWithAggregatesFilter<"SystemSettings"> | string
   supportEmail?: Prisma.StringWithAggregatesFilter<"SystemSettings"> | string
   supportPhone?: Prisma.StringNullableWithAggregatesFilter<"SystemSettings"> | string | null
@@ -538,6 +550,7 @@ export type SystemSettingsCreateInput = {
   maintenanceMessage?: string | null
   maintenanceAllowAdmin?: boolean
   platformName?: string
+  platformLogoUrl?: string | null
   platformUrl?: string
   supportEmail?: string
   supportPhone?: string | null
@@ -565,6 +578,7 @@ export type SystemSettingsUncheckedCreateInput = {
   maintenanceMessage?: string | null
   maintenanceAllowAdmin?: boolean
   platformName?: string
+  platformLogoUrl?: string | null
   platformUrl?: string
   supportEmail?: string
   supportPhone?: string | null
@@ -592,6 +606,7 @@ export type SystemSettingsUpdateInput = {
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceAllowAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   platformName?: Prisma.StringFieldUpdateOperationsInput | string
+  platformLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformUrl?: Prisma.StringFieldUpdateOperationsInput | string
   supportEmail?: Prisma.StringFieldUpdateOperationsInput | string
   supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -619,6 +634,7 @@ export type SystemSettingsUncheckedUpdateInput = {
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceAllowAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   platformName?: Prisma.StringFieldUpdateOperationsInput | string
+  platformLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformUrl?: Prisma.StringFieldUpdateOperationsInput | string
   supportEmail?: Prisma.StringFieldUpdateOperationsInput | string
   supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -646,6 +662,7 @@ export type SystemSettingsCreateManyInput = {
   maintenanceMessage?: string | null
   maintenanceAllowAdmin?: boolean
   platformName?: string
+  platformLogoUrl?: string | null
   platformUrl?: string
   supportEmail?: string
   supportPhone?: string | null
@@ -673,6 +690,7 @@ export type SystemSettingsUpdateManyMutationInput = {
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceAllowAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   platformName?: Prisma.StringFieldUpdateOperationsInput | string
+  platformLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformUrl?: Prisma.StringFieldUpdateOperationsInput | string
   supportEmail?: Prisma.StringFieldUpdateOperationsInput | string
   supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -700,6 +718,7 @@ export type SystemSettingsUncheckedUpdateManyInput = {
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceAllowAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   platformName?: Prisma.StringFieldUpdateOperationsInput | string
+  platformLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformUrl?: Prisma.StringFieldUpdateOperationsInput | string
   supportEmail?: Prisma.StringFieldUpdateOperationsInput | string
   supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -727,6 +746,7 @@ export type SystemSettingsCountOrderByAggregateInput = {
   maintenanceMessage?: Prisma.SortOrder
   maintenanceAllowAdmin?: Prisma.SortOrder
   platformName?: Prisma.SortOrder
+  platformLogoUrl?: Prisma.SortOrder
   platformUrl?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
   supportPhone?: Prisma.SortOrder
@@ -765,6 +785,7 @@ export type SystemSettingsMaxOrderByAggregateInput = {
   maintenanceMessage?: Prisma.SortOrder
   maintenanceAllowAdmin?: Prisma.SortOrder
   platformName?: Prisma.SortOrder
+  platformLogoUrl?: Prisma.SortOrder
   platformUrl?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
   supportPhone?: Prisma.SortOrder
@@ -791,6 +812,7 @@ export type SystemSettingsMinOrderByAggregateInput = {
   maintenanceMessage?: Prisma.SortOrder
   maintenanceAllowAdmin?: Prisma.SortOrder
   platformName?: Prisma.SortOrder
+  platformLogoUrl?: Prisma.SortOrder
   platformUrl?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
   supportPhone?: Prisma.SortOrder
@@ -841,6 +863,7 @@ export type SystemSettingsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   maintenanceMessage?: boolean
   maintenanceAllowAdmin?: boolean
   platformName?: boolean
+  platformLogoUrl?: boolean
   platformUrl?: boolean
   supportEmail?: boolean
   supportPhone?: boolean
@@ -868,6 +891,7 @@ export type SystemSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   maintenanceMessage?: boolean
   maintenanceAllowAdmin?: boolean
   platformName?: boolean
+  platformLogoUrl?: boolean
   platformUrl?: boolean
   supportEmail?: boolean
   supportPhone?: boolean
@@ -895,6 +919,7 @@ export type SystemSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   maintenanceMessage?: boolean
   maintenanceAllowAdmin?: boolean
   platformName?: boolean
+  platformLogoUrl?: boolean
   platformUrl?: boolean
   supportEmail?: boolean
   supportPhone?: boolean
@@ -922,13 +947,14 @@ export type SystemSettingsSelectScalar = {
   maintenanceMessage?: boolean
   maintenanceAllowAdmin?: boolean
   platformName?: boolean
+  platformLogoUrl?: boolean
   platformUrl?: boolean
   supportEmail?: boolean
   supportPhone?: boolean
   updatedAt?: boolean
 }
 
-export type SystemSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trialDays" | "trialSmsQuota" | "autoExpireTrials" | "basicPlanMonthlyPrice" | "standardPlanMonthlyPrice" | "premiumPlanMonthlyPrice" | "basicPlanSmsQuota" | "standardPlanSmsQuota" | "premiumPlanSmsQuota" | "platformSmsProvider" | "platformSmsSenderId" | "maxUploadSizeMb" | "allowedFileTypes" | "storageProvider" | "cdnBaseUrl" | "maintenanceMode" | "maintenanceMessage" | "maintenanceAllowAdmin" | "platformName" | "platformUrl" | "supportEmail" | "supportPhone" | "updatedAt", ExtArgs["result"]["systemSettings"]>
+export type SystemSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trialDays" | "trialSmsQuota" | "autoExpireTrials" | "basicPlanMonthlyPrice" | "standardPlanMonthlyPrice" | "premiumPlanMonthlyPrice" | "basicPlanSmsQuota" | "standardPlanSmsQuota" | "premiumPlanSmsQuota" | "platformSmsProvider" | "platformSmsSenderId" | "maxUploadSizeMb" | "allowedFileTypes" | "storageProvider" | "cdnBaseUrl" | "maintenanceMode" | "maintenanceMessage" | "maintenanceAllowAdmin" | "platformName" | "platformLogoUrl" | "platformUrl" | "supportEmail" | "supportPhone" | "updatedAt", ExtArgs["result"]["systemSettings"]>
 
 export type $SystemSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SystemSettings"
@@ -954,6 +980,7 @@ export type $SystemSettingsPayload<ExtArgs extends runtime.Types.Extensions.Inte
     maintenanceMessage: string | null
     maintenanceAllowAdmin: boolean
     platformName: string
+    platformLogoUrl: string | null
     platformUrl: string
     supportEmail: string
     supportPhone: string | null
@@ -1401,6 +1428,7 @@ export interface SystemSettingsFieldRefs {
   readonly maintenanceMessage: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly maintenanceAllowAdmin: Prisma.FieldRef<"SystemSettings", 'Boolean'>
   readonly platformName: Prisma.FieldRef<"SystemSettings", 'String'>
+  readonly platformLogoUrl: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly platformUrl: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly supportEmail: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly supportPhone: Prisma.FieldRef<"SystemSettings", 'String'>
