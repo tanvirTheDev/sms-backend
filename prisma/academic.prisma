@@ -48,6 +48,7 @@ model Subject {
   subjectGroup       SubjectGroup @default(NONE)
   isOptional         Boolean      @default(false)
   isCompulsory       Boolean      @default(false) // আবশ্যিক বিষয় — e.g. Bangla, English, Religion
+  isFourthSubject    Boolean      @default(false) // BD 4th/additional subject — GPA counts only if passed, never in "GPA without additional"
   theoryMarks        Int? // theory portion
   practicalMarks     Int? // practical portion — science subjects in BD have separate practical
   fullMarks          Int          @default(100)

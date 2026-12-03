@@ -52,6 +52,7 @@ export type SubjectMinAggregateOutputType = {
   subjectGroup: $Enums.SubjectGroup | null
   isOptional: boolean | null
   isCompulsory: boolean | null
+  isFourthSubject: boolean | null
   theoryMarks: number | null
   practicalMarks: number | null
   fullMarks: number | null
@@ -70,6 +71,7 @@ export type SubjectMaxAggregateOutputType = {
   subjectGroup: $Enums.SubjectGroup | null
   isOptional: boolean | null
   isCompulsory: boolean | null
+  isFourthSubject: boolean | null
   theoryMarks: number | null
   practicalMarks: number | null
   fullMarks: number | null
@@ -88,6 +90,7 @@ export type SubjectCountAggregateOutputType = {
   subjectGroup: number
   isOptional: number
   isCompulsory: number
+  isFourthSubject: number
   theoryMarks: number
   practicalMarks: number
   fullMarks: number
@@ -124,6 +127,7 @@ export type SubjectMinAggregateInputType = {
   subjectGroup?: true
   isOptional?: true
   isCompulsory?: true
+  isFourthSubject?: true
   theoryMarks?: true
   practicalMarks?: true
   fullMarks?: true
@@ -142,6 +146,7 @@ export type SubjectMaxAggregateInputType = {
   subjectGroup?: true
   isOptional?: true
   isCompulsory?: true
+  isFourthSubject?: true
   theoryMarks?: true
   practicalMarks?: true
   fullMarks?: true
@@ -160,6 +165,7 @@ export type SubjectCountAggregateInputType = {
   subjectGroup?: true
   isOptional?: true
   isCompulsory?: true
+  isFourthSubject?: true
   theoryMarks?: true
   practicalMarks?: true
   fullMarks?: true
@@ -265,6 +271,7 @@ export type SubjectGroupByOutputType = {
   subjectGroup: $Enums.SubjectGroup
   isOptional: boolean
   isCompulsory: boolean
+  isFourthSubject: boolean
   theoryMarks: number | null
   practicalMarks: number | null
   fullMarks: number
@@ -306,6 +313,7 @@ export type SubjectWhereInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFilter<"Subject"> | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFilter<"Subject"> | boolean
   isCompulsory?: Prisma.BoolFilter<"Subject"> | boolean
+  isFourthSubject?: Prisma.BoolFilter<"Subject"> | boolean
   theoryMarks?: Prisma.IntNullableFilter<"Subject"> | number | null
   practicalMarks?: Prisma.IntNullableFilter<"Subject"> | number | null
   fullMarks?: Prisma.IntFilter<"Subject"> | number
@@ -328,6 +336,7 @@ export type SubjectOrderByWithRelationInput = {
   subjectGroup?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   isCompulsory?: Prisma.SortOrder
+  isFourthSubject?: Prisma.SortOrder
   theoryMarks?: Prisma.SortOrderInput | Prisma.SortOrder
   practicalMarks?: Prisma.SortOrderInput | Prisma.SortOrder
   fullMarks?: Prisma.SortOrder
@@ -354,6 +363,7 @@ export type SubjectWhereUniqueInput = Prisma.AtLeast<{
   subjectGroup?: Prisma.EnumSubjectGroupFilter<"Subject"> | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFilter<"Subject"> | boolean
   isCompulsory?: Prisma.BoolFilter<"Subject"> | boolean
+  isFourthSubject?: Prisma.BoolFilter<"Subject"> | boolean
   theoryMarks?: Prisma.IntNullableFilter<"Subject"> | number | null
   practicalMarks?: Prisma.IntNullableFilter<"Subject"> | number | null
   fullMarks?: Prisma.IntFilter<"Subject"> | number
@@ -376,6 +386,7 @@ export type SubjectOrderByWithAggregationInput = {
   subjectGroup?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   isCompulsory?: Prisma.SortOrder
+  isFourthSubject?: Prisma.SortOrder
   theoryMarks?: Prisma.SortOrderInput | Prisma.SortOrder
   practicalMarks?: Prisma.SortOrderInput | Prisma.SortOrder
   fullMarks?: Prisma.SortOrder
@@ -402,6 +413,7 @@ export type SubjectScalarWhereWithAggregatesInput = {
   subjectGroup?: Prisma.EnumSubjectGroupWithAggregatesFilter<"Subject"> | $Enums.SubjectGroup
   isOptional?: Prisma.BoolWithAggregatesFilter<"Subject"> | boolean
   isCompulsory?: Prisma.BoolWithAggregatesFilter<"Subject"> | boolean
+  isFourthSubject?: Prisma.BoolWithAggregatesFilter<"Subject"> | boolean
   theoryMarks?: Prisma.IntNullableWithAggregatesFilter<"Subject"> | number | null
   practicalMarks?: Prisma.IntNullableWithAggregatesFilter<"Subject"> | number | null
   fullMarks?: Prisma.IntWithAggregatesFilter<"Subject"> | number
@@ -419,6 +431,7 @@ export type SubjectCreateInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -441,6 +454,7 @@ export type SubjectUncheckedCreateInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -461,6 +475,7 @@ export type SubjectUpdateInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -483,6 +498,7 @@ export type SubjectUncheckedUpdateInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -504,6 +520,7 @@ export type SubjectCreateManyInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -521,6 +538,7 @@ export type SubjectUpdateManyMutationInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -539,6 +557,7 @@ export type SubjectUncheckedUpdateManyInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -564,6 +583,7 @@ export type SubjectCountOrderByAggregateInput = {
   subjectGroup?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   isCompulsory?: Prisma.SortOrder
+  isFourthSubject?: Prisma.SortOrder
   theoryMarks?: Prisma.SortOrder
   practicalMarks?: Prisma.SortOrder
   fullMarks?: Prisma.SortOrder
@@ -590,6 +610,7 @@ export type SubjectMaxOrderByAggregateInput = {
   subjectGroup?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   isCompulsory?: Prisma.SortOrder
+  isFourthSubject?: Prisma.SortOrder
   theoryMarks?: Prisma.SortOrder
   practicalMarks?: Prisma.SortOrder
   fullMarks?: Prisma.SortOrder
@@ -608,6 +629,7 @@ export type SubjectMinOrderByAggregateInput = {
   subjectGroup?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   isCompulsory?: Prisma.SortOrder
+  isFourthSubject?: Prisma.SortOrder
   theoryMarks?: Prisma.SortOrder
   practicalMarks?: Prisma.SortOrder
   fullMarks?: Prisma.SortOrder
@@ -756,6 +778,7 @@ export type SubjectCreateWithoutClassSubjectsInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -777,6 +800,7 @@ export type SubjectUncheckedCreateWithoutClassSubjectsInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -812,6 +836,7 @@ export type SubjectUpdateWithoutClassSubjectsInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -833,6 +858,7 @@ export type SubjectUncheckedUpdateWithoutClassSubjectsInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -852,6 +878,7 @@ export type SubjectCreateWithoutRoutinesInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -873,6 +900,7 @@ export type SubjectUncheckedCreateWithoutRoutinesInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -908,6 +936,7 @@ export type SubjectUpdateWithoutRoutinesInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -929,6 +958,7 @@ export type SubjectUncheckedUpdateWithoutRoutinesInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -948,6 +978,7 @@ export type SubjectCreateWithoutExamResultsInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -969,6 +1000,7 @@ export type SubjectUncheckedCreateWithoutExamResultsInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -1004,6 +1036,7 @@ export type SubjectUpdateWithoutExamResultsInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1025,6 +1058,7 @@ export type SubjectUncheckedUpdateWithoutExamResultsInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1044,6 +1078,7 @@ export type SubjectCreateWithoutSchoolInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -1064,6 +1099,7 @@ export type SubjectUncheckedCreateWithoutSchoolInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -1114,6 +1150,7 @@ export type SubjectScalarWhereInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFilter<"Subject"> | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFilter<"Subject"> | boolean
   isCompulsory?: Prisma.BoolFilter<"Subject"> | boolean
+  isFourthSubject?: Prisma.BoolFilter<"Subject"> | boolean
   theoryMarks?: Prisma.IntNullableFilter<"Subject"> | number | null
   practicalMarks?: Prisma.IntNullableFilter<"Subject"> | number | null
   fullMarks?: Prisma.IntFilter<"Subject"> | number
@@ -1131,6 +1168,7 @@ export type SubjectCreateManySchoolInput = {
   subjectGroup?: $Enums.SubjectGroup
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: number | null
   practicalMarks?: number | null
   fullMarks?: number
@@ -1148,6 +1186,7 @@ export type SubjectUpdateWithoutSchoolInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1168,6 +1207,7 @@ export type SubjectUncheckedUpdateWithoutSchoolInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1188,6 +1228,7 @@ export type SubjectUncheckedUpdateManyWithoutSchoolInput = {
   subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isCompulsory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFourthSubject?: Prisma.BoolFieldUpdateOperationsInput | boolean
   theoryMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   practicalMarks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fullMarks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1255,6 +1296,7 @@ export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   subjectGroup?: boolean
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: boolean
   practicalMarks?: boolean
   fullMarks?: boolean
@@ -1278,6 +1320,7 @@ export type SubjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   subjectGroup?: boolean
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: boolean
   practicalMarks?: boolean
   fullMarks?: boolean
@@ -1297,6 +1340,7 @@ export type SubjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   subjectGroup?: boolean
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: boolean
   practicalMarks?: boolean
   fullMarks?: boolean
@@ -1316,6 +1360,7 @@ export type SubjectSelectScalar = {
   subjectGroup?: boolean
   isOptional?: boolean
   isCompulsory?: boolean
+  isFourthSubject?: boolean
   theoryMarks?: boolean
   practicalMarks?: boolean
   fullMarks?: boolean
@@ -1324,7 +1369,7 @@ export type SubjectSelectScalar = {
   createdAt?: boolean
 }
 
-export type SubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "schoolId" | "name" | "nameBn" | "code" | "wing" | "subjectGroup" | "isOptional" | "isCompulsory" | "theoryMarks" | "practicalMarks" | "fullMarks" | "passMarks" | "practicalPassMarks" | "createdAt", ExtArgs["result"]["subject"]>
+export type SubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "schoolId" | "name" | "nameBn" | "code" | "wing" | "subjectGroup" | "isOptional" | "isCompulsory" | "isFourthSubject" | "theoryMarks" | "practicalMarks" | "fullMarks" | "passMarks" | "practicalPassMarks" | "createdAt", ExtArgs["result"]["subject"]>
 export type SubjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   school?: boolean | Prisma.SchoolDefaultArgs<ExtArgs>
   classSubjects?: boolean | Prisma.Subject$classSubjectsArgs<ExtArgs>
@@ -1357,6 +1402,7 @@ export type $SubjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     subjectGroup: $Enums.SubjectGroup
     isOptional: boolean
     isCompulsory: boolean
+    isFourthSubject: boolean
     theoryMarks: number | null
     practicalMarks: number | null
     fullMarks: number
@@ -1799,6 +1845,7 @@ export interface SubjectFieldRefs {
   readonly subjectGroup: Prisma.FieldRef<"Subject", 'SubjectGroup'>
   readonly isOptional: Prisma.FieldRef<"Subject", 'Boolean'>
   readonly isCompulsory: Prisma.FieldRef<"Subject", 'Boolean'>
+  readonly isFourthSubject: Prisma.FieldRef<"Subject", 'Boolean'>
   readonly theoryMarks: Prisma.FieldRef<"Subject", 'Int'>
   readonly practicalMarks: Prisma.FieldRef<"Subject", 'Int'>
   readonly fullMarks: Prisma.FieldRef<"Subject", 'Int'>

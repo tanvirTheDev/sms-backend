@@ -7,7 +7,7 @@ import {
     sendExamScheduleSms,
     sendResultPublishedSms,
 } from "./examSmsNotifications";
-import { calculateGrade } from "./grading";
+import { calculateGrade, computeOverallGpa } from "./grading";
 import {
     CreateExamScheduleInput,
     UpdateExamScheduleInput,
@@ -395,7 +395,9 @@ export const examResultService = {
         });
         if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
-        if (schedule.isPublished) {
+        // isPublished is shared with schedule announcement — resultPublishedAt
+        // is the only signal that RESULTS went out. Entry stays open until then.
+        if (schedule.resultPublishedAt) {
             throw new Error("EXAM_RESULTS_ALREADY_PUBLISHED");
         }
 
@@ -617,8 +619,41 @@ export const resultCardService = {
     async get(schoolId: string, studentId: string, query: ResultCardQuery) {
         const student = await prisma.student.findFirst({
             where: { id: studentId, schoolId },
+            select: {
+                id: true,
+                studentId: true,
+                rollNo: true,
+                name: true,
+                nameBn: true,
+                photo: true,
+                subjectGroup: true,
+                guardians: { select: { relation: true, name: true, nameBn: true } },
+                section: {
+                    select: {
+                        name: true,
+                        class: {
+                            select: {
+                                name: true,
+                                schoolWing: { select: { wing: true, shift: true } },
+                            },
+                        },
+                    },
+                },
+            },
         });
         if (!student) throw new Error("STUDENT_NOT_FOUND");
+
+        const school = await prisma.school.findUnique({
+            where: { id: schoolId },
+            select: {
+                name: true,
+                nameBn: true,
+                address: true,
+                logoUrl: true,
+                medium: true,
+                establishedYear: true,
+            },
+        });
 
         const settings = await getExamRelatedSettings(schoolId);
 
@@ -651,6 +686,7 @@ export const resultCardService = {
                         examType: true,
                         startDate: true,
                         resultPublishedAt: true,
+                        academicYear: { select: { name: true, year: true } },
                     },
                 },
                 subject: {
@@ -660,6 +696,7 @@ export const resultCardService = {
                         nameBn: true,
                         fullMarks: true,
                         passMarks: true,
+                        isFourthSubject: true,
                     },
                 },
             },
@@ -712,18 +749,13 @@ export const resultCardService = {
                     0,
                 );
 
-                const subjectGpas = card.subjects
-                    .map((s) => s.gpa)
-                    .filter((g): g is number => g !== null);
-                const overallGpa =
-                    subjectGpas.length > 0
-                        ? Number(
-                              (
-                                  subjectGpas.reduce((a, b) => a + b, 0) /
-                                  subjectGpas.length
-                              ).toFixed(2),
-                          )
-                        : null;
+                const overall = computeOverallGpa(
+                    card.subjects.map((s) => ({
+                        gpa: s.gpa,
+                        isFourthSubject: s.subject.isFourthSubject,
+                        isAbsent: s.isAbsent,
+                    })),
+                );
 
                 const position = await computeStudentPosition(
                     card.examSchedule.id,
@@ -735,21 +767,45 @@ export const resultCardService = {
                     examSchedule: card.examSchedule,
                     subjects: card.subjects,
                     totalMarksObtained,
-                    gpa: overallGpa,
+                    gpa: overall.gpa,
+                    gpaWithoutAdditional: overall.gpaWithoutAdditional,
+                    isFailed: overall.isFailed,
                     position,
                 };
 
                 // Strip fields the school has chosen to hide — and tell
                 // the frontend what's enabled so it knows what to render.
-                if (!settings.showGpaOnResult) delete cardResult.gpa;
+                if (!settings.showGpaOnResult) {
+                    delete cardResult.gpa;
+                    delete cardResult.gpaWithoutAdditional;
+                }
                 if (!settings.showPositionOnResult) delete cardResult.position;
 
                 return cardResult;
             }),
         );
 
+        const father = student.guardians.find((g) => g.relation === "FATHER");
+        const mother = student.guardians.find((g) => g.relation === "MOTHER");
+
         return {
             cards,
+            student: {
+                id: student.id,
+                studentId: student.studentId,
+                rollNo: student.rollNo,
+                name: student.name,
+                nameBn: student.nameBn,
+                photo: student.photo,
+                subjectGroup: student.subjectGroup,
+                fatherName: father?.name ?? null,
+                motherName: mother?.name ?? null,
+                sectionName: student.section.name,
+                className: student.section.class.name,
+                wing: student.section.class.schoolWing.wing,
+                shift: student.section.class.schoolWing.shift,
+            },
+            school,
             displaySettings: {
                 showGpaOnResult: settings.showGpaOnResult,
                 showPositionOnResult: settings.showPositionOnResult,

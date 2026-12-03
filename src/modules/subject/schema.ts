@@ -37,6 +37,7 @@ const subjectBaseSchema = z.object({
         .default(SubjectGroup.NONE),
     isOptional: z.boolean().default(false),
     isCompulsory: z.boolean().default(false),
+    isFourthSubject: z.boolean().default(false),
     fullMarks: z
         .number({ message: "fullMarks is required" })
         .int("fullMarks must be an integer")

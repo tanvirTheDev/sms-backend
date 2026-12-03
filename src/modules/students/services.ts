@@ -23,6 +23,7 @@ const studentSummarySelect = {
     id: true,
     schoolId: true,
     studentId: true,
+    rollNo: true,
     name: true,
     nameBn: true,
     gender: true,
@@ -43,6 +44,7 @@ const studentDetailSelect = {
     id: true,
     schoolId: true,
     studentId: true,
+    rollNo: true,
     name: true,
     nameBn: true,
     birthRegNo: true,
@@ -371,47 +373,3 @@ export async function getStudentQr(schoolId: string, id: string) {
     };
 }
 
-export async function getResultCard(
-    schoolId: string,
-    studentId: string,
-    academicYearId?: string,
-) {
-    const student = await prisma.student.findFirst({
-        where: { id: studentId, schoolId },
-    });
-    if (!student) throw "STUDENT_NOT_FOUND";
-
-    const where: any = { studentId };
-    if (academicYearId) {
-        where.examSchedule = { academicYearId };
-    }
-
-    return prisma.examResult.findMany({
-        where,
-        include: {
-            examSchedule: {
-                select: {
-                    id: true,
-                    name: true,
-                    examType: true,
-                    startDate: true,
-                    resultPublishedAt: true,
-                    isPublished: true,
-                },
-            },
-            subject: {
-                select: {
-                    id: true,
-                    name: true,
-                    nameBn: true,
-                    fullMarks: true,
-                    passMarks: true,
-                },
-            },
-        },
-        orderBy: [
-            { examSchedule: { startDate: "asc" } },
-            { subject: { name: "asc" } },
-        ],
-    });
-}

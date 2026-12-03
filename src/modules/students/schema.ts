@@ -91,6 +91,7 @@ const createStudentShape = z.object({
     dateOfBirth: optionalDate,
     address: z.string().max(500).optional(),
     sectionId: z.string().cuid("Invalid sectionId"),
+    rollNo: z.number().int("rollNo must be an integer").min(1).optional(),
     subjectGroup: SubjectGroupSchema.optional(),
     previousSchool: z.string().max(200).optional(),
     password: z.string().min(6, "Password must be at least 6 characters"),
@@ -109,6 +110,7 @@ const updateStudentShape = z.object({
     dateOfBirth: optionalDate,
     address: z.string().max(500).optional(),
     sectionId: z.string().cuid("Invalid sectionId").optional(),
+    rollNo: z.number().int("rollNo must be an integer").min(1).nullable().optional(),
     subjectGroup: SubjectGroupSchema.optional(),
     previousSchool: z.string().max(200).optional(),
 });
@@ -157,16 +159,6 @@ export const generateIdCardSchema = z.object({
 
 export const getStudentQrSchema = z.object({
     params: resourceParams,
-});
-
-export const getResultCardSchema = z.object({
-    params: z.object({
-        schoolId: z.string().cuid(),
-        studentId: z.string().cuid(),
-    }),
-    query: z.object({
-        academicYearId: z.string().cuid().optional(),
-    }),
 });
 
 // ─── Inferred types ───────────────────────────────────────────

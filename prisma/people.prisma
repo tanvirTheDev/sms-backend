@@ -163,6 +163,7 @@ model Student {
   schoolId       String
   userId         String
   studentId      String
+  rollNo         Int? // class roll number, shown on transcripts/id cards
   name           String
   nameBn         String?
   birthRegNo     String?

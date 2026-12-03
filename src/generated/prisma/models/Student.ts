@@ -20,8 +20,18 @@ export type StudentModel = runtime.Types.Result.DefaultSelection<Prisma.$Student
 
 export type AggregateStudent = {
   _count: StudentCountAggregateOutputType | null
+  _avg: StudentAvgAggregateOutputType | null
+  _sum: StudentSumAggregateOutputType | null
   _min: StudentMinAggregateOutputType | null
   _max: StudentMaxAggregateOutputType | null
+}
+
+export type StudentAvgAggregateOutputType = {
+  rollNo: number | null
+}
+
+export type StudentSumAggregateOutputType = {
+  rollNo: number | null
 }
 
 export type StudentMinAggregateOutputType = {
@@ -29,6 +39,7 @@ export type StudentMinAggregateOutputType = {
   schoolId: string | null
   userId: string | null
   studentId: string | null
+  rollNo: number | null
   name: string | null
   nameBn: string | null
   birthRegNo: string | null
@@ -56,6 +67,7 @@ export type StudentMaxAggregateOutputType = {
   schoolId: string | null
   userId: string | null
   studentId: string | null
+  rollNo: number | null
   name: string | null
   nameBn: string | null
   birthRegNo: string | null
@@ -83,6 +95,7 @@ export type StudentCountAggregateOutputType = {
   schoolId: number
   userId: number
   studentId: number
+  rollNo: number
   name: number
   nameBn: number
   birthRegNo: number
@@ -107,11 +120,20 @@ export type StudentCountAggregateOutputType = {
 }
 
 
+export type StudentAvgAggregateInputType = {
+  rollNo?: true
+}
+
+export type StudentSumAggregateInputType = {
+  rollNo?: true
+}
+
 export type StudentMinAggregateInputType = {
   id?: true
   schoolId?: true
   userId?: true
   studentId?: true
+  rollNo?: true
   name?: true
   nameBn?: true
   birthRegNo?: true
@@ -139,6 +161,7 @@ export type StudentMaxAggregateInputType = {
   schoolId?: true
   userId?: true
   studentId?: true
+  rollNo?: true
   name?: true
   nameBn?: true
   birthRegNo?: true
@@ -166,6 +189,7 @@ export type StudentCountAggregateInputType = {
   schoolId?: true
   userId?: true
   studentId?: true
+  rollNo?: true
   name?: true
   nameBn?: true
   birthRegNo?: true
@@ -227,6 +251,18 @@ export type StudentAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: StudentAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: StudentSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: StudentMinAggregateInputType
@@ -257,6 +293,8 @@ export type StudentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: StudentCountAggregateInputType | true
+  _avg?: StudentAvgAggregateInputType
+  _sum?: StudentSumAggregateInputType
   _min?: StudentMinAggregateInputType
   _max?: StudentMaxAggregateInputType
 }
@@ -266,6 +304,7 @@ export type StudentGroupByOutputType = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo: number | null
   name: string
   nameBn: string | null
   birthRegNo: string | null
@@ -287,6 +326,8 @@ export type StudentGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: StudentCountAggregateOutputType | null
+  _avg: StudentAvgAggregateOutputType | null
+  _sum: StudentSumAggregateOutputType | null
   _min: StudentMinAggregateOutputType | null
   _max: StudentMaxAggregateOutputType | null
 }
@@ -314,6 +355,7 @@ export type StudentWhereInput = {
   schoolId?: Prisma.StringFilter<"Student"> | string
   userId?: Prisma.StringFilter<"Student"> | string
   studentId?: Prisma.StringFilter<"Student"> | string
+  rollNo?: Prisma.IntNullableFilter<"Student"> | number | null
   name?: Prisma.StringFilter<"Student"> | string
   nameBn?: Prisma.StringNullableFilter<"Student"> | string | null
   birthRegNo?: Prisma.StringNullableFilter<"Student"> | string | null
@@ -356,6 +398,7 @@ export type StudentOrderByWithRelationInput = {
   schoolId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  rollNo?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   nameBn?: Prisma.SortOrderInput | Prisma.SortOrder
   birthRegNo?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -403,6 +446,7 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   schoolId?: Prisma.StringFilter<"Student"> | string
   userId?: Prisma.StringFilter<"Student"> | string
   studentId?: Prisma.StringFilter<"Student"> | string
+  rollNo?: Prisma.IntNullableFilter<"Student"> | number | null
   name?: Prisma.StringFilter<"Student"> | string
   nameBn?: Prisma.StringNullableFilter<"Student"> | string | null
   birthRegNo?: Prisma.StringNullableFilter<"Student"> | string | null
@@ -445,6 +489,7 @@ export type StudentOrderByWithAggregationInput = {
   schoolId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  rollNo?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   nameBn?: Prisma.SortOrderInput | Prisma.SortOrder
   birthRegNo?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -466,8 +511,10 @@ export type StudentOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StudentCountOrderByAggregateInput
+  _avg?: Prisma.StudentAvgOrderByAggregateInput
   _max?: Prisma.StudentMaxOrderByAggregateInput
   _min?: Prisma.StudentMinOrderByAggregateInput
+  _sum?: Prisma.StudentSumOrderByAggregateInput
 }
 
 export type StudentScalarWhereWithAggregatesInput = {
@@ -478,6 +525,7 @@ export type StudentScalarWhereWithAggregatesInput = {
   schoolId?: Prisma.StringWithAggregatesFilter<"Student"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Student"> | string
   studentId?: Prisma.StringWithAggregatesFilter<"Student"> | string
+  rollNo?: Prisma.IntNullableWithAggregatesFilter<"Student"> | number | null
   name?: Prisma.StringWithAggregatesFilter<"Student"> | string
   nameBn?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   birthRegNo?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
@@ -503,6 +551,7 @@ export type StudentScalarWhereWithAggregatesInput = {
 export type StudentCreateInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -544,6 +593,7 @@ export type StudentUncheckedCreateInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -581,6 +631,7 @@ export type StudentUncheckedCreateInput = {
 export type StudentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -622,6 +673,7 @@ export type StudentUncheckedUpdateInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -661,6 +713,7 @@ export type StudentCreateManyInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -686,6 +739,7 @@ export type StudentCreateManyInput = {
 export type StudentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -712,6 +766,7 @@ export type StudentUncheckedUpdateManyInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -769,6 +824,7 @@ export type StudentCountOrderByAggregateInput = {
   schoolId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  rollNo?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameBn?: Prisma.SortOrder
   birthRegNo?: Prisma.SortOrder
@@ -791,11 +847,16 @@ export type StudentCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type StudentAvgOrderByAggregateInput = {
+  rollNo?: Prisma.SortOrder
+}
+
 export type StudentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   schoolId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  rollNo?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameBn?: Prisma.SortOrder
   birthRegNo?: Prisma.SortOrder
@@ -823,6 +884,7 @@ export type StudentMinOrderByAggregateInput = {
   schoolId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  rollNo?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameBn?: Prisma.SortOrder
   birthRegNo?: Prisma.SortOrder
@@ -843,6 +905,10 @@ export type StudentMinOrderByAggregateInput = {
   dropReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type StudentSumOrderByAggregateInput = {
+  rollNo?: Prisma.SortOrder
 }
 
 export type StudentCreateNestedManyWithoutSectionInput = {
@@ -1144,6 +1210,7 @@ export type StudentUncheckedUpdateManyWithoutSchoolNestedInput = {
 export type StudentCreateWithoutSectionInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1184,6 +1251,7 @@ export type StudentUncheckedCreateWithoutSectionInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1251,6 +1319,7 @@ export type StudentScalarWhereInput = {
   schoolId?: Prisma.StringFilter<"Student"> | string
   userId?: Prisma.StringFilter<"Student"> | string
   studentId?: Prisma.StringFilter<"Student"> | string
+  rollNo?: Prisma.IntNullableFilter<"Student"> | number | null
   name?: Prisma.StringFilter<"Student"> | string
   nameBn?: Prisma.StringNullableFilter<"Student"> | string | null
   birthRegNo?: Prisma.StringNullableFilter<"Student"> | string | null
@@ -1276,6 +1345,7 @@ export type StudentScalarWhereInput = {
 export type StudentCreateWithoutExamResultsInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1316,6 +1386,7 @@ export type StudentUncheckedCreateWithoutExamResultsInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1368,6 +1439,7 @@ export type StudentUpdateToOneWithWhereWithoutExamResultsInput = {
 export type StudentUpdateWithoutExamResultsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1408,6 +1480,7 @@ export type StudentUncheckedUpdateWithoutExamResultsInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1444,6 +1517,7 @@ export type StudentUncheckedUpdateWithoutExamResultsInput = {
 export type StudentCreateWithoutBoardExamEntriesInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1484,6 +1558,7 @@ export type StudentUncheckedCreateWithoutBoardExamEntriesInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1536,6 +1611,7 @@ export type StudentUpdateToOneWithWhereWithoutBoardExamEntriesInput = {
 export type StudentUpdateWithoutBoardExamEntriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1576,6 +1652,7 @@ export type StudentUncheckedUpdateWithoutBoardExamEntriesInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1612,6 +1689,7 @@ export type StudentUncheckedUpdateWithoutBoardExamEntriesInput = {
 export type StudentCreateWithoutSmsLogsInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1652,6 +1730,7 @@ export type StudentUncheckedCreateWithoutSmsLogsInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1704,6 +1783,7 @@ export type StudentUpdateToOneWithWhereWithoutSmsLogsInput = {
 export type StudentUpdateWithoutSmsLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1744,6 +1824,7 @@ export type StudentUncheckedUpdateWithoutSmsLogsInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1780,6 +1861,7 @@ export type StudentUncheckedUpdateWithoutSmsLogsInput = {
 export type StudentCreateWithoutFeeCollectionsInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1820,6 +1902,7 @@ export type StudentUncheckedCreateWithoutFeeCollectionsInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1872,6 +1955,7 @@ export type StudentUpdateToOneWithWhereWithoutFeeCollectionsInput = {
 export type StudentUpdateWithoutFeeCollectionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1912,6 +1996,7 @@ export type StudentUncheckedUpdateWithoutFeeCollectionsInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1948,6 +2033,7 @@ export type StudentUncheckedUpdateWithoutFeeCollectionsInput = {
 export type StudentCreateWithoutLibraryIssuesInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -1988,6 +2074,7 @@ export type StudentUncheckedCreateWithoutLibraryIssuesInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2040,6 +2127,7 @@ export type StudentUpdateToOneWithWhereWithoutLibraryIssuesInput = {
 export type StudentUpdateWithoutLibraryIssuesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2080,6 +2168,7 @@ export type StudentUncheckedUpdateWithoutLibraryIssuesInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2116,6 +2205,7 @@ export type StudentUncheckedUpdateWithoutLibraryIssuesInput = {
 export type StudentCreateWithoutTransportAssignmentInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2156,6 +2246,7 @@ export type StudentUncheckedCreateWithoutTransportAssignmentInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2208,6 +2299,7 @@ export type StudentUpdateToOneWithWhereWithoutTransportAssignmentInput = {
 export type StudentUpdateWithoutTransportAssignmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2248,6 +2340,7 @@ export type StudentUncheckedUpdateWithoutTransportAssignmentInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2284,6 +2377,7 @@ export type StudentUncheckedUpdateWithoutTransportAssignmentInput = {
 export type StudentCreateWithoutPaymentSessionsInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2324,6 +2418,7 @@ export type StudentUncheckedCreateWithoutPaymentSessionsInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2376,6 +2471,7 @@ export type StudentUpdateToOneWithWhereWithoutPaymentSessionsInput = {
 export type StudentUpdateWithoutPaymentSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2416,6 +2512,7 @@ export type StudentUncheckedUpdateWithoutPaymentSessionsInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2452,6 +2549,7 @@ export type StudentUncheckedUpdateWithoutPaymentSessionsInput = {
 export type StudentCreateWithoutUserInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2491,6 +2589,7 @@ export type StudentUncheckedCreateWithoutUserInput = {
   id?: string
   schoolId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2554,6 +2653,7 @@ export type StudentUpdateManyWithWhereWithoutUserInput = {
 export type StudentCreateWithoutGuardiansInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2594,6 +2694,7 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2646,6 +2747,7 @@ export type StudentUpdateToOneWithWhereWithoutGuardiansInput = {
 export type StudentUpdateWithoutGuardiansInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2686,6 +2788,7 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2722,6 +2825,7 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
 export type StudentCreateWithoutIdCardInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2762,6 +2866,7 @@ export type StudentUncheckedCreateWithoutIdCardInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2814,6 +2919,7 @@ export type StudentUpdateToOneWithWhereWithoutIdCardInput = {
 export type StudentUpdateWithoutIdCardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2854,6 +2960,7 @@ export type StudentUncheckedUpdateWithoutIdCardInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2890,6 +2997,7 @@ export type StudentUncheckedUpdateWithoutIdCardInput = {
 export type StudentCreateWithoutTransferCertificateInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2930,6 +3038,7 @@ export type StudentUncheckedCreateWithoutTransferCertificateInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -2982,6 +3091,7 @@ export type StudentUpdateToOneWithWhereWithoutTransferCertificateInput = {
 export type StudentUpdateWithoutTransferCertificateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3022,6 +3132,7 @@ export type StudentUncheckedUpdateWithoutTransferCertificateInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3058,6 +3169,7 @@ export type StudentUncheckedUpdateWithoutTransferCertificateInput = {
 export type StudentCreateWithoutPromotionRecordsInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3098,6 +3210,7 @@ export type StudentUncheckedCreateWithoutPromotionRecordsInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3150,6 +3263,7 @@ export type StudentUpdateToOneWithWhereWithoutPromotionRecordsInput = {
 export type StudentUpdateWithoutPromotionRecordsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3190,6 +3304,7 @@ export type StudentUncheckedUpdateWithoutPromotionRecordsInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3226,6 +3341,7 @@ export type StudentUncheckedUpdateWithoutPromotionRecordsInput = {
 export type StudentCreateWithoutAttendancesInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3266,6 +3382,7 @@ export type StudentUncheckedCreateWithoutAttendancesInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3318,6 +3435,7 @@ export type StudentUpdateToOneWithWhereWithoutAttendancesInput = {
 export type StudentUpdateWithoutAttendancesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3358,6 +3476,7 @@ export type StudentUncheckedUpdateWithoutAttendancesInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3394,6 +3513,7 @@ export type StudentUncheckedUpdateWithoutAttendancesInput = {
 export type StudentCreateWithoutSchoolInput = {
   id?: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3433,6 +3553,7 @@ export type StudentUncheckedCreateWithoutSchoolInput = {
   id?: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3498,6 +3619,7 @@ export type StudentCreateManySectionInput = {
   schoolId: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3522,6 +3644,7 @@ export type StudentCreateManySectionInput = {
 export type StudentUpdateWithoutSectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3562,6 +3685,7 @@ export type StudentUncheckedUpdateWithoutSectionInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3600,6 +3724,7 @@ export type StudentUncheckedUpdateManyWithoutSectionInput = {
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3625,6 +3750,7 @@ export type StudentCreateManyUserInput = {
   id?: string
   schoolId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3650,6 +3776,7 @@ export type StudentCreateManyUserInput = {
 export type StudentUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3689,6 +3816,7 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3727,6 +3855,7 @@ export type StudentUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   schoolId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3753,6 +3882,7 @@ export type StudentCreateManySchoolInput = {
   id?: string
   userId: string
   studentId: string
+  rollNo?: number | null
   name: string
   nameBn?: string | null
   birthRegNo?: string | null
@@ -3778,6 +3908,7 @@ export type StudentCreateManySchoolInput = {
 export type StudentUpdateWithoutSchoolInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3817,6 +3948,7 @@ export type StudentUncheckedUpdateWithoutSchoolInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3855,6 +3987,7 @@ export type StudentUncheckedUpdateManyWithoutSchoolInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3985,6 +4118,7 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   schoolId?: boolean
   userId?: boolean
   studentId?: boolean
+  rollNo?: boolean
   name?: boolean
   nameBn?: boolean
   birthRegNo?: boolean
@@ -4028,6 +4162,7 @@ export type StudentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   schoolId?: boolean
   userId?: boolean
   studentId?: boolean
+  rollNo?: boolean
   name?: boolean
   nameBn?: boolean
   birthRegNo?: boolean
@@ -4058,6 +4193,7 @@ export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   schoolId?: boolean
   userId?: boolean
   studentId?: boolean
+  rollNo?: boolean
   name?: boolean
   nameBn?: boolean
   birthRegNo?: boolean
@@ -4088,6 +4224,7 @@ export type StudentSelectScalar = {
   schoolId?: boolean
   userId?: boolean
   studentId?: boolean
+  rollNo?: boolean
   name?: boolean
   nameBn?: boolean
   birthRegNo?: boolean
@@ -4110,7 +4247,7 @@ export type StudentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "schoolId" | "userId" | "studentId" | "name" | "nameBn" | "birthRegNo" | "nid" | "boardRollNo" | "boardRegNo" | "gender" | "religion" | "bloodGroup" | "dateOfBirth" | "photo" | "address" | "sectionId" | "subjectGroup" | "previousSchool" | "isActive" | "droppedAt" | "dropReason" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
+export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "schoolId" | "userId" | "studentId" | "rollNo" | "name" | "nameBn" | "birthRegNo" | "nid" | "boardRollNo" | "boardRegNo" | "gender" | "religion" | "bloodGroup" | "dateOfBirth" | "photo" | "address" | "sectionId" | "subjectGroup" | "previousSchool" | "isActive" | "droppedAt" | "dropReason" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
 export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   school?: boolean | Prisma.SchoolDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -4164,6 +4301,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     schoolId: string
     userId: string
     studentId: string
+    rollNo: number | null
     name: string
     nameBn: string | null
     birthRegNo: string | null
@@ -4626,6 +4764,7 @@ export interface StudentFieldRefs {
   readonly schoolId: Prisma.FieldRef<"Student", 'String'>
   readonly userId: Prisma.FieldRef<"Student", 'String'>
   readonly studentId: Prisma.FieldRef<"Student", 'String'>
+  readonly rollNo: Prisma.FieldRef<"Student", 'Int'>
   readonly name: Prisma.FieldRef<"Student", 'String'>
   readonly nameBn: Prisma.FieldRef<"Student", 'String'>
   readonly birthRegNo: Prisma.FieldRef<"Student", 'String'>

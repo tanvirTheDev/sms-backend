@@ -10,7 +10,6 @@ import {
     dropStudentSchema,
     generateIdCardSchema,
     getStudentQrSchema,
-    getResultCardSchema,
 } from "./schema";
 import uploadToCloudinary from "../../utils/uploadToCloudinary";
 import { validationError, handleError } from "../../utils/response";
@@ -241,33 +240,6 @@ export async function getStudentQr(
         const data = await studentService.getStudentQr(
             parsed.data.params.schoolId,
             parsed.data.params.id,
-        );
-        res.json({ success: true, data });
-    } catch (err) {
-        handleError(res, err);
-    }
-}
-
-// ─── GET /schools/:schoolId/students/:studentId/result-card ──
-
-export async function getResultCard(
-    req: Request,
-    res: Response,
-): Promise<void> {
-    const parsed = getResultCardSchema.safeParse({
-        params: req.params,
-        query: req.query,
-    });
-    if (!parsed.success) {
-        validationError(res, parsed.error);
-        return;
-    }
-
-    try {
-        const data = await studentService.getResultCard(
-            parsed.data.params.schoolId,
-            parsed.data.params.studentId,
-            parsed.data.query.academicYearId,
         );
         res.json({ success: true, data });
     } catch (err) {

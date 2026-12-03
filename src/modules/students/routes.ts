@@ -11,7 +11,6 @@ import {
     dropStudent,
     generateIdCard,
     getStudentQr,
-    getResultCard,
 } from "./controllers";
 import dynamicUpload from "../../middlewares/multer";
 
@@ -91,23 +90,4 @@ router.get(
     authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
     getStudentQr,
 );
-
-// ── GET /:studentId/result-card — full result card across exams
-// Must be defined after /:id routes — Express matches top-down.
-// "result-card" is not a cuid so it won't conflict with /:id,
-// but /:studentId/result-card is a different param segment entirely.
-router.get(
-    "/:studentId/result-card",
-    authenticate,
-    authorize(
-        "SUPER_ADMIN",
-        "SCHOOL_ADMIN",
-        "PRINCIPAL",
-        "TEACHER",
-        "PARENT",
-        "STUDENT",
-    ),
-    getResultCard,
-);
-
 export default router;

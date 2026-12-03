@@ -50,3 +50,52 @@ export function calculateGrade(
 
     return { grade: "F", gpa: 0.0 };
 }
+
+export interface OverallGpaInput {
+    gpa: number | null;
+    isFourthSubject: boolean;
+    isAbsent: boolean;
+}
+
+export interface OverallGpaResult {
+    gpa: number | null;
+    gpaWithoutAdditional: number | null;
+    isFailed: boolean;
+}
+
+/**
+ * BD overall GPA rule: average of core subject grade points. The 4th
+ * (additional) subject's point is added on top only when passed, still
+ * divided by the core subject count. Failing any core subject fails the
+ * whole exam — overall GPA collapses to 0.
+ */
+export function computeOverallGpa(entries: OverallGpaInput[]): OverallGpaResult {
+    const core = entries.filter((e) => !e.isFourthSubject);
+    if (core.length === 0) {
+        return { gpa: null, gpaWithoutAdditional: null, isFailed: false };
+    }
+
+    const coreGpas = core.map((e) => (e.isAbsent ? 0 : (e.gpa ?? 0)));
+    const isFailed = coreGpas.some((g) => g === 0);
+    const gpaWithoutAdditional = Number(
+        (coreGpas.reduce((a, b) => a + b, 0) / coreGpas.length).toFixed(2),
+    );
+
+    if (isFailed) {
+        return { gpa: 0, gpaWithoutAdditional: 0, isFailed: true };
+    }
+
+    const fourth = entries.find((e) => e.isFourthSubject);
+    const fourthGpa = fourth && !fourth.isAbsent ? (fourth.gpa ?? 0) : 0;
+    const withAdditional =
+        fourthGpa > 0
+            ? Number(
+                  (
+                      (coreGpas.reduce((a, b) => a + b, 0) + fourthGpa) /
+                      coreGpas.length
+                  ).toFixed(2),
+              )
+            : gpaWithoutAdditional;
+
+    return { gpa: withAdditional, gpaWithoutAdditional, isFailed: false };
+}

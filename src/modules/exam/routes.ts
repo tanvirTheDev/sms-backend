@@ -129,7 +129,7 @@ export const studentResultCardRouter = Router({ mergeParams: true });
 
 // GET /schools/:schoolId/students/:studentId/result-card
 studentResultCardRouter.get(
-    "/",
+    "/result-card",
     authenticate,
     authorize(
         "SUPER_ADMIN",
