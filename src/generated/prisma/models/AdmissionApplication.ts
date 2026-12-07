@@ -20,8 +20,20 @@ export type AdmissionApplicationModel = runtime.Types.Result.DefaultSelection<Pr
 
 export type AggregateAdmissionApplication = {
   _count: AdmissionApplicationCountAggregateOutputType | null
+  _avg: AdmissionApplicationAvgAggregateOutputType | null
+  _sum: AdmissionApplicationSumAggregateOutputType | null
   _min: AdmissionApplicationMinAggregateOutputType | null
   _max: AdmissionApplicationMaxAggregateOutputType | null
+}
+
+export type AdmissionApplicationAvgAggregateOutputType = {
+  admissionFee: runtime.Decimal | null
+  feePaidAmount: runtime.Decimal | null
+}
+
+export type AdmissionApplicationSumAggregateOutputType = {
+  admissionFee: runtime.Decimal | null
+  feePaidAmount: runtime.Decimal | null
 }
 
 export type AdmissionApplicationMinAggregateOutputType = {
@@ -43,6 +55,12 @@ export type AdmissionApplicationMinAggregateOutputType = {
   guardianName: string | null
   guardianPhone: string | null
   guardianRelation: $Enums.GuardianRelation | null
+  admissionFee: runtime.Decimal | null
+  feePaidAmount: runtime.Decimal | null
+  feeStatus: $Enums.PaymentStatus | null
+  feePaymentMethod: $Enums.PaymentMethod | null
+  feeTransactionId: string | null
+  feePaidAt: Date | null
   status: $Enums.AdmissionStatus | null
   rejectReason: string | null
   studentId: string | null
@@ -71,6 +89,12 @@ export type AdmissionApplicationMaxAggregateOutputType = {
   guardianName: string | null
   guardianPhone: string | null
   guardianRelation: $Enums.GuardianRelation | null
+  admissionFee: runtime.Decimal | null
+  feePaidAmount: runtime.Decimal | null
+  feeStatus: $Enums.PaymentStatus | null
+  feePaymentMethod: $Enums.PaymentMethod | null
+  feeTransactionId: string | null
+  feePaidAt: Date | null
   status: $Enums.AdmissionStatus | null
   rejectReason: string | null
   studentId: string | null
@@ -99,6 +123,12 @@ export type AdmissionApplicationCountAggregateOutputType = {
   guardianName: number
   guardianPhone: number
   guardianRelation: number
+  admissionFee: number
+  feePaidAmount: number
+  feeStatus: number
+  feePaymentMethod: number
+  feeTransactionId: number
+  feePaidAt: number
   status: number
   rejectReason: number
   studentId: number
@@ -109,6 +139,16 @@ export type AdmissionApplicationCountAggregateOutputType = {
   _all: number
 }
 
+
+export type AdmissionApplicationAvgAggregateInputType = {
+  admissionFee?: true
+  feePaidAmount?: true
+}
+
+export type AdmissionApplicationSumAggregateInputType = {
+  admissionFee?: true
+  feePaidAmount?: true
+}
 
 export type AdmissionApplicationMinAggregateInputType = {
   id?: true
@@ -129,6 +169,12 @@ export type AdmissionApplicationMinAggregateInputType = {
   guardianName?: true
   guardianPhone?: true
   guardianRelation?: true
+  admissionFee?: true
+  feePaidAmount?: true
+  feeStatus?: true
+  feePaymentMethod?: true
+  feeTransactionId?: true
+  feePaidAt?: true
   status?: true
   rejectReason?: true
   studentId?: true
@@ -157,6 +203,12 @@ export type AdmissionApplicationMaxAggregateInputType = {
   guardianName?: true
   guardianPhone?: true
   guardianRelation?: true
+  admissionFee?: true
+  feePaidAmount?: true
+  feeStatus?: true
+  feePaymentMethod?: true
+  feeTransactionId?: true
+  feePaidAt?: true
   status?: true
   rejectReason?: true
   studentId?: true
@@ -185,6 +237,12 @@ export type AdmissionApplicationCountAggregateInputType = {
   guardianName?: true
   guardianPhone?: true
   guardianRelation?: true
+  admissionFee?: true
+  feePaidAmount?: true
+  feeStatus?: true
+  feePaymentMethod?: true
+  feeTransactionId?: true
+  feePaidAt?: true
   status?: true
   rejectReason?: true
   studentId?: true
@@ -233,6 +291,18 @@ export type AdmissionApplicationAggregateArgs<ExtArgs extends runtime.Types.Exte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AdmissionApplicationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AdmissionApplicationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AdmissionApplicationMinAggregateInputType
@@ -263,6 +333,8 @@ export type AdmissionApplicationGroupByArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   _count?: AdmissionApplicationCountAggregateInputType | true
+  _avg?: AdmissionApplicationAvgAggregateInputType
+  _sum?: AdmissionApplicationSumAggregateInputType
   _min?: AdmissionApplicationMinAggregateInputType
   _max?: AdmissionApplicationMaxAggregateInputType
 }
@@ -286,6 +358,12 @@ export type AdmissionApplicationGroupByOutputType = {
   guardianName: string
   guardianPhone: string
   guardianRelation: $Enums.GuardianRelation
+  admissionFee: runtime.Decimal | null
+  feePaidAmount: runtime.Decimal
+  feeStatus: $Enums.PaymentStatus
+  feePaymentMethod: $Enums.PaymentMethod | null
+  feeTransactionId: string | null
+  feePaidAt: Date | null
   status: $Enums.AdmissionStatus
   rejectReason: string | null
   studentId: string | null
@@ -294,6 +372,8 @@ export type AdmissionApplicationGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: AdmissionApplicationCountAggregateOutputType | null
+  _avg: AdmissionApplicationAvgAggregateOutputType | null
+  _sum: AdmissionApplicationSumAggregateOutputType | null
   _min: AdmissionApplicationMinAggregateOutputType | null
   _max: AdmissionApplicationMaxAggregateOutputType | null
 }
@@ -335,6 +415,12 @@ export type AdmissionApplicationWhereInput = {
   guardianName?: Prisma.StringFilter<"AdmissionApplication"> | string
   guardianPhone?: Prisma.StringFilter<"AdmissionApplication"> | string
   guardianRelation?: Prisma.EnumGuardianRelationFilter<"AdmissionApplication"> | $Enums.GuardianRelation
+  admissionFee?: Prisma.DecimalNullableFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFilter<"AdmissionApplication"> | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"AdmissionApplication"> | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
+  feePaidAt?: Prisma.DateTimeNullableFilter<"AdmissionApplication"> | Date | string | null
   status?: Prisma.EnumAdmissionStatusFilter<"AdmissionApplication"> | $Enums.AdmissionStatus
   rejectReason?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
   studentId?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
@@ -366,6 +452,12 @@ export type AdmissionApplicationOrderByWithRelationInput = {
   guardianName?: Prisma.SortOrder
   guardianPhone?: Prisma.SortOrder
   guardianRelation?: Prisma.SortOrder
+  admissionFee?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
+  feeStatus?: Prisma.SortOrder
+  feePaymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  feeTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePaidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectReason?: Prisma.SortOrderInput | Prisma.SortOrder
   studentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -402,6 +494,12 @@ export type AdmissionApplicationWhereUniqueInput = Prisma.AtLeast<{
   guardianName?: Prisma.StringFilter<"AdmissionApplication"> | string
   guardianPhone?: Prisma.StringFilter<"AdmissionApplication"> | string
   guardianRelation?: Prisma.EnumGuardianRelationFilter<"AdmissionApplication"> | $Enums.GuardianRelation
+  admissionFee?: Prisma.DecimalNullableFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFilter<"AdmissionApplication"> | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"AdmissionApplication"> | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
+  feePaidAt?: Prisma.DateTimeNullableFilter<"AdmissionApplication"> | Date | string | null
   status?: Prisma.EnumAdmissionStatusFilter<"AdmissionApplication"> | $Enums.AdmissionStatus
   rejectReason?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
   appliedAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
@@ -432,6 +530,12 @@ export type AdmissionApplicationOrderByWithAggregationInput = {
   guardianName?: Prisma.SortOrder
   guardianPhone?: Prisma.SortOrder
   guardianRelation?: Prisma.SortOrder
+  admissionFee?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
+  feeStatus?: Prisma.SortOrder
+  feePaymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  feeTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePaidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectReason?: Prisma.SortOrderInput | Prisma.SortOrder
   studentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -440,8 +544,10 @@ export type AdmissionApplicationOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AdmissionApplicationCountOrderByAggregateInput
+  _avg?: Prisma.AdmissionApplicationAvgOrderByAggregateInput
   _max?: Prisma.AdmissionApplicationMaxOrderByAggregateInput
   _min?: Prisma.AdmissionApplicationMinOrderByAggregateInput
+  _sum?: Prisma.AdmissionApplicationSumOrderByAggregateInput
 }
 
 export type AdmissionApplicationScalarWhereWithAggregatesInput = {
@@ -466,6 +572,12 @@ export type AdmissionApplicationScalarWhereWithAggregatesInput = {
   guardianName?: Prisma.StringWithAggregatesFilter<"AdmissionApplication"> | string
   guardianPhone?: Prisma.StringWithAggregatesFilter<"AdmissionApplication"> | string
   guardianRelation?: Prisma.EnumGuardianRelationWithAggregatesFilter<"AdmissionApplication"> | $Enums.GuardianRelation
+  admissionFee?: Prisma.DecimalNullableWithAggregatesFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalWithAggregatesFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"AdmissionApplication"> | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.EnumPaymentMethodNullableWithAggregatesFilter<"AdmissionApplication"> | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionApplication"> | string | null
+  feePaidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionApplication"> | Date | string | null
   status?: Prisma.EnumAdmissionStatusWithAggregatesFilter<"AdmissionApplication"> | $Enums.AdmissionStatus
   rejectReason?: Prisma.StringNullableWithAggregatesFilter<"AdmissionApplication"> | string | null
   studentId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionApplication"> | string | null
@@ -492,6 +604,12 @@ export type AdmissionApplicationCreateInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   appliedAt?: Date | string
@@ -522,6 +640,12 @@ export type AdmissionApplicationUncheckedCreateInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   studentId?: string | null
@@ -548,6 +672,12 @@ export type AdmissionApplicationUpdateInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -578,6 +708,12 @@ export type AdmissionApplicationUncheckedUpdateInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -606,6 +742,12 @@ export type AdmissionApplicationCreateManyInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   studentId?: string | null
@@ -632,6 +774,12 @@ export type AdmissionApplicationUpdateManyMutationInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -659,6 +807,12 @@ export type AdmissionApplicationUncheckedUpdateManyInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -702,6 +856,12 @@ export type AdmissionApplicationCountOrderByAggregateInput = {
   guardianName?: Prisma.SortOrder
   guardianPhone?: Prisma.SortOrder
   guardianRelation?: Prisma.SortOrder
+  admissionFee?: Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
+  feeStatus?: Prisma.SortOrder
+  feePaymentMethod?: Prisma.SortOrder
+  feeTransactionId?: Prisma.SortOrder
+  feePaidAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectReason?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
@@ -709,6 +869,11 @@ export type AdmissionApplicationCountOrderByAggregateInput = {
   admittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AdmissionApplicationAvgOrderByAggregateInput = {
+  admissionFee?: Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
 }
 
 export type AdmissionApplicationMaxOrderByAggregateInput = {
@@ -730,6 +895,12 @@ export type AdmissionApplicationMaxOrderByAggregateInput = {
   guardianName?: Prisma.SortOrder
   guardianPhone?: Prisma.SortOrder
   guardianRelation?: Prisma.SortOrder
+  admissionFee?: Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
+  feeStatus?: Prisma.SortOrder
+  feePaymentMethod?: Prisma.SortOrder
+  feeTransactionId?: Prisma.SortOrder
+  feePaidAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectReason?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
@@ -758,6 +929,12 @@ export type AdmissionApplicationMinOrderByAggregateInput = {
   guardianName?: Prisma.SortOrder
   guardianPhone?: Prisma.SortOrder
   guardianRelation?: Prisma.SortOrder
+  admissionFee?: Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
+  feeStatus?: Prisma.SortOrder
+  feePaymentMethod?: Prisma.SortOrder
+  feeTransactionId?: Prisma.SortOrder
+  feePaidAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectReason?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
@@ -765,6 +942,11 @@ export type AdmissionApplicationMinOrderByAggregateInput = {
   admittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AdmissionApplicationSumOrderByAggregateInput = {
+  admissionFee?: Prisma.SortOrder
+  feePaidAmount?: Prisma.SortOrder
 }
 
 export type AdmissionApplicationNullableScalarRelationFilter = {
@@ -828,6 +1010,14 @@ export type NullableEnumBloodGroupFieldUpdateOperationsInput = {
 
 export type EnumGuardianRelationFieldUpdateOperationsInput = {
   set?: $Enums.GuardianRelation
+}
+
+export type EnumPaymentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentStatus
+}
+
+export type NullableEnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod | null
 }
 
 export type EnumAdmissionStatusFieldUpdateOperationsInput = {
@@ -925,6 +1115,12 @@ export type AdmissionApplicationCreateWithoutDesiredClassInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   appliedAt?: Date | string
@@ -953,6 +1149,12 @@ export type AdmissionApplicationUncheckedCreateWithoutDesiredClassInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   studentId?: string | null
@@ -1010,6 +1212,12 @@ export type AdmissionApplicationScalarWhereInput = {
   guardianName?: Prisma.StringFilter<"AdmissionApplication"> | string
   guardianPhone?: Prisma.StringFilter<"AdmissionApplication"> | string
   guardianRelation?: Prisma.EnumGuardianRelationFilter<"AdmissionApplication"> | $Enums.GuardianRelation
+  admissionFee?: Prisma.DecimalNullableFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFilter<"AdmissionApplication"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFilter<"AdmissionApplication"> | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"AdmissionApplication"> | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
+  feePaidAt?: Prisma.DateTimeNullableFilter<"AdmissionApplication"> | Date | string | null
   status?: Prisma.EnumAdmissionStatusFilter<"AdmissionApplication"> | $Enums.AdmissionStatus
   rejectReason?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
   studentId?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
@@ -1036,6 +1244,12 @@ export type AdmissionApplicationCreateWithoutStudentInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   appliedAt?: Date | string
@@ -1065,6 +1279,12 @@ export type AdmissionApplicationUncheckedCreateWithoutStudentInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   appliedAt?: Date | string
@@ -1106,6 +1326,12 @@ export type AdmissionApplicationUpdateWithoutStudentInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1135,6 +1361,12 @@ export type AdmissionApplicationUncheckedUpdateWithoutStudentInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1160,6 +1392,12 @@ export type AdmissionApplicationCreateWithoutSchoolInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   appliedAt?: Date | string
@@ -1188,6 +1426,12 @@ export type AdmissionApplicationUncheckedCreateWithoutSchoolInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   studentId?: string | null
@@ -1241,6 +1485,12 @@ export type AdmissionApplicationCreateManyDesiredClassInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   studentId?: string | null
@@ -1267,6 +1517,12 @@ export type AdmissionApplicationUpdateWithoutDesiredClassInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1295,6 +1551,12 @@ export type AdmissionApplicationUncheckedUpdateWithoutDesiredClassInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1322,6 +1584,12 @@ export type AdmissionApplicationUncheckedUpdateManyWithoutDesiredClassInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1349,6 +1617,12 @@ export type AdmissionApplicationCreateManySchoolInput = {
   guardianName: string
   guardianPhone: string
   guardianRelation?: $Enums.GuardianRelation
+  admissionFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: $Enums.PaymentStatus
+  feePaymentMethod?: $Enums.PaymentMethod | null
+  feeTransactionId?: string | null
+  feePaidAt?: Date | string | null
   status?: $Enums.AdmissionStatus
   rejectReason?: string | null
   studentId?: string | null
@@ -1375,6 +1649,12 @@ export type AdmissionApplicationUpdateWithoutSchoolInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1403,6 +1683,12 @@ export type AdmissionApplicationUncheckedUpdateWithoutSchoolInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1430,6 +1716,12 @@ export type AdmissionApplicationUncheckedUpdateManyWithoutSchoolInput = {
   guardianName?: Prisma.StringFieldUpdateOperationsInput | string
   guardianPhone?: Prisma.StringFieldUpdateOperationsInput | string
   guardianRelation?: Prisma.EnumGuardianRelationFieldUpdateOperationsInput | $Enums.GuardianRelation
+  admissionFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  feePaidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  feePaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  feeTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feePaidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAdmissionStatusFieldUpdateOperationsInput | $Enums.AdmissionStatus
   rejectReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1460,6 +1752,12 @@ export type AdmissionApplicationSelect<ExtArgs extends runtime.Types.Extensions.
   guardianName?: boolean
   guardianPhone?: boolean
   guardianRelation?: boolean
+  admissionFee?: boolean
+  feePaidAmount?: boolean
+  feeStatus?: boolean
+  feePaymentMethod?: boolean
+  feeTransactionId?: boolean
+  feePaidAt?: boolean
   status?: boolean
   rejectReason?: boolean
   studentId?: boolean
@@ -1491,6 +1789,12 @@ export type AdmissionApplicationSelectCreateManyAndReturn<ExtArgs extends runtim
   guardianName?: boolean
   guardianPhone?: boolean
   guardianRelation?: boolean
+  admissionFee?: boolean
+  feePaidAmount?: boolean
+  feeStatus?: boolean
+  feePaymentMethod?: boolean
+  feeTransactionId?: boolean
+  feePaidAt?: boolean
   status?: boolean
   rejectReason?: boolean
   studentId?: boolean
@@ -1522,6 +1826,12 @@ export type AdmissionApplicationSelectUpdateManyAndReturn<ExtArgs extends runtim
   guardianName?: boolean
   guardianPhone?: boolean
   guardianRelation?: boolean
+  admissionFee?: boolean
+  feePaidAmount?: boolean
+  feeStatus?: boolean
+  feePaymentMethod?: boolean
+  feeTransactionId?: boolean
+  feePaidAt?: boolean
   status?: boolean
   rejectReason?: boolean
   studentId?: boolean
@@ -1553,6 +1863,12 @@ export type AdmissionApplicationSelectScalar = {
   guardianName?: boolean
   guardianPhone?: boolean
   guardianRelation?: boolean
+  admissionFee?: boolean
+  feePaidAmount?: boolean
+  feeStatus?: boolean
+  feePaymentMethod?: boolean
+  feeTransactionId?: boolean
+  feePaidAt?: boolean
   status?: boolean
   rejectReason?: boolean
   studentId?: boolean
@@ -1562,7 +1878,7 @@ export type AdmissionApplicationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AdmissionApplicationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "schoolId" | "applicationNo" | "name" | "nameBn" | "birthRegNo" | "nid" | "gender" | "religion" | "bloodGroup" | "dateOfBirth" | "photo" | "address" | "previousSchool" | "desiredClassId" | "guardianName" | "guardianPhone" | "guardianRelation" | "status" | "rejectReason" | "studentId" | "appliedAt" | "admittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionApplication"]>
+export type AdmissionApplicationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "schoolId" | "applicationNo" | "name" | "nameBn" | "birthRegNo" | "nid" | "gender" | "religion" | "bloodGroup" | "dateOfBirth" | "photo" | "address" | "previousSchool" | "desiredClassId" | "guardianName" | "guardianPhone" | "guardianRelation" | "admissionFee" | "feePaidAmount" | "feeStatus" | "feePaymentMethod" | "feeTransactionId" | "feePaidAt" | "status" | "rejectReason" | "studentId" | "appliedAt" | "admittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionApplication"]>
 export type AdmissionApplicationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   school?: boolean | Prisma.SchoolDefaultArgs<ExtArgs>
   desiredClass?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
@@ -1605,6 +1921,12 @@ export type $AdmissionApplicationPayload<ExtArgs extends runtime.Types.Extension
     guardianName: string
     guardianPhone: string
     guardianRelation: $Enums.GuardianRelation
+    admissionFee: runtime.Decimal | null
+    feePaidAmount: runtime.Decimal
+    feeStatus: $Enums.PaymentStatus
+    feePaymentMethod: $Enums.PaymentMethod | null
+    feeTransactionId: string | null
+    feePaidAt: Date | null
     status: $Enums.AdmissionStatus
     rejectReason: string | null
     studentId: string | null
@@ -2056,6 +2378,12 @@ export interface AdmissionApplicationFieldRefs {
   readonly guardianName: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly guardianPhone: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly guardianRelation: Prisma.FieldRef<"AdmissionApplication", 'GuardianRelation'>
+  readonly admissionFee: Prisma.FieldRef<"AdmissionApplication", 'Decimal'>
+  readonly feePaidAmount: Prisma.FieldRef<"AdmissionApplication", 'Decimal'>
+  readonly feeStatus: Prisma.FieldRef<"AdmissionApplication", 'PaymentStatus'>
+  readonly feePaymentMethod: Prisma.FieldRef<"AdmissionApplication", 'PaymentMethod'>
+  readonly feeTransactionId: Prisma.FieldRef<"AdmissionApplication", 'String'>
+  readonly feePaidAt: Prisma.FieldRef<"AdmissionApplication", 'DateTime'>
   readonly status: Prisma.FieldRef<"AdmissionApplication", 'AdmissionStatus'>
   readonly rejectReason: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly studentId: Prisma.FieldRef<"AdmissionApplication", 'String'>

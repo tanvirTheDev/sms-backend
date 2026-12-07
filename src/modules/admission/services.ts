@@ -2,8 +2,12 @@
 
 import { prisma } from "../../lib/prisma";
 import { hashPassword } from "../../utils/token";
-import { UserRole } from "../../generated/prisma/enums";
-import { generateNextStudentId, generateNextApplicationNo } from "../../lib/idGenerator";
+import { UserRole, PaymentStatus } from "../../generated/prisma/enums";
+import {
+    generateNextStudentId,
+    generateNextApplicationNo,
+    generateNextReceiptNumber,
+} from "../../lib/idGenerator";
 import { AppError } from "../../utils/AppError";
 import type {
     CreateAdmissionInput,
@@ -25,6 +29,8 @@ const admissionSummarySelect = {
     photo: true,
     guardianName: true,
     guardianPhone: true,
+    admissionFee: true,
+    feeStatus: true,
     status: true,
     appliedAt: true,
     admittedAt: true,
@@ -51,6 +57,12 @@ const admissionDetailSelect = {
     guardianName: true,
     guardianPhone: true,
     guardianRelation: true,
+    admissionFee: true,
+    feePaidAmount: true,
+    feeStatus: true,
+    feePaymentMethod: true,
+    feeTransactionId: true,
+    feePaidAt: true,
     status: true,
     rejectReason: true,
     studentId: true,
@@ -195,7 +207,11 @@ export async function admit(
         where: { id: input.sectionId, class: { schoolWing: { schoolId } } },
         select: {
             id: true,
-            class: { select: { academicYear: { select: { year: true } } } },
+            class: {
+                select: {
+                    academicYear: { select: { id: true, year: true } },
+                },
+            },
         },
     });
     if (!section) throw new AppError("SECTION_NOT_FOUND", 404);
@@ -213,6 +229,21 @@ export async function admit(
     );
 
     const passwordHash = await hashPassword(input.password);
+
+    // ── Admission fee settlement ────────────────────────────────
+    const admissionFee = application.admissionFee
+        ? Number(application.admissionFee)
+        : 0;
+    const feePaidAmount = Math.min(input.feePaidAmount ?? 0, admissionFee);
+    const feeStatus: PaymentStatus =
+        feePaidAmount >= admissionFee && admissionFee > 0
+            ? PaymentStatus.PAID
+            : feePaidAmount > 0
+              ? PaymentStatus.PARTIAL
+              : PaymentStatus.UNPAID;
+    const feeReceiptNo =
+        feePaidAmount > 0 ? await generateNextReceiptNumber(schoolId) : null;
+    const feePaidAt = feePaidAmount > 0 ? new Date() : null;
 
     return prisma.$transaction(async (tx) => {
         const user = await tx.user.create({
@@ -257,12 +288,36 @@ export async function admit(
             },
         });
 
+        if (admissionFee > 0) {
+            await tx.feeCollection.create({
+                data: {
+                    schoolId,
+                    studentId: student.id,
+                    academicYearId: section.class.academicYear.id,
+                    feeType: "ADMISSION",
+                    billingYear: section.class.academicYear.year,
+                    amount: admissionFee,
+                    paidAmount: feePaidAmount,
+                    status: feeStatus,
+                    paymentMethod: input.paymentMethod ?? null,
+                    transactionId: input.transactionId ?? null,
+                    receiptNo: feeReceiptNo,
+                    paidAt: feePaidAt,
+                },
+            });
+        }
+
         return tx.admissionApplication.update({
             where: { id },
             data: {
                 status: "ADMITTED",
                 studentId: student.id,
                 admittedAt: new Date(),
+                feePaidAmount,
+                feeStatus,
+                feePaymentMethod: input.paymentMethod ?? null,
+                feeTransactionId: input.transactionId ?? null,
+                feePaidAt,
             },
             select: admissionDetailSelect,
         });

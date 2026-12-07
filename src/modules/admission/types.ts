@@ -1,5 +1,5 @@
 /** @format */
-import { Gender, Religion, BloodGroup, GuardianRelation } from "../../generated/prisma/enums";
+import { Gender, Religion, BloodGroup, GuardianRelation, PaymentMethod } from "../../generated/prisma/enums";
 
 export interface CreateAdmissionInput {
     name: string;
@@ -17,6 +17,7 @@ export interface CreateAdmissionInput {
     guardianName: string;
     guardianPhone: string;
     guardianRelation?: GuardianRelation;
+    admissionFee?: number;
 }
 
 export interface UpdateAdmissionInput {
@@ -35,11 +36,15 @@ export interface UpdateAdmissionInput {
     guardianName?: string;
     guardianPhone?: string;
     guardianRelation?: GuardianRelation;
+    admissionFee?: number;
 }
 
 export interface AdmitApplicationInput {
     sectionId: string;
     password: string;
+    feePaidAmount?: number;
+    paymentMethod?: PaymentMethod;
+    transactionId?: string;
 }
 
 export interface RejectApplicationInput {

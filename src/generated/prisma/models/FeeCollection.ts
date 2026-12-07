@@ -775,10 +775,6 @@ export type FeeCollectionUncheckedUpdateManyWithoutFeeStructureNestedInput = {
   deleteMany?: Prisma.FeeCollectionScalarWhereInput | Prisma.FeeCollectionScalarWhereInput[]
 }
 
-export type EnumPaymentStatusFieldUpdateOperationsInput = {
-  set?: $Enums.PaymentStatus
-}
-
 export type FeeCollectionCreateNestedOneWithoutPaymentSessionsInput = {
   create?: Prisma.XOR<Prisma.FeeCollectionCreateWithoutPaymentSessionsInput, Prisma.FeeCollectionUncheckedCreateWithoutPaymentSessionsInput>
   connectOrCreate?: Prisma.FeeCollectionCreateOrConnectWithoutPaymentSessionsInput

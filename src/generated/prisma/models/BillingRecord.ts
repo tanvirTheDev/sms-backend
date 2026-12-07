@@ -557,10 +557,6 @@ export type BillingRecordUncheckedUpdateManyWithoutSubscriptionNestedInput = {
   deleteMany?: Prisma.BillingRecordScalarWhereInput | Prisma.BillingRecordScalarWhereInput[]
 }
 
-export type NullableEnumPaymentMethodFieldUpdateOperationsInput = {
-  set?: $Enums.PaymentMethod | null
-}
-
 export type BillingRecordCreateWithoutSubscriptionInput = {
   id?: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string

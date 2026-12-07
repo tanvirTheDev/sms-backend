@@ -34,6 +34,16 @@ const GuardianRelationSchema = z.enum([
     "OTHER",
 ]);
 const AdmissionStatusSchema = z.enum(["APPLIED", "ADMITTED", "REJECTED"]);
+const PaymentMethodSchema = z.enum([
+    "CASH",
+    "BKASH",
+    "NAGAD",
+    "ROCKET",
+    "UPAY",
+    "BANK",
+    "CHEQUE",
+    "MFS",
+]);
 
 // ─── Params ───────────────────────────────────────────────────
 
@@ -68,6 +78,17 @@ const optionalDate = z
     .optional()
     .transform((v) => (v ? new Date(v) : undefined));
 
+// multipart/form-data sends every field as a string, including numbers,
+// and an empty input yields "" rather than omitting the key.
+const optionalAmount = z.preprocess(
+    (v) => (v === "" || v === undefined || v === null ? undefined : v),
+    z.coerce
+        .number({ message: "Must be a number" })
+        .nonnegative("Must be zero or greater")
+        .max(99_999_999.99, "Amount is too large")
+        .optional(),
+);
+
 // ─── Body shapes ──────────────────────────────────────────────
 // photo is NOT accepted in the body — the controller sets it
 // after Cloudinary upload.
@@ -92,6 +113,7 @@ const createAdmissionShape = z.object({
             "Invalid Bangladeshi phone number",
         ),
     guardianRelation: GuardianRelationSchema.optional(),
+    admissionFee: optionalAmount,
 });
 
 const updateAdmissionShape = createAdmissionShape.partial();
@@ -130,6 +152,13 @@ export const admitApplicationSchema = z.object({
     body: z.object({
         sectionId: z.string().cuid("Invalid sectionId"),
         password: z.string().min(6, "Password must be at least 6 characters"),
+        feePaidAmount: z
+            .number({ message: "Must be a number" })
+            .nonnegative("Must be zero or greater")
+            .max(99_999_999.99, "Amount is too large")
+            .optional(),
+        paymentMethod: PaymentMethodSchema.optional(),
+        transactionId: z.string().max(100).optional(),
     }),
 });
 

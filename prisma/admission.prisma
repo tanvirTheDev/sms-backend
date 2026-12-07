@@ -21,6 +21,13 @@ model AdmissionApplication {
   guardianPhone    String
   guardianRelation GuardianRelation @default(FATHER)
 
+  admissionFee     Decimal?       @db.Decimal(10, 2)
+  feePaidAmount    Decimal        @default(0) @db.Decimal(10, 2)
+  feeStatus        PaymentStatus  @default(UNPAID)
+  feePaymentMethod PaymentMethod?
+  feeTransactionId String?
+  feePaidAt        DateTime?
+
   status       AdmissionStatus @default(APPLIED)
   rejectReason String?
 
