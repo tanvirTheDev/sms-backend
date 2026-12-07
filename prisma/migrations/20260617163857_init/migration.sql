@@ -1,3 +1,5 @@
+SET search_path TO sms, public;
+
 /*
   Warnings:
 

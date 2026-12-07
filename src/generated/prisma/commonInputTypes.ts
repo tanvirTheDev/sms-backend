@@ -324,6 +324,91 @@ export type EnumBoardExamTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumBoardExamTypeFilter<$PrismaModel>
 }
 
+export type EnumGenderFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
+}
+
+export type EnumReligionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel> | $Enums.Religion | null
+}
+
+export type EnumBloodGroupNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel> | $Enums.BloodGroup | null
+}
+
+export type EnumGuardianRelationFilter<$PrismaModel = never> = {
+  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
+  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel> | $Enums.GuardianRelation
+}
+
+export type EnumAdmissionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionStatus | Prisma.EnumAdmissionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionStatusFilter<$PrismaModel> | $Enums.AdmissionStatus
+}
+
+export type EnumGenderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderWithAggregatesFilter<$PrismaModel> | $Enums.Gender
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+}
+
+export type EnumReligionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReligionNullableWithAggregatesFilter<$PrismaModel> | $Enums.Religion | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
+}
+
+export type EnumBloodGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBloodGroupNullableWithAggregatesFilter<$PrismaModel> | $Enums.BloodGroup | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
+}
+
+export type EnumGuardianRelationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
+  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGuardianRelationWithAggregatesFilter<$PrismaModel> | $Enums.GuardianRelation
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
+}
+
+export type EnumAdmissionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionStatus | Prisma.EnumAdmissionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionStatusFilter<$PrismaModel>
+}
+
 export type EnumNoticeTargetFilter<$PrismaModel = never> = {
   equals?: $Enums.NoticeTarget | Prisma.EnumNoticeTargetFieldRefInput<$PrismaModel>
   in?: $Enums.NoticeTarget[] | Prisma.ListEnumNoticeTargetFieldRefInput<$PrismaModel>
@@ -596,27 +681,6 @@ export type EnumOtpPurposeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOtpPurposeFilter<$PrismaModel>
 }
 
-export type EnumGenderFilter<$PrismaModel = never> = {
-  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
-  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
-}
-
-export type EnumReligionNullableFilter<$PrismaModel = never> = {
-  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
-  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel> | $Enums.Religion | null
-}
-
-export type EnumBloodGroupNullableFilter<$PrismaModel = never> = {
-  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
-  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel> | $Enums.BloodGroup | null
-}
-
 export type EnumStaffRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.StaffRole | Prisma.EnumStaffRoleFieldRefInput<$PrismaModel>
   in?: $Enums.StaffRole[] | Prisma.ListEnumStaffRoleFieldRefInput<$PrismaModel>
@@ -629,36 +693,6 @@ export type EnumManagementTypeFilter<$PrismaModel = never> = {
   in?: $Enums.ManagementType[] | Prisma.ListEnumManagementTypeFieldRefInput<$PrismaModel>
   notIn?: $Enums.ManagementType[] | Prisma.ListEnumManagementTypeFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumManagementTypeFilter<$PrismaModel> | $Enums.ManagementType
-}
-
-export type EnumGenderWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
-  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGenderWithAggregatesFilter<$PrismaModel> | $Enums.Gender
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
-}
-
-export type EnumReligionNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
-  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumReligionNullableWithAggregatesFilter<$PrismaModel> | $Enums.Religion | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
-}
-
-export type EnumBloodGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
-  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumBloodGroupNullableWithAggregatesFilter<$PrismaModel> | $Enums.BloodGroup | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
 }
 
 export type EnumStaffRoleWithAggregatesFilter<$PrismaModel = never> = {
@@ -747,23 +781,6 @@ export type EnumLeaveStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
-}
-
-export type EnumGuardianRelationFilter<$PrismaModel = never> = {
-  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
-  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel> | $Enums.GuardianRelation
-}
-
-export type EnumGuardianRelationWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
-  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGuardianRelationWithAggregatesFilter<$PrismaModel> | $Enums.GuardianRelation
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
 }
 
 export type EnumTransferStatusFilter<$PrismaModel = never> = {
@@ -1395,6 +1412,91 @@ export type NestedEnumBoardExamTypeWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumBoardExamTypeFilter<$PrismaModel>
 }
 
+export type NestedEnumGenderFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
+}
+
+export type NestedEnumReligionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel> | $Enums.Religion | null
+}
+
+export type NestedEnumBloodGroupNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel> | $Enums.BloodGroup | null
+}
+
+export type NestedEnumGuardianRelationFilter<$PrismaModel = never> = {
+  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
+  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel> | $Enums.GuardianRelation
+}
+
+export type NestedEnumAdmissionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionStatus | Prisma.EnumAdmissionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionStatusFilter<$PrismaModel> | $Enums.AdmissionStatus
+}
+
+export type NestedEnumGenderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderWithAggregatesFilter<$PrismaModel> | $Enums.Gender
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+}
+
+export type NestedEnumReligionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReligionNullableWithAggregatesFilter<$PrismaModel> | $Enums.Religion | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumBloodGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBloodGroupNullableWithAggregatesFilter<$PrismaModel> | $Enums.BloodGroup | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumGuardianRelationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
+  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGuardianRelationWithAggregatesFilter<$PrismaModel> | $Enums.GuardianRelation
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
+}
+
+export type NestedEnumAdmissionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionStatus | Prisma.EnumAdmissionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumNoticeTargetFilter<$PrismaModel = never> = {
   equals?: $Enums.NoticeTarget | Prisma.EnumNoticeTargetFieldRefInput<$PrismaModel>
   in?: $Enums.NoticeTarget[] | Prisma.ListEnumNoticeTargetFieldRefInput<$PrismaModel>
@@ -1640,27 +1742,6 @@ export type NestedEnumOtpPurposeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOtpPurposeFilter<$PrismaModel>
 }
 
-export type NestedEnumGenderFilter<$PrismaModel = never> = {
-  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
-  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
-}
-
-export type NestedEnumReligionNullableFilter<$PrismaModel = never> = {
-  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
-  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel> | $Enums.Religion | null
-}
-
-export type NestedEnumBloodGroupNullableFilter<$PrismaModel = never> = {
-  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
-  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel> | $Enums.BloodGroup | null
-}
-
 export type NestedEnumStaffRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.StaffRole | Prisma.EnumStaffRoleFieldRefInput<$PrismaModel>
   in?: $Enums.StaffRole[] | Prisma.ListEnumStaffRoleFieldRefInput<$PrismaModel>
@@ -1673,36 +1754,6 @@ export type NestedEnumManagementTypeFilter<$PrismaModel = never> = {
   in?: $Enums.ManagementType[] | Prisma.ListEnumManagementTypeFieldRefInput<$PrismaModel>
   notIn?: $Enums.ManagementType[] | Prisma.ListEnumManagementTypeFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumManagementTypeFilter<$PrismaModel> | $Enums.ManagementType
-}
-
-export type NestedEnumGenderWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
-  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGenderWithAggregatesFilter<$PrismaModel> | $Enums.Gender
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
-}
-
-export type NestedEnumReligionNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Religion | Prisma.EnumReligionFieldRefInput<$PrismaModel> | null
-  in?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.Religion[] | Prisma.ListEnumReligionFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumReligionNullableWithAggregatesFilter<$PrismaModel> | $Enums.Religion | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumReligionNullableFilter<$PrismaModel>
-}
-
-export type NestedEnumBloodGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.BloodGroup | Prisma.EnumBloodGroupFieldRefInput<$PrismaModel> | null
-  in?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  notIn?: $Enums.BloodGroup[] | Prisma.ListEnumBloodGroupFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedEnumBloodGroupNullableWithAggregatesFilter<$PrismaModel> | $Enums.BloodGroup | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumBloodGroupNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumStaffRoleWithAggregatesFilter<$PrismaModel = never> = {
@@ -1791,23 +1842,6 @@ export type NestedEnumLeaveStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaveStatusFilter<$PrismaModel>
-}
-
-export type NestedEnumGuardianRelationFilter<$PrismaModel = never> = {
-  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
-  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel> | $Enums.GuardianRelation
-}
-
-export type NestedEnumGuardianRelationWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.GuardianRelation | Prisma.EnumGuardianRelationFieldRefInput<$PrismaModel>
-  in?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  notIn?: $Enums.GuardianRelation[] | Prisma.ListEnumGuardianRelationFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumGuardianRelationWithAggregatesFilter<$PrismaModel> | $Enums.GuardianRelation
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumGuardianRelationFilter<$PrismaModel>
 }
 
 export type NestedEnumTransferStatusFilter<$PrismaModel = never> = {

@@ -40,6 +40,11 @@ const routes_24 = require("../modules/library/routes");
 const routes_25 = require("../modules/transport/routes");
 const routes_26 = require("../modules/payments/routes");
 const routes_27 = require("../modules/exam/routes");
+const routes_28 = __importDefault(require("../modules/gallary/routes"));
+//settings
+const routes_29 = __importDefault(require("../modules/school-settings/routes"));
+const routes_30 = __importDefault(require("../modules/system-settings/routes"));
+const routes_31 = __importDefault(require("../modules/saas/routes"));
 const router = (0, express_1.Router)({ mergeParams: true });
 /* -------------------------------------------------------------------------- */
 /*                                   AUTH                                     */
@@ -101,9 +106,6 @@ router.use("/schools/:schoolId/transport/vehicles", routes_25.vehicleRouter);
 router.use("/schools/:schoolId/transport/routes", routes_25.transportRouteRouter);
 router.use("/schools/:schoolId/transport/assignments", routes_25.transportAssignmentRouter);
 /* -------------------------------------------------------------------------- */
-/*                                   TODOs                                    */
-/* -------------------------------------------------------------------------- */
-/* -------------------------------------------------------------------------- */
 /*                                   EXAMS                                    */
 /* -------------------------------------------------------------------------- */
 router.use("/schools/:schoolId/exams", routes_27.examRouter);
@@ -113,17 +115,22 @@ router.use("/schools/:schoolId/students/:studentId", routes_27.studentResultCard
 /* -------------------------------------------------------------------------- */
 router.use("/payments", routes_26.publicPaymentRouter);
 router.use("/schools/:schoolId/payments", routes_26.schoolPaymentRouter);
-// router.use("/schools/:schoolId/exam-schedules", examScheduleRouter);
-// router.use(
-//     "/schools/:schoolId/exam-schedules/:examScheduleId/results",
-//     examResultRouter,
-// );
-// router.use(
-//     "/schools/:schoolId/students/:studentId/results",
-//     studentResultRouter,
-// );
+/* -------------------------------------------------------------------------- */
+/*                                   SETTINGS                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/schools/:schoolId/settings", routes_29.default);
+router.use("/system/settings", routes_30.default);
+/* -------------------------------------------------------------------------- */
+/*                                   TODOs                                    */
+/* -------------------------------------------------------------------------- */
 // TODO: Board Exams
-// TODO: Gallery
-// TODO: SaaS Features
+/* -------------------------------------------------------------------------- */
+/*                                   Gallary                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/schools/:schoolId/gallery", routes_28.default);
+/* -------------------------------------------------------------------------- */
+/*                                   SAAS                                    */
+/* -------------------------------------------------------------------------- */
+router.use("/saas", routes_31.default);
 exports.default = router;
 //# sourceMappingURL=index.js.map

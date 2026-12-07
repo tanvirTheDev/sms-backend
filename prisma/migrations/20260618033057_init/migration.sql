@@ -1,3 +1,5 @@
+SET search_path TO sms, public;
+
 -- AlterTable
 ALTER TABLE "PaymentSession" ADD COLUMN     "cardType" TEXT,
 ADD COLUMN     "currency" TEXT NOT NULL DEFAULT 'BDT',

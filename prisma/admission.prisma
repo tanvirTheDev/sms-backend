@@ -1,0 +1,48 @@
+model AdmissionApplication {
+  id            String @id @default(cuid())
+  schoolId      String
+  applicationNo String
+
+  name           String
+  nameBn         String?
+  birthRegNo     String?
+  nid            String?
+  gender         Gender
+  religion       Religion?
+  bloodGroup     BloodGroup?
+  dateOfBirth    DateTime?
+  photo          String?
+  address        String?
+  previousSchool String?
+
+  desiredClassId String
+
+  guardianName     String
+  guardianPhone    String
+  guardianRelation GuardianRelation @default(FATHER)
+
+  status       AdmissionStatus @default(APPLIED)
+  rejectReason String?
+
+  studentId  String?   @unique
+  appliedAt  DateTime  @default(now())
+  admittedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  school       School   @relation(fields: [schoolId], references: [id])
+  desiredClass Class    @relation(fields: [desiredClassId], references: [id])
+  student      Student? @relation(fields: [studentId], references: [id])
+
+  @@unique([schoolId, applicationNo])
+  @@index([schoolId, status])
+  @@schema("sms")
+}
+
+enum AdmissionStatus {
+  APPLIED
+  ADMITTED
+  REJECTED
+
+  @@schema("sms")
+}

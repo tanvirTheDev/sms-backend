@@ -1,5 +1,4 @@
 model FeeStructure {
-  @@schema("sms")
   id             String   @id @default(cuid())
   schoolId       String
   academicYearId String
@@ -18,10 +17,10 @@ model FeeStructure {
   collections FeeCollection[]
 
   @@unique([academicYearId, classId, feeType])
+  @@schema("sms")
 }
 
 model FeeCollection {
-  @@schema("sms")
   id             String  @id @default(cuid())
   schoolId       String
   studentId      String
@@ -60,10 +59,10 @@ model FeeCollection {
   @@index([schoolId, studentId])
   @@index([schoolId, status])
   @@index([academicYearId])
+  @@schema("sms")
 }
 
 model Expense {
-  @@schema("sms")
   id       String @id @default(cuid())
   schoolId String
 
@@ -87,10 +86,10 @@ model Expense {
   // createdByUser User @relation(fields: [createdBy], references: [id])
 
   @@index([schoolId])
+  @@schema("sms")
 }
 
 model SalaryRecord {
-  @@schema("sms")
   id String @id @default(cuid())
 
   staffId        String
@@ -122,10 +121,10 @@ model SalaryRecord {
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
 
   @@unique([staffId, month, year])
+  @@schema("sms")
 }
 
 model LibraryBook {
-  @@schema("sms")
   id String @id @default(cuid())
 
   schoolId String
@@ -148,10 +147,10 @@ model LibraryBook {
   issues LibraryIssue[]
 
   @@unique([schoolId, isbn])
+  @@schema("sms")
 }
 
 model LibraryIssue {
-  @@schema("sms")
   id String @id @default(cuid())
 
   bookId String
@@ -168,10 +167,11 @@ model LibraryIssue {
 
   book    LibraryBook @relation(fields: [bookId], references: [id])
   student Student     @relation(fields: [studentId], references: [id])
+
+  @@schema("sms")
 }
 
 model Vehicle {
-  @@schema("sms")
   id String @id @default(cuid())
 
   schoolId String
@@ -196,10 +196,10 @@ model Vehicle {
   routes TransportRoute[]
 
   @@unique([schoolId, registrationNo])
+  @@schema("sms")
 }
 
 model TransportRoute {
-  @@schema("sms")
   id String @id @default(cuid())
 
   schoolId  String
@@ -221,10 +221,10 @@ model TransportRoute {
   assignments TransportAssignment[]
 
   @@unique([schoolId, name])
+  @@schema("sms")
 }
 
 model TransportAssignment {
-  @@schema("sms")
   id String @id @default(cuid())
 
   studentId String @unique
@@ -242,6 +242,7 @@ model TransportAssignment {
   academicYear AcademicYear   @relation(fields: [academicYearId], references: [id])
 
   @@index([academicYearId])
+  @@schema("sms")
 }
 
 enum PaymentSessionStatus {
@@ -249,11 +250,11 @@ enum PaymentSessionStatus {
   COMPLETED
   FAILED
   CANCELLED
-	@@schema("sms")
+
+  @@schema("sms")
 }
 
 model PaymentSession {
-  @@schema("sms")
   id              String               @id @default(cuid())
   schoolId        String
   studentId       String
@@ -284,4 +285,5 @@ model PaymentSession {
   @@index([schoolId])
   @@index([studentId])
   @@index([feeCollectionId])
+  @@schema("sms")
 }

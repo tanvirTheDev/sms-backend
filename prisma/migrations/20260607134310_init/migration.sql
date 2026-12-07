@@ -1,3 +1,5 @@
+SET search_path TO sms, public;
+
 -- CreateEnum
 CREATE TYPE "OtpPurpose" AS ENUM ('PHONE_VERIFICATION', 'PASSWORD_RESET', 'LOGIN', 'EMAIL_VERIFICATION');
 

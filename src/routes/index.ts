@@ -20,6 +20,7 @@ import sectionRouter from "../modules/section/routes";
 import classRouter from "../modules/class/routes";
 
 // Students
+import admissionRouter from "../modules/admission/routes";
 import studentRouter from "../modules/students/routes";
 import guardianRouter from "../modules/guardian/routes";
 import studentAttendanceRouter from "../modules/student-attendance/routes";
@@ -99,6 +100,8 @@ router.use("/schools/:schoolId/promotions", promotionRouter);
 /* -------------------------------------------------------------------------- */
 /*                                  STUDENTS                                  */
 /* -------------------------------------------------------------------------- */
+
+router.use("/schools/:schoolId/admissions", admissionRouter);
 
 router.use("/schools/:schoolId/students", studentRouter);
 

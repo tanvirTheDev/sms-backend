@@ -256,3 +256,24 @@ export async function generateNextReceiptNumber(
         seq,
     });
 }
+
+// ════════════════════════════════════════════════════════════
+// ADMISSION APPLICATION NUMBER GENERATOR
+// ════════════════════════════════════════════════════════════
+// Simple fixed format for now: ADM-{year}-{seq}. Resets every
+// calendar year. Not configurable via SchoolSettings — admission
+// is a new module, settings can be added later if a school needs it.
+
+export async function generateNextApplicationNo(
+    schoolId: string,
+): Promise<string> {
+    const year = new Date().getFullYear();
+
+    const seq = await getNextCounterValue(
+        schoolId,
+        CounterType.ADMISSION_NO,
+        year,
+    );
+
+    return `ADM-${year}-${String(seq).padStart(3, "0")}`;
+}

@@ -9,6 +9,15 @@
 * 🟢 You can import this file directly.
 */
 
+export const AdmissionStatus = {
+  APPLIED: 'APPLIED',
+  ADMITTED: 'ADMITTED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type AdmissionStatus = (typeof AdmissionStatus)[keyof typeof AdmissionStatus]
+
+
 export const PaymentSessionStatus = {
   PENDING: 'PENDING',
   COMPLETED: 'COMPLETED',
@@ -519,7 +528,8 @@ export type StudentIdFormat = (typeof StudentIdFormat)[keyof typeof StudentIdFor
 
 export const CounterType = {
   RECEIPT_NUMBER: 'RECEIPT_NUMBER',
-  STUDENT_ID: 'STUDENT_ID'
+  STUDENT_ID: 'STUDENT_ID',
+  ADMISSION_NO: 'ADMISSION_NO'
 } as const
 
 export type CounterType = (typeof CounterType)[keyof typeof CounterType]

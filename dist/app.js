@@ -14,8 +14,18 @@ app.use(express_1.default.json());
 app.use(express_1.default.urlencoded({ extended: true }));
 app.use((0, morgan_1.default)("dev"));
 // ─── CORS ─────────────────────────────────────────────────────────────────────
+const allowedOrigins = new Set([process.env.CORS_ORIGINS, process.env.CLIENT_URL]
+    .flatMap((v) => (v ?? "").split(","))
+    .map((s) => s.trim())
+    .filter(Boolean));
+if (allowedOrigins.size === 0)
+    allowedOrigins.add("http://localhost:5173");
 const corsOptions = {
-    origin: process.env.CLIENT_URL ?? "http://localhost:5173",
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin))
+            return callback(null, true);
+        return callback(new Error(`CORS origin not allowed: ${origin}`));
+    },
     credentials: true,
 };
 app.use((0, cors_1.default)(corsOptions));

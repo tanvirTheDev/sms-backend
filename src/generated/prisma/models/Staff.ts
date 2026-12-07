@@ -932,18 +932,6 @@ export type StaffUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutUserInput, Prisma.StaffUpdateWithoutUserInput>, Prisma.StaffUncheckedUpdateWithoutUserInput>
 }
 
-export type EnumGenderFieldUpdateOperationsInput = {
-  set?: $Enums.Gender
-}
-
-export type NullableEnumReligionFieldUpdateOperationsInput = {
-  set?: $Enums.Religion | null
-}
-
-export type NullableEnumBloodGroupFieldUpdateOperationsInput = {
-  set?: $Enums.BloodGroup | null
-}
-
 export type EnumStaffRoleFieldUpdateOperationsInput = {
   set?: $Enums.StaffRole
 }

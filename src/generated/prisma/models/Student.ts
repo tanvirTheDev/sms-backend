@@ -389,6 +389,7 @@ export type StudentWhereInput = {
   promotionRecords?: Prisma.PromotionRecordListRelationFilter
   boardExamEntries?: Prisma.BoardExamEntryListRelationFilter
   idCard?: Prisma.XOR<Prisma.StudentIdCardNullableScalarRelationFilter, Prisma.StudentIdCardWhereInput> | null
+  admissionApplication?: Prisma.XOR<Prisma.AdmissionApplicationNullableScalarRelationFilter, Prisma.AdmissionApplicationWhereInput> | null
   smsLogs?: Prisma.SmsLogListRelationFilter
   paymentSessions?: Prisma.PaymentSessionListRelationFilter
 }
@@ -432,6 +433,7 @@ export type StudentOrderByWithRelationInput = {
   promotionRecords?: Prisma.PromotionRecordOrderByRelationAggregateInput
   boardExamEntries?: Prisma.BoardExamEntryOrderByRelationAggregateInput
   idCard?: Prisma.StudentIdCardOrderByWithRelationInput
+  admissionApplication?: Prisma.AdmissionApplicationOrderByWithRelationInput
   smsLogs?: Prisma.SmsLogOrderByRelationAggregateInput
   paymentSessions?: Prisma.PaymentSessionOrderByRelationAggregateInput
 }
@@ -480,6 +482,7 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   promotionRecords?: Prisma.PromotionRecordListRelationFilter
   boardExamEntries?: Prisma.BoardExamEntryListRelationFilter
   idCard?: Prisma.XOR<Prisma.StudentIdCardNullableScalarRelationFilter, Prisma.StudentIdCardWhereInput> | null
+  admissionApplication?: Prisma.XOR<Prisma.AdmissionApplicationNullableScalarRelationFilter, Prisma.AdmissionApplicationWhereInput> | null
   smsLogs?: Prisma.SmsLogListRelationFilter
   paymentSessions?: Prisma.PaymentSessionListRelationFilter
 }, "id" | "schoolId_studentId" | "userId_schoolId">
@@ -584,6 +587,7 @@ export type StudentCreateInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -624,6 +628,7 @@ export type StudentUncheckedCreateInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -664,6 +669,7 @@ export type StudentUpdateInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -704,6 +710,7 @@ export type StudentUncheckedUpdateInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -981,6 +988,22 @@ export type StudentUpdateOneRequiredWithoutBoardExamEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutBoardExamEntriesInput, Prisma.StudentUpdateWithoutBoardExamEntriesInput>, Prisma.StudentUncheckedUpdateWithoutBoardExamEntriesInput>
 }
 
+export type StudentCreateNestedOneWithoutAdmissionApplicationInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutAdmissionApplicationInput, Prisma.StudentUncheckedCreateWithoutAdmissionApplicationInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutAdmissionApplicationInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneWithoutAdmissionApplicationNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutAdmissionApplicationInput, Prisma.StudentUncheckedCreateWithoutAdmissionApplicationInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutAdmissionApplicationInput
+  upsert?: Prisma.StudentUpsertWithoutAdmissionApplicationInput
+  disconnect?: Prisma.StudentWhereInput | boolean
+  delete?: Prisma.StudentWhereInput | boolean
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutAdmissionApplicationInput, Prisma.StudentUpdateWithoutAdmissionApplicationInput>, Prisma.StudentUncheckedUpdateWithoutAdmissionApplicationInput>
+}
+
 export type StudentCreateNestedOneWithoutSmsLogsInput = {
   create?: Prisma.XOR<Prisma.StudentCreateWithoutSmsLogsInput, Prisma.StudentUncheckedCreateWithoutSmsLogsInput>
   connectOrCreate?: Prisma.StudentCreateOrConnectWithoutSmsLogsInput
@@ -1242,6 +1265,7 @@ export type StudentCreateWithoutSectionInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -1281,6 +1305,7 @@ export type StudentUncheckedCreateWithoutSectionInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -1377,6 +1402,7 @@ export type StudentCreateWithoutExamResultsInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -1416,6 +1442,7 @@ export type StudentUncheckedCreateWithoutExamResultsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -1471,6 +1498,7 @@ export type StudentUpdateWithoutExamResultsInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -1510,6 +1538,7 @@ export type StudentUncheckedUpdateWithoutExamResultsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -1549,6 +1578,7 @@ export type StudentCreateWithoutBoardExamEntriesInput = {
   transferCertificate?: Prisma.TransferCertificateCreateNestedOneWithoutStudentInput
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -1588,6 +1618,7 @@ export type StudentUncheckedCreateWithoutBoardExamEntriesInput = {
   transferCertificate?: Prisma.TransferCertificateUncheckedCreateNestedOneWithoutStudentInput
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -1643,6 +1674,7 @@ export type StudentUpdateWithoutBoardExamEntriesInput = {
   transferCertificate?: Prisma.TransferCertificateUpdateOneWithoutStudentNestedInput
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -1681,6 +1713,183 @@ export type StudentUncheckedUpdateWithoutBoardExamEntriesInput = {
   transportAssignment?: Prisma.TransportAssignmentUncheckedUpdateOneWithoutStudentNestedInput
   transferCertificate?: Prisma.TransferCertificateUncheckedUpdateOneWithoutStudentNestedInput
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
+  idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
+  smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
+  paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutAdmissionApplicationInput = {
+  id?: string
+  studentId: string
+  rollNo?: number | null
+  name: string
+  nameBn?: string | null
+  birthRegNo?: string | null
+  nid?: string | null
+  boardRollNo?: string | null
+  boardRegNo?: string | null
+  gender: $Enums.Gender
+  religion?: $Enums.Religion | null
+  bloodGroup?: $Enums.BloodGroup | null
+  dateOfBirth?: Date | string | null
+  photo?: string | null
+  address?: string | null
+  subjectGroup?: $Enums.SubjectGroup
+  previousSchool?: string | null
+  isActive?: boolean
+  droppedAt?: Date | string | null
+  dropReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  school: Prisma.SchoolCreateNestedOneWithoutStudentsInput
+  user: Prisma.UserCreateNestedOneWithoutStudentInput
+  section: Prisma.SectionCreateNestedOneWithoutStudentsInput
+  guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  attendances?: Prisma.StudentAttendanceCreateNestedManyWithoutStudentInput
+  examResults?: Prisma.ExamResultCreateNestedManyWithoutStudentInput
+  feeCollections?: Prisma.FeeCollectionCreateNestedManyWithoutStudentInput
+  libraryIssues?: Prisma.LibraryIssueCreateNestedManyWithoutStudentInput
+  transportAssignment?: Prisma.TransportAssignmentCreateNestedOneWithoutStudentInput
+  transferCertificate?: Prisma.TransferCertificateCreateNestedOneWithoutStudentInput
+  promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
+  boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
+  idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
+  paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutAdmissionApplicationInput = {
+  id?: string
+  schoolId: string
+  userId: string
+  studentId: string
+  rollNo?: number | null
+  name: string
+  nameBn?: string | null
+  birthRegNo?: string | null
+  nid?: string | null
+  boardRollNo?: string | null
+  boardRegNo?: string | null
+  gender: $Enums.Gender
+  religion?: $Enums.Religion | null
+  bloodGroup?: $Enums.BloodGroup | null
+  dateOfBirth?: Date | string | null
+  photo?: string | null
+  address?: string | null
+  sectionId: string
+  subjectGroup?: $Enums.SubjectGroup
+  previousSchool?: string | null
+  isActive?: boolean
+  droppedAt?: Date | string | null
+  dropReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  attendances?: Prisma.StudentAttendanceUncheckedCreateNestedManyWithoutStudentInput
+  examResults?: Prisma.ExamResultUncheckedCreateNestedManyWithoutStudentInput
+  feeCollections?: Prisma.FeeCollectionUncheckedCreateNestedManyWithoutStudentInput
+  libraryIssues?: Prisma.LibraryIssueUncheckedCreateNestedManyWithoutStudentInput
+  transportAssignment?: Prisma.TransportAssignmentUncheckedCreateNestedOneWithoutStudentInput
+  transferCertificate?: Prisma.TransferCertificateUncheckedCreateNestedOneWithoutStudentInput
+  promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
+  boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
+  idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
+  paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutAdmissionApplicationInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutAdmissionApplicationInput, Prisma.StudentUncheckedCreateWithoutAdmissionApplicationInput>
+}
+
+export type StudentUpsertWithoutAdmissionApplicationInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutAdmissionApplicationInput, Prisma.StudentUncheckedUpdateWithoutAdmissionApplicationInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutAdmissionApplicationInput, Prisma.StudentUncheckedCreateWithoutAdmissionApplicationInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutAdmissionApplicationInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutAdmissionApplicationInput, Prisma.StudentUncheckedUpdateWithoutAdmissionApplicationInput>
+}
+
+export type StudentUpdateWithoutAdmissionApplicationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  boardRollNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  boardRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  religion?: Prisma.NullableEnumReligionFieldUpdateOperationsInput | $Enums.Religion | null
+  bloodGroup?: Prisma.NullableEnumBloodGroupFieldUpdateOperationsInput | $Enums.BloodGroup | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
+  previousSchool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dropReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  school?: Prisma.SchoolUpdateOneRequiredWithoutStudentsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutStudentNestedInput
+  section?: Prisma.SectionUpdateOneRequiredWithoutStudentsNestedInput
+  guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  attendances?: Prisma.StudentAttendanceUpdateManyWithoutStudentNestedInput
+  examResults?: Prisma.ExamResultUpdateManyWithoutStudentNestedInput
+  feeCollections?: Prisma.FeeCollectionUpdateManyWithoutStudentNestedInput
+  libraryIssues?: Prisma.LibraryIssueUpdateManyWithoutStudentNestedInput
+  transportAssignment?: Prisma.TransportAssignmentUpdateOneWithoutStudentNestedInput
+  transferCertificate?: Prisma.TransferCertificateUpdateOneWithoutStudentNestedInput
+  promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
+  boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
+  idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
+  paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutAdmissionApplicationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  schoolId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  boardRollNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  boardRegNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  religion?: Prisma.NullableEnumReligionFieldUpdateOperationsInput | $Enums.Religion | null
+  bloodGroup?: Prisma.NullableEnumBloodGroupFieldUpdateOperationsInput | $Enums.BloodGroup | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectGroup?: Prisma.EnumSubjectGroupFieldUpdateOperationsInput | $Enums.SubjectGroup
+  previousSchool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dropReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  attendances?: Prisma.StudentAttendanceUncheckedUpdateManyWithoutStudentNestedInput
+  examResults?: Prisma.ExamResultUncheckedUpdateManyWithoutStudentNestedInput
+  feeCollections?: Prisma.FeeCollectionUncheckedUpdateManyWithoutStudentNestedInput
+  libraryIssues?: Prisma.LibraryIssueUncheckedUpdateManyWithoutStudentNestedInput
+  transportAssignment?: Prisma.TransportAssignmentUncheckedUpdateOneWithoutStudentNestedInput
+  transferCertificate?: Prisma.TransferCertificateUncheckedUpdateOneWithoutStudentNestedInput
+  promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
+  boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
@@ -1722,6 +1931,7 @@ export type StudentCreateWithoutSmsLogsInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
 
@@ -1761,6 +1971,7 @@ export type StudentUncheckedCreateWithoutSmsLogsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
 
@@ -1816,6 +2027,7 @@ export type StudentUpdateWithoutSmsLogsInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
 
@@ -1855,6 +2067,7 @@ export type StudentUncheckedUpdateWithoutSmsLogsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
 
@@ -1893,6 +2106,7 @@ export type StudentCreateWithoutFeeCollectionsInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -1932,6 +2146,7 @@ export type StudentUncheckedCreateWithoutFeeCollectionsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -1987,6 +2202,7 @@ export type StudentUpdateWithoutFeeCollectionsInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -2026,6 +2242,7 @@ export type StudentUncheckedUpdateWithoutFeeCollectionsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -2065,6 +2282,7 @@ export type StudentCreateWithoutLibraryIssuesInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -2104,6 +2322,7 @@ export type StudentUncheckedCreateWithoutLibraryIssuesInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -2159,6 +2378,7 @@ export type StudentUpdateWithoutLibraryIssuesInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -2198,6 +2418,7 @@ export type StudentUncheckedUpdateWithoutLibraryIssuesInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -2237,6 +2458,7 @@ export type StudentCreateWithoutTransportAssignmentInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -2276,6 +2498,7 @@ export type StudentUncheckedCreateWithoutTransportAssignmentInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -2331,6 +2554,7 @@ export type StudentUpdateWithoutTransportAssignmentInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -2370,6 +2594,7 @@ export type StudentUncheckedUpdateWithoutTransportAssignmentInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -2410,6 +2635,7 @@ export type StudentCreateWithoutPaymentSessionsInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
 }
 
@@ -2449,6 +2675,7 @@ export type StudentUncheckedCreateWithoutPaymentSessionsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
 }
 
@@ -2504,6 +2731,7 @@ export type StudentUpdateWithoutPaymentSessionsInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
 }
 
@@ -2543,6 +2771,7 @@ export type StudentUncheckedUpdateWithoutPaymentSessionsInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
 }
 
@@ -2581,6 +2810,7 @@ export type StudentCreateWithoutUserInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -2620,6 +2850,7 @@ export type StudentUncheckedCreateWithoutUserInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -2685,6 +2916,7 @@ export type StudentCreateWithoutGuardiansInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -2724,6 +2956,7 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -2779,6 +3012,7 @@ export type StudentUpdateWithoutGuardiansInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -2818,6 +3052,7 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -2857,6 +3092,7 @@ export type StudentCreateWithoutIdCardInput = {
   transferCertificate?: Prisma.TransferCertificateCreateNestedOneWithoutStudentInput
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -2896,6 +3132,7 @@ export type StudentUncheckedCreateWithoutIdCardInput = {
   transferCertificate?: Prisma.TransferCertificateUncheckedCreateNestedOneWithoutStudentInput
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -2951,6 +3188,7 @@ export type StudentUpdateWithoutIdCardInput = {
   transferCertificate?: Prisma.TransferCertificateUpdateOneWithoutStudentNestedInput
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -2990,6 +3228,7 @@ export type StudentUncheckedUpdateWithoutIdCardInput = {
   transferCertificate?: Prisma.TransferCertificateUncheckedUpdateOneWithoutStudentNestedInput
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -3029,6 +3268,7 @@ export type StudentCreateWithoutTransferCertificateInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -3068,6 +3308,7 @@ export type StudentUncheckedCreateWithoutTransferCertificateInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -3123,6 +3364,7 @@ export type StudentUpdateWithoutTransferCertificateInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -3162,6 +3404,7 @@ export type StudentUncheckedUpdateWithoutTransferCertificateInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -3201,6 +3444,7 @@ export type StudentCreateWithoutPromotionRecordsInput = {
   transferCertificate?: Prisma.TransferCertificateCreateNestedOneWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -3240,6 +3484,7 @@ export type StudentUncheckedCreateWithoutPromotionRecordsInput = {
   transferCertificate?: Prisma.TransferCertificateUncheckedCreateNestedOneWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -3295,6 +3540,7 @@ export type StudentUpdateWithoutPromotionRecordsInput = {
   transferCertificate?: Prisma.TransferCertificateUpdateOneWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -3334,6 +3580,7 @@ export type StudentUncheckedUpdateWithoutPromotionRecordsInput = {
   transferCertificate?: Prisma.TransferCertificateUncheckedUpdateOneWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -3373,6 +3620,7 @@ export type StudentCreateWithoutAttendancesInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -3412,6 +3660,7 @@ export type StudentUncheckedCreateWithoutAttendancesInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -3467,6 +3716,7 @@ export type StudentUpdateWithoutAttendancesInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -3506,6 +3756,7 @@ export type StudentUncheckedUpdateWithoutAttendancesInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -3545,6 +3796,7 @@ export type StudentCreateWithoutSchoolInput = {
   promotionRecords?: Prisma.PromotionRecordCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionCreateNestedManyWithoutStudentInput
 }
@@ -3584,6 +3836,7 @@ export type StudentUncheckedCreateWithoutSchoolInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedCreateNestedManyWithoutStudentInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedCreateNestedManyWithoutStudentInput
   idCard?: Prisma.StudentIdCardUncheckedCreateNestedOneWithoutStudentInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedCreateNestedOneWithoutStudentInput
   smsLogs?: Prisma.SmsLogUncheckedCreateNestedManyWithoutStudentInput
   paymentSessions?: Prisma.PaymentSessionUncheckedCreateNestedManyWithoutStudentInput
 }
@@ -3676,6 +3929,7 @@ export type StudentUpdateWithoutSectionInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -3715,6 +3969,7 @@ export type StudentUncheckedUpdateWithoutSectionInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -3808,6 +4063,7 @@ export type StudentUpdateWithoutUserInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -3847,6 +4103,7 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -3940,6 +4197,7 @@ export type StudentUpdateWithoutSchoolInput = {
   promotionRecords?: Prisma.PromotionRecordUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUpdateManyWithoutStudentNestedInput
 }
@@ -3979,6 +4237,7 @@ export type StudentUncheckedUpdateWithoutSchoolInput = {
   promotionRecords?: Prisma.PromotionRecordUncheckedUpdateManyWithoutStudentNestedInput
   boardExamEntries?: Prisma.BoardExamEntryUncheckedUpdateManyWithoutStudentNestedInput
   idCard?: Prisma.StudentIdCardUncheckedUpdateOneWithoutStudentNestedInput
+  admissionApplication?: Prisma.AdmissionApplicationUncheckedUpdateOneWithoutStudentNestedInput
   smsLogs?: Prisma.SmsLogUncheckedUpdateManyWithoutStudentNestedInput
   paymentSessions?: Prisma.PaymentSessionUncheckedUpdateManyWithoutStudentNestedInput
 }
@@ -4152,6 +4411,7 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   promotionRecords?: boolean | Prisma.Student$promotionRecordsArgs<ExtArgs>
   boardExamEntries?: boolean | Prisma.Student$boardExamEntriesArgs<ExtArgs>
   idCard?: boolean | Prisma.Student$idCardArgs<ExtArgs>
+  admissionApplication?: boolean | Prisma.Student$admissionApplicationArgs<ExtArgs>
   smsLogs?: boolean | Prisma.Student$smsLogsArgs<ExtArgs>
   paymentSessions?: boolean | Prisma.Student$paymentSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
@@ -4262,6 +4522,7 @@ export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   promotionRecords?: boolean | Prisma.Student$promotionRecordsArgs<ExtArgs>
   boardExamEntries?: boolean | Prisma.Student$boardExamEntriesArgs<ExtArgs>
   idCard?: boolean | Prisma.Student$idCardArgs<ExtArgs>
+  admissionApplication?: boolean | Prisma.Student$admissionApplicationArgs<ExtArgs>
   smsLogs?: boolean | Prisma.Student$smsLogsArgs<ExtArgs>
   paymentSessions?: boolean | Prisma.Student$paymentSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
@@ -4293,6 +4554,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     promotionRecords: Prisma.$PromotionRecordPayload<ExtArgs>[]
     boardExamEntries: Prisma.$BoardExamEntryPayload<ExtArgs>[]
     idCard: Prisma.$StudentIdCardPayload<ExtArgs> | null
+    admissionApplication: Prisma.$AdmissionApplicationPayload<ExtArgs> | null
     smsLogs: Prisma.$SmsLogPayload<ExtArgs>[]
     paymentSessions: Prisma.$PaymentSessionPayload<ExtArgs>[]
   }
@@ -4729,6 +4991,7 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   promotionRecords<T extends Prisma.Student$promotionRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$promotionRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   boardExamEntries<T extends Prisma.Student$boardExamEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$boardExamEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BoardExamEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   idCard<T extends Prisma.Student$idCardArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$idCardArgs<ExtArgs>>): Prisma.Prisma__StudentIdCardClient<runtime.Types.Result.GetResult<Prisma.$StudentIdCardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  admissionApplication<T extends Prisma.Student$admissionApplicationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$admissionApplicationArgs<ExtArgs>>): Prisma.Prisma__AdmissionApplicationClient<runtime.Types.Result.GetResult<Prisma.$AdmissionApplicationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   smsLogs<T extends Prisma.Student$smsLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$smsLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SmsLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentSessions<T extends Prisma.Student$paymentSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$paymentSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -5408,6 +5671,25 @@ export type Student$idCardArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.StudentIdCardInclude<ExtArgs> | null
   where?: Prisma.StudentIdCardWhereInput
+}
+
+/**
+ * Student.admissionApplication
+ */
+export type Student$admissionApplicationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdmissionApplication
+   */
+  select?: Prisma.AdmissionApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdmissionApplication
+   */
+  omit?: Prisma.AdmissionApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdmissionApplicationInclude<ExtArgs> | null
+  where?: Prisma.AdmissionApplicationWhereInput
 }
 
 /**

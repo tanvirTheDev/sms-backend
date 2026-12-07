@@ -13,9 +13,9 @@ exports.publicPaymentRouter = (0, express_1.Router)();
 // SSLCommerz server-to-server IPN — MUST be public, MUST return 200
 exports.publicPaymentRouter.post("/ipn", controllers_1.ipnController);
 // Browser redirects from SSLCommerz — no auth (user may not have token in URL)
-exports.publicPaymentRouter.get("/success", controllers_1.paymentSuccessController);
-exports.publicPaymentRouter.get("/fail", controllers_1.paymentFailController);
-exports.publicPaymentRouter.get("/cancel", controllers_1.paymentCancelController);
+exports.publicPaymentRouter.post("/success", controllers_1.paymentSuccessController);
+exports.publicPaymentRouter.post("/fail", controllers_1.paymentFailController);
+exports.publicPaymentRouter.post("/cancel", controllers_1.paymentCancelController);
 // ══════════════════════════════════════════════════════════════
 // SCHOOL-SCOPED ROUTER — auth required
 // Mounted at: /api/v1/schools/:schoolId/payments

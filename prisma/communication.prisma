@@ -1,5 +1,4 @@
 model Notice {
-  @@schema("sms")
   id          String       @id @default(cuid())
   schoolId    String
   title       String
@@ -16,10 +15,11 @@ model Notice {
   school  School   @relation(fields: [schoolId], references: [id])
   class   Class?   @relation(fields: [classId], references: [id])
   section Section? @relation(fields: [sectionId], references: [id])
+
+  @@schema("sms")
 }
 
 model Circular {
-  @@schema("sms")
   id          String    @id @default(cuid())
   schoolId    String
   circularNo  String? // e.g. "শাবি/২০২৫/১২৩" — formal reference number
@@ -32,10 +32,11 @@ model Circular {
   createdAt   DateTime  @default(now())
 
   school School @relation(fields: [schoolId], references: [id])
+
+  @@schema("sms")
 }
 
 model SmsLog {
-  @@schema("sms")
   id        String    @id @default(cuid())
   schoolId  String
   phone     String
@@ -52,10 +53,10 @@ model SmsLog {
   staff   Staff?   @relation(fields: [staffId], references: [id])
 
   @@index([schoolId, type])
+  @@schema("sms")
 }
 
 model Subscription {
-  @@schema("sms")
   id             String             @id @default(cuid())
   schoolId       String             @unique
   plan           SubscriptionPlan   @default(TRIAL)
@@ -72,10 +73,11 @@ model Subscription {
 
   school         School          @relation(fields: [schoolId], references: [id])
   billingHistory BillingRecord[]
+
+  @@schema("sms")
 }
 
 model BillingRecord {
-  @@schema("sms")
   id             String           @id @default(cuid())
   subscriptionId String
   amount         Decimal          @db.Decimal(10, 2)
@@ -90,4 +92,6 @@ model BillingRecord {
   createdAt      DateTime         @default(now())
 
   subscription Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@schema("sms")
 }

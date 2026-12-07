@@ -547,10 +547,6 @@ export type StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput = {
   deleteMany?: Prisma.StudentGuardianScalarWhereInput | Prisma.StudentGuardianScalarWhereInput[]
 }
 
-export type EnumGuardianRelationFieldUpdateOperationsInput = {
-  set?: $Enums.GuardianRelation
-}
-
 export type StudentGuardianCreateNestedOneWithoutParentInput = {
   create?: Prisma.XOR<Prisma.StudentGuardianCreateWithoutParentInput, Prisma.StudentGuardianUncheckedCreateWithoutParentInput>
   connectOrCreate?: Prisma.StudentGuardianCreateOrConnectWithoutParentInput

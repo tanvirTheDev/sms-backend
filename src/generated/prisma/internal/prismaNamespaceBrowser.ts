@@ -60,6 +60,7 @@ export const ModelName = {
   ExamResult: 'ExamResult',
   BoardExamConfig: 'BoardExamConfig',
   BoardExamEntry: 'BoardExamEntry',
+  AdmissionApplication: 'AdmissionApplication',
   Notice: 'Notice',
   Circular: 'Circular',
   SmsLog: 'SmsLog',
@@ -254,6 +255,37 @@ export const BoardExamEntryScalarFieldEnum = {
 } as const
 
 export type BoardExamEntryScalarFieldEnum = (typeof BoardExamEntryScalarFieldEnum)[keyof typeof BoardExamEntryScalarFieldEnum]
+
+
+export const AdmissionApplicationScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  applicationNo: 'applicationNo',
+  name: 'name',
+  nameBn: 'nameBn',
+  birthRegNo: 'birthRegNo',
+  nid: 'nid',
+  gender: 'gender',
+  religion: 'religion',
+  bloodGroup: 'bloodGroup',
+  dateOfBirth: 'dateOfBirth',
+  photo: 'photo',
+  address: 'address',
+  previousSchool: 'previousSchool',
+  desiredClassId: 'desiredClassId',
+  guardianName: 'guardianName',
+  guardianPhone: 'guardianPhone',
+  guardianRelation: 'guardianRelation',
+  status: 'status',
+  rejectReason: 'rejectReason',
+  studentId: 'studentId',
+  appliedAt: 'appliedAt',
+  admittedAt: 'admittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdmissionApplicationScalarFieldEnum = (typeof AdmissionApplicationScalarFieldEnum)[keyof typeof AdmissionApplicationScalarFieldEnum]
 
 
 export const NoticeScalarFieldEnum = {

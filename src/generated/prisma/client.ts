@@ -85,6 +85,11 @@ export type BoardExamConfig = Prisma.BoardExamConfigModel
  */
 export type BoardExamEntry = Prisma.BoardExamEntryModel
 /**
+ * Model AdmissionApplication
+ * 
+ */
+export type AdmissionApplication = Prisma.AdmissionApplicationModel
+/**
  * Model Notice
  * 
  */

@@ -1,5 +1,4 @@
 model User {
-  @@schema("sms")
   id           String   @id @default(cuid())
   schoolId     String?
   phone        String?  @unique
@@ -23,6 +22,7 @@ model User {
 
   @@unique([loginId, schoolId])
   @@index([schoolId])
+  @@schema("sms")
 }
 
 // ─── OTP ───────────────────────────────────────────────────────
@@ -32,11 +32,11 @@ enum OtpPurpose {
   PASSWORD_RESET // forgot password flow
   LOGIN // OTP-based login (no password)
   EMAIL_VERIFICATION // verify email when added/changed
-	@@schema("sms")
+
+  @@schema("sms")
 }
 
 model OtpToken {
-  @@schema("sms")
   id        String     @id @default(cuid())
   userId    String?
   phone     String?
@@ -53,10 +53,10 @@ model OtpToken {
   @@index([phone, purpose])
   @@index([email, purpose])
   @@index([userId, purpose])
+  @@schema("sms")
 }
 
 model RefreshToken {
-  @@schema("sms")
   id        String   @id @default(cuid())
   userId    String
   token     String   @unique
@@ -64,10 +64,11 @@ model RefreshToken {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@schema("sms")
 }
 
 model Staff {
-  @@schema("sms")
   id          String         @id @default(cuid())
   schoolId    String
   userId      String         @unique
@@ -107,10 +108,10 @@ model Staff {
   smsLogs            SmsLog[]
 
   @@index([schoolId])
+  @@schema("sms")
 }
 
 model ServiceBookEntry {
-  @@schema("sms")
   id          String               @id @default(cuid())
   staffId     String
   type        ServiceBookEntryType
@@ -121,10 +122,11 @@ model ServiceBookEntry {
   createdAt   DateTime             @default(now())
 
   staff Staff @relation(fields: [staffId], references: [id])
+
+  @@schema("sms")
 }
 
 model StaffAttendance {
-  @@schema("sms")
   id        String           @id @default(cuid())
   staffId   String
   date      DateTime         @db.Date
@@ -136,10 +138,10 @@ model StaffAttendance {
   staff Staff @relation(fields: [staffId], references: [id])
 
   @@unique([staffId, date])
+  @@schema("sms")
 }
 
 model LeaveApplication {
-  @@schema("sms")
   id         String      @id @default(cuid())
   staffId    String
   type       LeaveType
@@ -155,10 +157,11 @@ model LeaveApplication {
   createdAt  DateTime    @default(now())
 
   staff Staff @relation(fields: [staffId], references: [id])
+
+  @@schema("sms")
 }
 
 model Student {
-  @@schema("sms")
   id             String       @id @default(cuid())
   schoolId       String
   userId         String
@@ -185,29 +188,30 @@ model Student {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  school              School               @relation(fields: [schoolId], references: [id])
-  user                User                 @relation(fields: [userId], references: [id])
-  section             Section              @relation(fields: [sectionId], references: [id])
-  guardians           StudentGuardian[]
-  attendances         StudentAttendance[]
-  examResults         ExamResult[]
-  feeCollections      FeeCollection[]
-  libraryIssues       LibraryIssue[]
-  transportAssignment TransportAssignment?
-  transferCertificate TransferCertificate?
-  promotionRecords    PromotionRecord[]
-  boardExamEntries    BoardExamEntry[]
-  idCard              StudentIdCard?
-  smsLogs             SmsLog[]
-  paymentSessions     PaymentSession[]
+  school               School                @relation(fields: [schoolId], references: [id])
+  user                 User                  @relation(fields: [userId], references: [id])
+  section              Section               @relation(fields: [sectionId], references: [id])
+  guardians            StudentGuardian[]
+  attendances          StudentAttendance[]
+  examResults          ExamResult[]
+  feeCollections       FeeCollection[]
+  libraryIssues        LibraryIssue[]
+  transportAssignment  TransportAssignment?
+  transferCertificate  TransferCertificate?
+  promotionRecords     PromotionRecord[]
+  boardExamEntries     BoardExamEntry[]
+  idCard               StudentIdCard?
+  admissionApplication AdmissionApplication?
+  smsLogs              SmsLog[]
+  paymentSessions      PaymentSession[]
 
   @@unique([schoolId, studentId])
   @@unique([userId, schoolId])
   @@index([schoolId, sectionId])
+  @@schema("sms")
 }
 
 model StudentGuardian {
-  @@schema("sms")
   id            String           @id @default(cuid())
   studentId     String
   relation      GuardianRelation // consider making this an enum
@@ -222,20 +226,22 @@ model StudentGuardian {
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   parent  Parent?
+
+  @@schema("sms")
 }
 
 model Parent {
-  @@schema("sms")
   id         String @id @default(cuid())
   userId     String @unique
   guardianId String @unique
 
   user     User            @relation(fields: [userId], references: [id])
   guardian StudentGuardian @relation(fields: [guardianId], references: [id])
+
+  @@schema("sms")
 }
 
 model StudentIdCard {
-  @@schema("sms")
   id        String    @id @default(cuid())
   studentId String    @unique
   issuedAt  DateTime  @default(now())
@@ -245,10 +251,11 @@ model StudentIdCard {
   qrVersion Int       @default(1)
 
   student Student @relation(fields: [studentId], references: [id])
+
+  @@schema("sms")
 }
 
 model TransferCertificate {
-  @@schema("sms")
   id                  String         @id @default(cuid())
   studentId           String         @unique
   issuedDate          DateTime       @default(now())
@@ -264,10 +271,11 @@ model TransferCertificate {
   createdAt           DateTime       @default(now())
 
   student Student @relation(fields: [studentId], references: [id])
+
+  @@schema("sms")
 }
 
 model PromotionRecord {
-  @@schema("sms")
   id             String          @id @default(cuid())
   studentId      String
   academicYearId String
@@ -284,10 +292,10 @@ model PromotionRecord {
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
 
   @@unique([studentId, academicYearId])
+  @@schema("sms")
 }
 
 model StudentAttendance {
-  @@schema("sms")
   id        String           @id @default(cuid())
   studentId String
   sectionId String
@@ -306,4 +314,5 @@ model StudentAttendance {
 
   @@unique([studentId, date])
   @@index([sectionId, date])
+  @@schema("sms")
 }

@@ -1,5 +1,4 @@
 model Class {
-  @@schema("sms")
   id             String   @id @default(cuid())
   schoolWingId   String
   academicYearId String
@@ -7,20 +6,21 @@ model Class {
   orderIndex     Int
   createdAt      DateTime @default(now())
 
-  schoolWing    SchoolWing     @relation(fields: [schoolWingId], references: [id])
-  academicYear  AcademicYear   @relation(fields: [academicYearId], references: [id])
-  sections      Section[]
-  subjects      ClassSubject[]
-  feeStructures FeeStructure[]
-  routines      Routine[]
-  examSchedules ExamSchedule[]
-  notices       Notice[]
+  schoolWing            SchoolWing             @relation(fields: [schoolWingId], references: [id])
+  academicYear          AcademicYear           @relation(fields: [academicYearId], references: [id])
+  sections              Section[]
+  subjects              ClassSubject[]
+  feeStructures         FeeStructure[]
+  routines              Routine[]
+  examSchedules         ExamSchedule[]
+  notices               Notice[]
+  admissionApplications AdmissionApplication[]
 
   @@unique([schoolWingId, academicYearId, name])
+  @@schema("sms")
 }
 
 model Section {
-  @@schema("sms")
   id        String   @id @default(cuid())
   classId   String
   name      String
@@ -35,10 +35,10 @@ model Section {
   notices     Notice[]
 
   @@unique([classId, name])
+  @@schema("sms")
 }
 
 model Subject {
-  @@schema("sms")
   id                 String       @id @default(cuid())
   schoolId           String
   name               String
@@ -62,10 +62,10 @@ model Subject {
   routines      Routine[]
 
   @@unique([schoolId, name, wing, subjectGroup])
+  @@schema("sms")
 }
 
 model ClassSubject {
-  @@schema("sms")
   id        String  @id @default(cuid())
   classId   String
   subjectId String
@@ -76,10 +76,10 @@ model ClassSubject {
   teacher Staff?  @relation(fields: [teacherId], references: [id])
 
   @@unique([classId, subjectId])
+  @@schema("sms")
 }
 
 model Routine {
-  @@schema("sms")
   id        String  @id @default(cuid())
   classId   String
   sectionId String?
@@ -97,10 +97,10 @@ model Routine {
   section Section? @relation(fields: [sectionId], references: [id])
 
   @@unique([classId, sectionId, dayOfWeek, startTime])
+  @@schema("sms")
 }
 
 model ExamSchedule {
-  @@schema("sms")
   id                String    @id @default(cuid())
   schoolId          String
   academicYearId    String
@@ -118,10 +118,10 @@ model ExamSchedule {
   results      ExamResult[]
 
   @@unique([academicYearId, classId, examType])
+  @@schema("sms")
 }
 
 model ExamResult {
-  @@schema("sms")
   id                String   @id @default(cuid())
   examScheduleId    String
   studentId         String
@@ -144,10 +144,10 @@ model ExamResult {
   subject      Subject      @relation(fields: [subjectId], references: [id])
 
   @@unique([examScheduleId, studentId, subjectId])
+  @@schema("sms")
 }
 
 model BoardExamConfig {
-  @@schema("sms")
   id        String        @id @default(cuid())
   schoolId  String
   type      BoardExamType
@@ -157,10 +157,10 @@ model BoardExamConfig {
   school School @relation(fields: [schoolId], references: [id])
 
   @@unique([schoolId, type])
+  @@schema("sms")
 }
 
 model BoardExamEntry {
-  @@schema("sms")
   id             String        @id @default(cuid())
   studentId      String
   academicYearId String
@@ -179,4 +179,5 @@ model BoardExamEntry {
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
 
   @@unique([studentId, boardExamType, academicYearId])
+  @@schema("sms")
 }

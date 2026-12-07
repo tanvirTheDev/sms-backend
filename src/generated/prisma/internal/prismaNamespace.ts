@@ -406,6 +406,7 @@ export const ModelName = {
   ExamResult: 'ExamResult',
   BoardExamConfig: 'BoardExamConfig',
   BoardExamEntry: 'BoardExamEntry',
+  AdmissionApplication: 'AdmissionApplication',
   Notice: 'Notice',
   Circular: 'Circular',
   SmsLog: 'SmsLog',
@@ -460,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "class" | "section" | "subject" | "classSubject" | "routine" | "examSchedule" | "examResult" | "boardExamConfig" | "boardExamEntry" | "notice" | "circular" | "smsLog" | "subscription" | "billingRecord" | "feeStructure" | "feeCollection" | "expense" | "salaryRecord" | "libraryBook" | "libraryIssue" | "vehicle" | "transportRoute" | "transportAssignment" | "paymentSession" | "user" | "otpToken" | "refreshToken" | "staff" | "serviceBookEntry" | "staffAttendance" | "leaveApplication" | "student" | "studentGuardian" | "parent" | "studentIdCard" | "transferCertificate" | "promotionRecord" | "studentAttendance" | "school" | "campus" | "schoolWing" | "academicYear" | "schoolCalendar" | "galleryAlbum" | "galleryPhoto" | "schoolSettings" | "systemSettings" | "schoolCounter"
+    modelProps: "class" | "section" | "subject" | "classSubject" | "routine" | "examSchedule" | "examResult" | "boardExamConfig" | "boardExamEntry" | "admissionApplication" | "notice" | "circular" | "smsLog" | "subscription" | "billingRecord" | "feeStructure" | "feeCollection" | "expense" | "salaryRecord" | "libraryBook" | "libraryIssue" | "vehicle" | "transportRoute" | "transportAssignment" | "paymentSession" | "user" | "otpToken" | "refreshToken" | "staff" | "serviceBookEntry" | "staffAttendance" | "leaveApplication" | "student" | "studentGuardian" | "parent" | "studentIdCard" | "transferCertificate" | "promotionRecord" | "studentAttendance" | "school" | "campus" | "schoolWing" | "academicYear" | "schoolCalendar" | "galleryAlbum" | "galleryPhoto" | "schoolSettings" | "systemSettings" | "schoolCounter"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1127,6 +1128,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BoardExamEntryCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BoardExamEntryCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdmissionApplication: {
+      payload: Prisma.$AdmissionApplicationPayload<ExtArgs>
+      fields: Prisma.AdmissionApplicationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdmissionApplicationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdmissionApplicationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        findFirst: {
+          args: Prisma.AdmissionApplicationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdmissionApplicationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        findMany: {
+          args: Prisma.AdmissionApplicationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>[]
+        }
+        create: {
+          args: Prisma.AdmissionApplicationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        createMany: {
+          args: Prisma.AdmissionApplicationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdmissionApplicationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>[]
+        }
+        delete: {
+          args: Prisma.AdmissionApplicationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        update: {
+          args: Prisma.AdmissionApplicationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdmissionApplicationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdmissionApplicationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdmissionApplicationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdmissionApplicationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        aggregate: {
+          args: Prisma.AdmissionApplicationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdmissionApplication>
+        }
+        groupBy: {
+          args: Prisma.AdmissionApplicationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionApplicationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdmissionApplicationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionApplicationCountAggregateOutputType> | number
         }
       }
     }
@@ -4194,6 +4269,37 @@ export const BoardExamEntryScalarFieldEnum = {
 export type BoardExamEntryScalarFieldEnum = (typeof BoardExamEntryScalarFieldEnum)[keyof typeof BoardExamEntryScalarFieldEnum]
 
 
+export const AdmissionApplicationScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  applicationNo: 'applicationNo',
+  name: 'name',
+  nameBn: 'nameBn',
+  birthRegNo: 'birthRegNo',
+  nid: 'nid',
+  gender: 'gender',
+  religion: 'religion',
+  bloodGroup: 'bloodGroup',
+  dateOfBirth: 'dateOfBirth',
+  photo: 'photo',
+  address: 'address',
+  previousSchool: 'previousSchool',
+  desiredClassId: 'desiredClassId',
+  guardianName: 'guardianName',
+  guardianPhone: 'guardianPhone',
+  guardianRelation: 'guardianRelation',
+  status: 'status',
+  rejectReason: 'rejectReason',
+  studentId: 'studentId',
+  appliedAt: 'appliedAt',
+  admittedAt: 'admittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdmissionApplicationScalarFieldEnum = (typeof AdmissionApplicationScalarFieldEnum)[keyof typeof AdmissionApplicationScalarFieldEnum]
+
+
 export const NoticeScalarFieldEnum = {
   id: 'id',
   schoolId: 'schoolId',
@@ -5075,6 +5181,76 @@ export type ListEnumBoardExamTypeFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'Gender'
+ */
+export type EnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender'>
+    
+
+
+/**
+ * Reference to a field of type 'Gender[]'
+ */
+export type ListEnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Religion'
+ */
+export type EnumReligionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Religion'>
+    
+
+
+/**
+ * Reference to a field of type 'Religion[]'
+ */
+export type ListEnumReligionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Religion[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BloodGroup'
+ */
+export type EnumBloodGroupFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BloodGroup'>
+    
+
+
+/**
+ * Reference to a field of type 'BloodGroup[]'
+ */
+export type ListEnumBloodGroupFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BloodGroup[]'>
+    
+
+
+/**
+ * Reference to a field of type 'GuardianRelation'
+ */
+export type EnumGuardianRelationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GuardianRelation'>
+    
+
+
+/**
+ * Reference to a field of type 'GuardianRelation[]'
+ */
+export type ListEnumGuardianRelationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GuardianRelation[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionStatus'
+ */
+export type EnumAdmissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionStatus[]'
+ */
+export type ListEnumAdmissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'NoticeTarget'
  */
 export type EnumNoticeTargetFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoticeTarget'>
@@ -5257,48 +5433,6 @@ export type ListEnumOtpPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
- * Reference to a field of type 'Gender'
- */
-export type EnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender'>
-    
-
-
-/**
- * Reference to a field of type 'Gender[]'
- */
-export type ListEnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender[]'>
-    
-
-
-/**
- * Reference to a field of type 'Religion'
- */
-export type EnumReligionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Religion'>
-    
-
-
-/**
- * Reference to a field of type 'Religion[]'
- */
-export type ListEnumReligionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Religion[]'>
-    
-
-
-/**
- * Reference to a field of type 'BloodGroup'
- */
-export type EnumBloodGroupFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BloodGroup'>
-    
-
-
-/**
- * Reference to a field of type 'BloodGroup[]'
- */
-export type ListEnumBloodGroupFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BloodGroup[]'>
-    
-
-
-/**
  * Reference to a field of type 'StaffRole'
  */
 export type EnumStaffRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StaffRole'>
@@ -5379,20 +5513,6 @@ export type EnumLeaveStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'LeaveStatus[]'
  */
 export type ListEnumLeaveStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'GuardianRelation'
- */
-export type EnumGuardianRelationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GuardianRelation'>
-    
-
-
-/**
- * Reference to a field of type 'GuardianRelation[]'
- */
-export type ListEnumGuardianRelationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GuardianRelation[]'>
     
 
 
@@ -5821,6 +5941,7 @@ export type GlobalOmitConfig = {
   examResult?: Prisma.ExamResultOmit
   boardExamConfig?: Prisma.BoardExamConfigOmit
   boardExamEntry?: Prisma.BoardExamEntryOmit
+  admissionApplication?: Prisma.AdmissionApplicationOmit
   notice?: Prisma.NoticeOmit
   circular?: Prisma.CircularOmit
   smsLog?: Prisma.SmsLogOmit

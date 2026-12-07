@@ -1,3 +1,5 @@
+SET search_path TO sms, public;
+
 -- AlterTable
 ALTER TABLE "sms"."StudentAttendance" ADD COLUMN     "source" "sms"."AttendanceMode" NOT NULL DEFAULT 'MANUAL',
 ADD COLUMN     "timeIn" TIMESTAMP(3),
