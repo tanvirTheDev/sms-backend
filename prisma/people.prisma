@@ -258,6 +258,7 @@ model StudentIdCard {
 model TransferCertificate {
   id                  String         @id @default(cuid())
   studentId           String         @unique
+  serialNo            String?
   issuedDate          DateTime       @default(now())
   reason              String?
   status              TransferStatus @default(ISSUED)

@@ -529,7 +529,8 @@ export type StudentIdFormat = (typeof StudentIdFormat)[keyof typeof StudentIdFor
 export const CounterType = {
   RECEIPT_NUMBER: 'RECEIPT_NUMBER',
   STUDENT_ID: 'STUDENT_ID',
-  ADMISSION_NO: 'ADMISSION_NO'
+  ADMISSION_NO: 'ADMISSION_NO',
+  TRANSFER_CERT_NO: 'TRANSFER_CERT_NO'
 } as const
 
 export type CounterType = (typeof CounterType)[keyof typeof CounterType]

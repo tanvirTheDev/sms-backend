@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 297mm; height: 210mm; }
+  body {
+    font-family: "Noto Sans Bengali", "Georgia", "Times New Roman", serif;
+    color: #1f2937;
+    background: #f5e1cf;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    width: 297mm; height: 210mm;
+    padding: 8mm;
+  }
+  .frame {
+    width: 100%; height: 100%;
+    border: 1.2mm solid #c9a876;
+    border-radius: 2mm;
+    background: repeating-linear-gradient(
+      to bottom,
+      #fdf0e9 0mm, #fdf0e9 7mm, #f8e3d6 7mm, #f8e3d6 7.3mm
+    );
+    padding: 10mm 16mm;
+    position: relative;
+    overflow: hidden;
+  }
+  .seal-ring {
+    position: absolute;
+    right: 28mm; top: 72mm;
+    width: 38mm; height: 38mm;
+    border: 0.6mm solid #d8b89a;
+    border-radius: 50%;
+    opacity: 0.55;
+  }
+  .header { text-align: center; }
+  .school-name { font-size: 9mm; font-weight: 700; color: #6b1a8c; letter-spacing: 0.3mm; }
+  .school-name-bn { font-size: 5mm; color: #6b1a8c; margin-top: 1mm; }
+  .established { font-size: 3.6mm; font-weight: 700; margin-top: 2mm; }
+  .address { font-size: 3.6mm; margin-top: 1mm; }
+  .pill-row { display: flex; justify-content: center; margin: 5mm 0 6mm; }
+  .pill {
+    background: #1f9d55; color: #fff; font-weight: 700; font-size: 5mm;
+    padding: 2.2mm 10mm; border-radius: 8mm;
+    border: 0.5mm solid #0e5c30;
+  }
+  .meta-row { display: flex; justify-content: space-between; font-size: 3.6mm; margin-bottom: 6mm; }
+  .meta-row .line { border-bottom: 0.3mm dotted #9b7b5c; display: inline-block; min-width: 45mm; margin-left: 2mm; }
+  .body-text { font-size: 4mm; line-height: 7.5mm; }
+  .field-row { display: flex; gap: 10mm; }
+  .field { display: flex; align-items: baseline; gap: 2mm; flex: 1; }
+  .field .k { white-space: nowrap; font-weight: 700; }
+  .field .v { border-bottom: 0.3mm dotted #9b7b5c; flex: 1; min-height: 5.5mm; padding-left: 1mm; }
+  .paragraph { margin-top: 2mm; }
+  .wish { margin-top: 6mm; font-style: italic; }
+  .footer {
+    position: absolute;
+    bottom: 10mm; right: 16mm; left: 16mm;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    font-size: 3.6mm;
+  }
+  .sig-block { text-align: center; min-width: 55mm; }
+  .sig-line { border-top: 0.3mm solid #4b5563; padding-top: 1.5mm; margin-top: 10mm; }
+  .sig-name { font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="frame">
+      <div class="seal-ring"></div>
+
+      <div class="header">
+        <div class="school-name">{{schoolName}}</div>
+        {{#if schoolNameBn}}<div class="school-name-bn">{{schoolNameBn}}</div>{{/if}}
+        {{#if establishedYear}}<div class="established">Established: {{establishedYear}}</div>{{/if}}
+        <div class="address">{{schoolAddress}}</div>
+      </div>
+
+      <div class="pill-row"><div class="pill">Transfer Certificate</div></div>
+
+      <div class="meta-row">
+        <div>Serial No.: <span class="line">{{serialNo}}</span></div>
+        <div>Date: <span class="line">{{issuedDate}}</span></div>
+      </div>
+
+      <div class="body-text">
+        <div>This is to certify that</div>
+
+        <div class="field" style="margin-top: 3mm;">
+          <span class="k">Name:</span>
+          <span class="v">{{studentName}}{{#if studentNameBn}} &nbsp;/&nbsp; {{studentNameBn}}{{/if}}</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field"><span class="k">Father's Name:</span><span class="v">{{fatherName}}</span></div>
+          <div class="field"><span class="k">Mother's Name:</span><span class="v">{{motherName}}</span></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field"><span class="k">Date of Birth:</span><span class="v">{{dateOfBirth}}</span></div>
+          <div class="field"><span class="k">Roll No.:</span><span class="v">{{rollNo}}</span></div>
+        </div>
+
+        <div class="paragraph">
+          has studied at this school up to <strong>{{className}}</strong> during the academic year <strong>{{academicYear}}</strong>, and is being released from this institution.
+        </div>
+
+        {{#if lastExamResult}}
+        <div class="paragraph">His/her last examination result: <strong>{{lastExamResult}}</strong>.</div>
+        {{/if}}
+
+        {{#if conductGrade}}
+        <div class="paragraph">His/her conduct during this period was <strong>{{conductGrade}}</strong>.</div>
+        {{/if}}
+
+        {{#if reason}}
+        <div class="paragraph">Reason for transfer: {{reason}}.</div>
+        {{/if}}
+
+        {{#if characterIssued}}
+        <div class="paragraph">A character certificate has also been issued to him/her.</div>
+        {{/if}}
+
+        <div class="wish">We wish him/her all-round success in future endeavours.</div>
+      </div>
+
+      <div class="footer">
+        <div class="sig-block" style="text-align: left;">Class Teacher &nbsp;&nbsp;&nbsp; Seal</div>
+        <div class="sig-block">
+          <div class="sig-line">
+            <div class="sig-name">{{headTeacherName}}</div>
+            <div>Head Teacher</div>
+            {{#if headTeacherPhone}}<div>Phone: {{headTeacherPhone}}</div>{{/if}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -190,6 +190,7 @@ enum CounterType {
   RECEIPT_NUMBER
   STUDENT_ID
   ADMISSION_NO
+  TRANSFER_CERT_NO
 
   @@schema("sms")
 }

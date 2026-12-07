@@ -27,6 +27,7 @@ export type AggregateTransferCertificate = {
 export type TransferCertificateMinAggregateOutputType = {
   id: string | null
   studentId: string | null
+  serialNo: string | null
   issuedDate: Date | null
   reason: string | null
   status: $Enums.TransferStatus | null
@@ -43,6 +44,7 @@ export type TransferCertificateMinAggregateOutputType = {
 export type TransferCertificateMaxAggregateOutputType = {
   id: string | null
   studentId: string | null
+  serialNo: string | null
   issuedDate: Date | null
   reason: string | null
   status: $Enums.TransferStatus | null
@@ -59,6 +61,7 @@ export type TransferCertificateMaxAggregateOutputType = {
 export type TransferCertificateCountAggregateOutputType = {
   id: number
   studentId: number
+  serialNo: number
   issuedDate: number
   reason: number
   status: number
@@ -77,6 +80,7 @@ export type TransferCertificateCountAggregateOutputType = {
 export type TransferCertificateMinAggregateInputType = {
   id?: true
   studentId?: true
+  serialNo?: true
   issuedDate?: true
   reason?: true
   status?: true
@@ -93,6 +97,7 @@ export type TransferCertificateMinAggregateInputType = {
 export type TransferCertificateMaxAggregateInputType = {
   id?: true
   studentId?: true
+  serialNo?: true
   issuedDate?: true
   reason?: true
   status?: true
@@ -109,6 +114,7 @@ export type TransferCertificateMaxAggregateInputType = {
 export type TransferCertificateCountAggregateInputType = {
   id?: true
   studentId?: true
+  serialNo?: true
   issuedDate?: true
   reason?: true
   status?: true
@@ -198,6 +204,7 @@ export type TransferCertificateGroupByArgs<ExtArgs extends runtime.Types.Extensi
 export type TransferCertificateGroupByOutputType = {
   id: string
   studentId: string
+  serialNo: string | null
   issuedDate: Date
   reason: string | null
   status: $Enums.TransferStatus
@@ -235,6 +242,7 @@ export type TransferCertificateWhereInput = {
   NOT?: Prisma.TransferCertificateWhereInput | Prisma.TransferCertificateWhereInput[]
   id?: Prisma.StringFilter<"TransferCertificate"> | string
   studentId?: Prisma.StringFilter<"TransferCertificate"> | string
+  serialNo?: Prisma.StringNullableFilter<"TransferCertificate"> | string | null
   issuedDate?: Prisma.DateTimeFilter<"TransferCertificate"> | Date | string
   reason?: Prisma.StringNullableFilter<"TransferCertificate"> | string | null
   status?: Prisma.EnumTransferStatusFilter<"TransferCertificate"> | $Enums.TransferStatus
@@ -252,6 +260,7 @@ export type TransferCertificateWhereInput = {
 export type TransferCertificateOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  serialNo?: Prisma.SortOrderInput | Prisma.SortOrder
   issuedDate?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -272,6 +281,7 @@ export type TransferCertificateWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.TransferCertificateWhereInput | Prisma.TransferCertificateWhereInput[]
   OR?: Prisma.TransferCertificateWhereInput[]
   NOT?: Prisma.TransferCertificateWhereInput | Prisma.TransferCertificateWhereInput[]
+  serialNo?: Prisma.StringNullableFilter<"TransferCertificate"> | string | null
   issuedDate?: Prisma.DateTimeFilter<"TransferCertificate"> | Date | string
   reason?: Prisma.StringNullableFilter<"TransferCertificate"> | string | null
   status?: Prisma.EnumTransferStatusFilter<"TransferCertificate"> | $Enums.TransferStatus
@@ -289,6 +299,7 @@ export type TransferCertificateWhereUniqueInput = Prisma.AtLeast<{
 export type TransferCertificateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  serialNo?: Prisma.SortOrderInput | Prisma.SortOrder
   issuedDate?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -311,6 +322,7 @@ export type TransferCertificateScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TransferCertificateScalarWhereWithAggregatesInput | Prisma.TransferCertificateScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"TransferCertificate"> | string
   studentId?: Prisma.StringWithAggregatesFilter<"TransferCertificate"> | string
+  serialNo?: Prisma.StringNullableWithAggregatesFilter<"TransferCertificate"> | string | null
   issuedDate?: Prisma.DateTimeWithAggregatesFilter<"TransferCertificate"> | Date | string
   reason?: Prisma.StringNullableWithAggregatesFilter<"TransferCertificate"> | string | null
   status?: Prisma.EnumTransferStatusWithAggregatesFilter<"TransferCertificate"> | $Enums.TransferStatus
@@ -326,6 +338,7 @@ export type TransferCertificateScalarWhereWithAggregatesInput = {
 
 export type TransferCertificateCreateInput = {
   id?: string
+  serialNo?: string | null
   issuedDate?: Date | string
   reason?: string | null
   status?: $Enums.TransferStatus
@@ -343,6 +356,7 @@ export type TransferCertificateCreateInput = {
 export type TransferCertificateUncheckedCreateInput = {
   id?: string
   studentId: string
+  serialNo?: string | null
   issuedDate?: Date | string
   reason?: string | null
   status?: $Enums.TransferStatus
@@ -358,6 +372,7 @@ export type TransferCertificateUncheckedCreateInput = {
 
 export type TransferCertificateUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
@@ -375,6 +390,7 @@ export type TransferCertificateUpdateInput = {
 export type TransferCertificateUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
@@ -391,6 +407,7 @@ export type TransferCertificateUncheckedUpdateInput = {
 export type TransferCertificateCreateManyInput = {
   id?: string
   studentId: string
+  serialNo?: string | null
   issuedDate?: Date | string
   reason?: string | null
   status?: $Enums.TransferStatus
@@ -406,6 +423,7 @@ export type TransferCertificateCreateManyInput = {
 
 export type TransferCertificateUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
@@ -422,6 +440,7 @@ export type TransferCertificateUpdateManyMutationInput = {
 export type TransferCertificateUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
@@ -443,6 +462,7 @@ export type TransferCertificateNullableScalarRelationFilter = {
 export type TransferCertificateCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  serialNo?: Prisma.SortOrder
   issuedDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -459,6 +479,7 @@ export type TransferCertificateCountOrderByAggregateInput = {
 export type TransferCertificateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  serialNo?: Prisma.SortOrder
   issuedDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -475,6 +496,7 @@ export type TransferCertificateMaxOrderByAggregateInput = {
 export type TransferCertificateMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
+  serialNo?: Prisma.SortOrder
   issuedDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -526,6 +548,7 @@ export type EnumTransferStatusFieldUpdateOperationsInput = {
 
 export type TransferCertificateCreateWithoutStudentInput = {
   id?: string
+  serialNo?: string | null
   issuedDate?: Date | string
   reason?: string | null
   status?: $Enums.TransferStatus
@@ -541,6 +564,7 @@ export type TransferCertificateCreateWithoutStudentInput = {
 
 export type TransferCertificateUncheckedCreateWithoutStudentInput = {
   id?: string
+  serialNo?: string | null
   issuedDate?: Date | string
   reason?: string | null
   status?: $Enums.TransferStatus
@@ -572,6 +596,7 @@ export type TransferCertificateUpdateToOneWithWhereWithoutStudentInput = {
 
 export type TransferCertificateUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
@@ -587,6 +612,7 @@ export type TransferCertificateUpdateWithoutStudentInput = {
 
 export type TransferCertificateUncheckedUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serialNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
@@ -605,6 +631,7 @@ export type TransferCertificateUncheckedUpdateWithoutStudentInput = {
 export type TransferCertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   studentId?: boolean
+  serialNo?: boolean
   issuedDate?: boolean
   reason?: boolean
   status?: boolean
@@ -622,6 +649,7 @@ export type TransferCertificateSelect<ExtArgs extends runtime.Types.Extensions.I
 export type TransferCertificateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   studentId?: boolean
+  serialNo?: boolean
   issuedDate?: boolean
   reason?: boolean
   status?: boolean
@@ -639,6 +667,7 @@ export type TransferCertificateSelectCreateManyAndReturn<ExtArgs extends runtime
 export type TransferCertificateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   studentId?: boolean
+  serialNo?: boolean
   issuedDate?: boolean
   reason?: boolean
   status?: boolean
@@ -656,6 +685,7 @@ export type TransferCertificateSelectUpdateManyAndReturn<ExtArgs extends runtime
 export type TransferCertificateSelectScalar = {
   id?: boolean
   studentId?: boolean
+  serialNo?: boolean
   issuedDate?: boolean
   reason?: boolean
   status?: boolean
@@ -669,7 +699,7 @@ export type TransferCertificateSelectScalar = {
   createdAt?: boolean
 }
 
-export type TransferCertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "issuedDate" | "reason" | "status" | "lastClassStudied" | "lastExamResult" | "conductGrade" | "characterIssued" | "characterIssuedDate" | "certificateUrl" | "characterCertUrl" | "createdAt", ExtArgs["result"]["transferCertificate"]>
+export type TransferCertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "serialNo" | "issuedDate" | "reason" | "status" | "lastClassStudied" | "lastExamResult" | "conductGrade" | "characterIssued" | "characterIssuedDate" | "certificateUrl" | "characterCertUrl" | "createdAt", ExtArgs["result"]["transferCertificate"]>
 export type TransferCertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
 }
@@ -688,6 +718,7 @@ export type $TransferCertificatePayload<ExtArgs extends runtime.Types.Extensions
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     studentId: string
+    serialNo: string | null
     issuedDate: Date
     reason: string | null
     status: $Enums.TransferStatus
@@ -1125,6 +1156,7 @@ export interface Prisma__TransferCertificateClient<T, Null = never, ExtArgs exte
 export interface TransferCertificateFieldRefs {
   readonly id: Prisma.FieldRef<"TransferCertificate", 'String'>
   readonly studentId: Prisma.FieldRef<"TransferCertificate", 'String'>
+  readonly serialNo: Prisma.FieldRef<"TransferCertificate", 'String'>
   readonly issuedDate: Prisma.FieldRef<"TransferCertificate", 'DateTime'>
   readonly reason: Prisma.FieldRef<"TransferCertificate", 'String'>
   readonly status: Prisma.FieldRef<"TransferCertificate", 'TransferStatus'>

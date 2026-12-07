@@ -4757,6 +4757,7 @@ export type StudentIdCardScalarFieldEnum = (typeof StudentIdCardScalarFieldEnum)
 export const TransferCertificateScalarFieldEnum = {
   id: 'id',
   studentId: 'studentId',
+  serialNo: 'serialNo',
   issuedDate: 'issuedDate',
   reason: 'reason',
   status: 'status',

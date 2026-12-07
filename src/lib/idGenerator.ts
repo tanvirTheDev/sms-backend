@@ -277,3 +277,23 @@ export async function generateNextApplicationNo(
 
     return `ADM-${year}-${String(seq).padStart(3, "0")}`;
 }
+
+// ════════════════════════════════════════════════════════════
+// TRANSFER CERTIFICATE SERIAL NUMBER GENERATOR
+// ════════════════════════════════════════════════════════════
+// Fixed format TC-{year}-{seq}, resets every calendar year — same
+// shape as the admission number, not configurable via SchoolSettings.
+
+export async function generateNextTransferCertSerial(
+    schoolId: string,
+): Promise<string> {
+    const year = new Date().getFullYear();
+
+    const seq = await getNextCounterValue(
+        schoolId,
+        CounterType.TRANSFER_CERT_NO,
+        year,
+    );
+
+    return `TC-${year}-${String(seq).padStart(3, "0")}`;
+}
