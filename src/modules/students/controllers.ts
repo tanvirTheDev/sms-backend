@@ -10,6 +10,7 @@ import {
     dropStudentSchema,
     generateIdCardSchema,
     getStudentQrSchema,
+    bulkIdCardSchema,
 } from "./schema";
 import uploadToCloudinary from "../../utils/uploadToCloudinary";
 import { validationError, handleError } from "../../utils/response";
@@ -30,6 +31,10 @@ const ERROR_MAP: Record<string, { status: number; message: string }> = {
         message: "Photo must be JPG, JPEG, or PNG",
     },
     FILE_TOO_LARGE: { status: 400, message: "Photo must not exceed 2 MB" },
+    NO_STUDENTS_IN_SECTION: {
+        status: 404,
+        message: "No active students found in this section",
+    },
 };
 
 // ─── Photo upload constraints ─────────────────────────────────
@@ -217,6 +222,32 @@ export async function generateIdCard(
         const data = await studentService.generateIdCard(
             parsed.data.params.schoolId,
             parsed.data.params.id,
+        );
+        res.json({ success: true, data });
+    } catch (err) {
+        handleError(res, err);
+    }
+}
+
+// ─── GET /schools/:schoolId/students/id-cards/bulk?sectionId= ─
+
+export async function bulkGenerateIdCards(
+    req: Request,
+    res: Response,
+): Promise<void> {
+    const parsed = bulkIdCardSchema.safeParse({
+        params: req.params,
+        query: req.query,
+    });
+    if (!parsed.success) {
+        validationError(res, parsed.error);
+        return;
+    }
+
+    try {
+        const data = await studentService.bulkGenerateIdCards(
+            parsed.data.params.schoolId,
+            parsed.data.query.sectionId,
         );
         res.json({ success: true, data });
     } catch (err) {

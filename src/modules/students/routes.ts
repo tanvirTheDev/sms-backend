@@ -11,6 +11,7 @@ import {
     dropStudent,
     generateIdCard,
     getStudentQr,
+    bulkGenerateIdCards,
 } from "./controllers";
 import dynamicUpload from "../../middlewares/multer";
 
@@ -81,6 +82,15 @@ router.post(
     authenticate,
     authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
     generateIdCard,
+);
+
+// ── GET /id-cards/bulk?sectionId= — all active students' ID cards
+// in one section, as a single multi-page PDF
+router.get(
+    "/id-cards/bulk",
+    authenticate,
+    authorize("SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "OFFICE_STAFF"),
+    bulkGenerateIdCards,
 );
 
 // ── GET /:id/qr — on-screen attendance QR (current version, no revoke)

@@ -12,6 +12,7 @@ import type {
 } from "./types";
 import { AppError } from "../../utils/AppError";
 import { renderIdCardPdf } from "../../utils/renderIdCardPdf";
+import { renderIdCardBatchPdf } from "../../utils/renderIdCardBatchPdf";
 import { signQrToken } from "../../utils/qrToken";
 import QRCode from "qrcode";
 import { getCachedSchoolSettings } from "../../cache/scholl-settings";
@@ -339,6 +340,99 @@ export async function generateIdCard(schoolId: string, id: string) {
         issuedAt: idCard.issuedAt,
         expiresAt: idCard.expiresAt,
         qrVersion: idCard.qrVersion,
+    };
+}
+
+// ─── GET /schools/:schoolId/students/id-cards/bulk?sectionId= ─
+// All active students of one section, as one multi-page PDF (one
+// CR80 card per page). Reuses each student's current qrVersion —
+// this is a download, not a reissue, so it never bumps a version
+// (students never individually issued default to version 1, same
+// as the attendance QR verifier already assumes).
+export async function bulkGenerateIdCards(schoolId: string, sectionId: string) {
+    const section = await prisma.section.findFirst({
+        where: { id: sectionId, class: { schoolWing: { schoolId } } },
+        include: { class: true },
+    });
+    if (!section) throw new AppError("SECTION_NOT_FOUND", 404);
+
+    const school = await prisma.school.findUnique({ where: { id: schoolId } });
+    if (!school) throw new AppError("SCHOOL_NOT_FOUND", 404);
+
+    const settings = await prisma.schoolSettings.findUnique({
+        where: { schoolId },
+    });
+    if (!settings) throw new AppError("SCHOOL_NOT_FOUND", 404);
+
+    const students = await prisma.student.findMany({
+        where: { sectionId, isActive: true },
+        orderBy: [{ rollNo: "asc" }, { name: "asc" }],
+    });
+    if (students.length === 0) throw new AppError("NO_STUDENTS_IN_SECTION", 404);
+
+    const existingCards = await prisma.studentIdCard.findMany({
+        where: { studentId: { in: students.map((s) => s.id) } },
+        select: { studentId: true, qrVersion: true },
+    });
+    const qrVersionByStudent = new Map(
+        existingCards.map((c) => [c.studentId, c.qrVersion]),
+    );
+
+    const issuedAt = new Date();
+    const expiresAt = new Date(
+        new Date().setFullYear(new Date().getFullYear() + 1),
+    );
+    const fmtDate = (d: Date) => d.toLocaleDateString("en-GB");
+    const primaryColor = settings.primaryColor ?? "#1e40af";
+
+    const cards = await Promise.all(
+        students.map(async (student) => {
+            const qrVersion = qrVersionByStudent.get(student.id) ?? 1;
+            const qrPayload = signQrToken(student.id, qrVersion);
+            const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+                margin: 1,
+                width: 256,
+                errorCorrectionLevel: "M",
+            });
+
+            return {
+                studentName: student.name,
+                studentNameBn: student.nameBn,
+                studentRollId: student.studentId,
+                photoUrl: student.photo,
+                schoolName: school.name,
+                schoolLogo: school.logoUrl ?? null,
+                primaryColor,
+                className: section.class.name,
+                sectionName: section.name,
+                bloodGroup: student.bloodGroup,
+                dateOfBirth: student.dateOfBirth
+                    ? fmtDate(student.dateOfBirth)
+                    : null,
+                qrDataUrl,
+                issuedAt: fmtDate(issuedAt),
+                validUntil: fmtDate(expiresAt),
+            };
+        }),
+    );
+
+    const pdfBuffer = await renderIdCardBatchPdf({ primaryColor, cards });
+
+    const safeName = `${section.class.name}-${section.name}`.replace(
+        /[^a-zA-Z0-9-]+/g,
+        "_",
+    );
+    const { url } = await uploadToCloudinary(
+        pdfBuffer,
+        `id-cards-${safeName}-${Date.now()}.pdf`,
+        `edumanage/schools/${schoolId}/id-cards/bulk`,
+    );
+
+    return {
+        url,
+        count: students.length,
+        className: section.class.name,
+        sectionName: section.name,
     };
 }
 

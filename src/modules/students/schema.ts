@@ -157,6 +157,13 @@ export const generateIdCardSchema = z.object({
     params: resourceParams,
 });
 
+export const bulkIdCardSchema = z.object({
+    params: schoolIdParams,
+    query: z.object({
+        sectionId: z.string().cuid("Invalid sectionId"),
+    }),
+});
+
 export const getStudentQrSchema = z.object({
     params: resourceParams,
 });
